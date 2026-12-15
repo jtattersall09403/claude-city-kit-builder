@@ -1,0 +1,322 @@
+"""Procedural, tileable texture sets for the kit (no external assets).
+
+For each material: <name>.png (albedo) and <name>_n.png (tangent-space normal, OpenGL +Y).
+Stone sets are 1024 px per 256 Skyrim units (one grid cell, 3.66 m) - the texel density of
+vanilla Skyrim architecture. Everything is periodic so it tiles seamlessly.
+"""
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+import os, sys, json
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "textures"
+os.makedirs(OUT, exist_ok=True)
+N = 1024
+
+
+# ------------------------------------------------------------------ helpers
+def noise(n, cells, seed, oct=5, gain=.55):
+    """Periodic fbm value noise on an n x n grid, base period `cells`."""
+    r = np.random.default_rng(seed)
+    acc = np.zeros((n, n)); amp = 1; tot = 0; c = cells
+    for _ in range(oct):
+        g = r.random((c, c))
+        x = np.arange(n) * c / n
+        i = x.astype(int); f = x - i; f = f * f * (3 - 2 * f)
+        i1 = (i + 1) % c
+        a = g[i][:, i] * (1 - f) + g[i][:, i1] * f
+        b = g[i1][:, i] * (1 - f) + g[i1][:, i1] * f
+        acc += amp * (a * (1 - f)[:, None] + b * f[:, None])
+        tot += amp; amp *= gain; c *= 2
+        if c > n:
+            break
+    return acc / tot
+
+
+def norm01(a):
+    a = a - a.min(); return a / (a.max() + 1e-9)
+
+
+def wrap_sample(img, yy, xx):
+    n = img.shape[0]
+    return img[np.mod(np.round(yy).astype(int), n), np.mod(np.round(xx).astype(int), n)]
+
+
+def periodic_edt(mask):
+    n = mask.shape[0]
+    d = ndimage.distance_transform_edt(np.tile(mask, (3, 3)))
+    return d[n:2 * n, n:2 * n]
+
+
+def blur(a, s):
+    return ndimage.gaussian_filter(a, s, mode="wrap")
+
+
+def normal_map(h, strength):
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * strength
+    dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * strength
+    l = np.sqrt(dx * dx + dy * dy + 1)
+    n = np.stack([-dx / l, dy / l, 1 / l], -1)   # rows run down the image -> green = +dy
+    return ((n * .5 + .5) * 255).clip(0, 255).astype(np.uint8)
+
+
+def save(name, rgb, h, strength):
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(os.path.join(OUT, name + ".png"))
+    Image.fromarray(normal_map(h, strength)).save(os.path.join(OUT, name + "_n.png"))
+
+
+def bond(n, rows, minw, maxw, seed):
+    """Running-bond stone id map (periodic) + per-stone random table."""
+    r = np.random.default_rng(seed)
+    ids = np.zeros((n, n), int)
+    rh = n // rows; sid = 0
+    for row in range(rows):
+        ws = []
+        while sum(ws) < n:
+            ws.append(int(r.integers(minw, maxw)))
+        ws[-1] -= sum(ws) - n
+        if ws[-1] < minw * .6:
+            ws[-2] += ws[-1]; ws.pop()
+        off = int(r.integers(0, n)); x = 0
+        for w in ws:
+            sid += 1
+            xs = (np.arange(x, x + w) + off) % n
+            ids[row * rh:(row + 1) * rh][:, xs] = sid
+            x += w
+    return ids, r.random((sid + 1, 4))
+
+
+JOINTS = {}
+
+
+def record_joints(name, ids, rows):
+    """Export the bond layout so the kit builder can cut matching geometric joints.
+    UV convention (Blender/glTF/NIF): u = column/n, v = 1 - row/n (image top = v 1)."""
+    n = ids.shape[0]
+    rh = n // rows
+    out = []
+    for r in range(rows):
+        row = ids[r * rh + rh // 2]
+        xs = [x / n for x in range(n) if row[x] != row[x - 1]]
+        out.append({"v0": round(1 - (r + 1) / rows, 5), "v1": round(1 - r / rows, 5), "u": [round(x, 5) for x in xs]})
+    JOINTS[name] = {"rows": out, "h": [round(1 - r / rows, 5) % 1 for r in range(rows)]}
+
+
+def stone_field(ids, table, warp, joint, bevel, seed):
+    """Hand-cut stones: domain-warped joints, bevelled & chipped arrises, per-stone tilt,
+    surface noise, pits and hairline cracks. Returns (height, warped ids, profile)."""
+    n = ids.shape[0]
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    wx = (noise(n, 8, seed) - .5) * 2 * warp + (noise(n, 64, seed + 1, oct=2) - .5) * warp * .6
+    wy = (noise(n, 8, seed + 2) - .5) * 2 * warp + (noise(n, 64, seed + 3, oct=2) - .5) * warp * .6
+    wid = wrap_sample(ids, yy + wy, xx + wx)
+    b = (wid != np.roll(wid, 1, 0)) | (wid != np.roll(wid, 1, 1))
+    d = periodic_edt(~b)
+    chip = noise(n, 32, seed + 4, oct=4)
+    dd = np.clip((d - joint) / bevel + (chip - .5) * .8, 0, 1)
+    prof = np.sqrt(dd) * (d > joint * (0.6 + 0.8 * chip))
+    t = table[wid]
+    surf = noise(n, 16, seed + 5) * .3 + noise(n, 128, seed + 6, oct=3) * .2
+    h = prof * (0.7 + (t[..., 0] - .5) * .2 + surf)
+    pits = (noise(n, 96, seed + 7, oct=2) > .8) * .2
+    crack = np.abs(noise(n, 10, seed + 8, oct=5) - .5) < .006
+    h = h - pits * prof * .6 - crack * .2 * prof
+    return h, wid, prof
+
+
+def streaks(n, seed):
+    col = noise(n, 64, seed, oct=2)
+    st = ndimage.uniform_filter1d(col, 300, axis=0, mode="wrap")
+    return np.clip((st - .5) * 4, 0, 1)
+
+
+def stone_color(base, var, n, h, prof, t, seed):
+    lum = 0.8 + 0.16 * norm01(noise(n, 24, seed)) + 0.1 * (h - .4) + 0.08 * noise(n, 256, seed + 1, oct=2)
+    col = np.array(base, float)[None, None] * lum[..., None]
+    col *= (1 + (t[..., 2:3] - .5) * var)
+    col[..., 0] *= 1 + (t[..., 3] - .5) * .1          # warm / cool stones
+    col[..., 2] *= 1 - (t[..., 3] - .5) * .1
+    return col
+
+
+def mix(col, mask, c):
+    return col * (1 - mask[..., None]) + np.array(c, float) * mask[..., None]
+
+
+# ------------------------------------------------------------------ materials
+def masonry():
+    n = N
+    ids, t = bond(n, 4, 150, 420, 21)
+    record_joints('masonry', ids, 4)
+    h, wid, prof = stone_field(ids, t, warp=2.5, joint=2.2, bevel=22, seed=30)
+    col = stone_color((134, 131, 116), .34, n, h, prof, t[wid], 31)
+    cav = np.clip(1 - blur(h, 5) * 1.5, 0, 1)
+    col = mix(col, cav * .35 + streaks(n, 32) * .22, (70, 66, 52))
+    speck = (noise(n, 256, 36, oct=1) > .7) * .25
+    col *= (1 - speck * .5 + (noise(n, 128, 37, oct=2) - .5) * .25)[..., None]
+    moss = np.clip((noise(n, 5, 34) - .55) * 4, 0, 1) * np.clip(1.3 - prof * 1.3, 0, 1) * .8
+    col = mix(col, moss, (72, 90, 42))
+    col *= np.clip(blur(h, 2.5) * 1.3, .4, 1)[..., None]
+    j = prof == 0
+    col[j] = np.array([56, 54, 44]) * (0.8 + .4 * noise(n, 64, 35, oct=2)[j, None])
+    return col, h, 6.0
+
+
+def paving():
+    n = N
+    ids, t = bond(n, 6, 140, 300, 41)
+    record_joints('paving', ids, 6)
+    h, wid, prof = stone_field(ids, t, warp=2.5, joint=3, bevel=10, seed=40)
+    col = stone_color((152, 148, 134), .22, n, h, prof, t[wid], 42)
+    col = mix(col, np.clip(1 - blur(h, 5) * 1.5, 0, 1) * .3 + np.clip((noise(n, 4, 43) - .5) * 2, 0, 1) * .25, (90, 80, 62))
+    grass = np.clip((noise(n, 6, 44) - .45) * 3, 0, 1) * (prof < .3) * .85
+    col = mix(col, grass, (78, 98, 46))
+    col *= np.clip(blur(h, 2.5) * 1.4, .5, 1)[..., None]
+    j = prof == 0
+    col[j] = np.array([62, 70, 40]) * (0.7 + .6 * noise(n, 64, 45, oct=2)[j, None])
+    return col, h, 4.0
+
+
+def roofcap():
+    n = N
+    ids, t = bond(n, 2, 380, 640, 51)
+    record_joints('roofcap', ids, 2)
+    h, wid, prof = stone_field(ids, t, warp=2.5, joint=3, bevel=26, seed=50)
+    col = stone_color((130, 129, 120), .18, n, h, prof, t[wid], 52)
+    col = mix(col, np.clip(1 - blur(h, 6) * 1.4, 0, 1) * .4, (70, 66, 54))
+    col = mix(col, np.clip((noise(n, 4, 54) - .52) * 3.5, 0, 1) * .75, (76, 94, 46))
+    lichen = (noise(n, 128, 55, oct=2) > .72) * (noise(n, 8, 56) > .55) * .45
+    col = mix(col, lichen.astype(float), (176, 174, 146))
+    col *= np.clip(blur(h, 3) * 1.3, .45, 1)[..., None]
+    col[prof == 0] = np.array([58, 58, 46])
+    return col, h, 4.0
+
+
+def trim():
+    """Carved frieze: stepped fret (greca) between two rails; 4 motifs per tile, fitted to band."""
+    n = N
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    u = (xx % .25) / .25; v = yy
+    R = lambda u0, u1, v0, v1: (u > u0) & (u < u1) & (v > v0) & (v < v1)
+    m = np.zeros((n, n))
+    m[(v < .1) | (v > .9)] = 1
+    m[R(.06, .94, .2, .8) & ~R(.17, .83, .32, .68)] = 1
+    m[R(.83, .94, .44, .56)] = 0
+    m[R(.17, .62, .44, .52)] = 1
+    m[R(.52, .62, .44, .62)] = 1
+    m[R(.30, .62, .56, .62)] = 0
+    m[R(.30, .40, .52, .62)] = 0
+    relief = blur(m, 2.5)
+    chips = (noise(n, 64, 63, oct=3) > .7) * relief * .35
+    h = relief * .8 + noise(n, 32, 61) * .12 + noise(n, 128, 62, oct=2) * .08 - chips
+    jx = np.minimum(xx, 1 - xx) * n < 2.5   # block joint at the cell edge
+    h[jx] = 0
+    lum = 0.72 + .26 * relief + .14 * (noise(n, 16, 64) - .5)
+    col = np.array([136, 134, 122], float) * lum[..., None]
+    col = mix(col, np.clip((1 - relief) * .5 + (noise(n, 6, 65) - .5) * .3, 0, 1) * .5, (64, 60, 48))
+    col = mix(col, np.clip((noise(n, 5, 66) - .6) * 4, 0, 1) * (1 - relief) * .7, (72, 90, 42))
+    col *= np.clip(blur(h, 3) * 1.4 + .45, .4, 1.05)[..., None]
+    return col, h, 7.0
+
+
+def accent():
+    """Abstract carved glyph cartouche (Mesoamerican style): rounded-square frame with a bead
+    row, a xicalcoliuhqui (stepped-fret spiral) as the main sign, a T-shaped 'wind' (Ik') cut,
+    corner volutes and a bar-and-dot numeral; ochre paint survives in the recesses."""
+    from PIL import ImageDraw
+    n = 1024
+    S = 4  # draw at 4x then downsample for clean edges
+    img = Image.new("L", (n * S // 2, n * S // 2), 0)
+    d = ImageDraw.Draw(img)
+    W = n * S // 2
+    u = lambda v: int(v * W)
+    # field (recessed background = 90), raised frame (255)
+    d.rounded_rectangle([u(.03), u(.03), u(.97), u(.97)], radius=u(.12), fill=255)
+    d.rounded_rectangle([u(.11), u(.11), u(.89), u(.89)], radius=u(.07), fill=70)
+    d.rounded_rectangle([u(.135), u(.135), u(.865), u(.865)], radius=u(.06), outline=110, width=u(.01))
+    for i in range(12):                                  # bead row in the frame
+        t = (i + .5) / 12
+        for (x, y) in ((t, .07), (t, .93), (.07, t), (.93, t)):
+            if .14 < x < .86 or .14 < y < .86:
+                d.ellipse([u(x - .018), u(y - .018), u(x + .018), u(y + .018)], fill=140)
+    # xicalcoliuhqui: square spiral hook + staircase, raised (230)
+    lw = u(.055)
+    cx, cy = .44, .40
+    pts = [(cx, cy), (cx + .08, cy), (cx + .08, cy + .09), (cx - .07, cy + .09), (cx - .07, cy - .09),
+           (cx + .17, cy - .09), (cx + .17, cy + .18)]
+    # staircase from the hook down to lower-left
+    sx, sy = cx + .17, cy + .18
+    pts += [(sx - .09, sy), (sx - .09, sy + .07), (sx - .18, sy + .07), (sx - .18, sy + .14), (sx - .30, sy + .14)]
+    d.line([(u(x), u(y)) for x, y in pts], fill=230, width=lw, joint="curve")
+    # stepped mass under the staircase (solid steps)
+    d.polygon([(u(sx), u(sy + .03)), (u(sx), u(sy + .17)), (u(sx - .30), u(sy + .17)), (u(sx - .30), u(sy + .17)),
+               (u(sx - .18), u(sy + .17)), (u(sx - .18), u(sy + .10)), (u(sx - .09), u(sy + .10)), (u(sx - .09), u(sy + .03))],
+              fill=200)
+    # quatrefoil 'kin' flower in a raised panel, top-right
+    d.rounded_rectangle([u(.63), u(.15), u(.85), u(.39)], radius=u(.05), fill=150)
+    for (dx, dy) in ((0, -.055), (0, .055), (-.055, 0), (.055, 0)):
+        d.ellipse([u(.74 + dx - .042), u(.27 + dy - .042), u(.74 + dx + .042), u(.27 + dy + .042)], fill=235)
+    d.ellipse([u(.74 - .035), u(.27 - .035), u(.74 + .035), u(.27 + .035)], fill=250)
+    d.ellipse([u(.74 - .014), u(.27 - .014), u(.74 + .014), u(.27 + .014)], fill=60)
+    # incised line running inside the spiral band
+    d.line([(u(x), u(y)) for x, y in pts], fill=150, width=u(.012), joint="curve")
+    # corner volutes (scrolls)
+    for (x, y, a0) in ((.19, .19, 180), (.81, .81, 0), (.19, .81, 90)):
+        d.arc([u(x - .05), u(y - .05), u(x + .05), u(y + .05)], a0, a0 + 270, fill=220, width=u(.022))
+        d.ellipse([u(x - .014), u(y - .014), u(x + .014), u(y + .014)], fill=220)
+    # bar-and-dot numeral (7), set vertically on the right
+    d.rounded_rectangle([u(.79), u(.47), u(.84), u(.72)], radius=u(.015), fill=235)
+    for y in (.53, .66):
+        d.ellipse([u(.70), u(y - .03), u(.76), u(y + .03)], fill=235)
+    hh = np.asarray(img.resize((n, n), Image.LANCZOS), float) / 255
+    h = blur(hh, 3.0) + noise(n, 32, 70) * .05 + noise(n, 128, 74, oct=2) * .03
+    chips = (noise(n, 64, 75, oct=3) > .74) * (hh > .6) * .25
+    h -= chips
+    stone = np.array([134, 131, 118]) * (0.82 + .26 * noise(n, 16, 71))[..., None]
+    stone *= (0.85 + .2 * hh)[..., None]
+    paint = np.array([176, 98, 40]) * (0.85 + .2 * noise(n, 32, 72))[..., None]
+    teal = np.array([70, 120, 112]) * (0.85 + .2 * noise(n, 32, 76))[..., None]
+    rec = np.clip(.75 - hh, 0, 1) * 1.6
+    keep = np.clip((noise(n, 48, 73, oct=3) - .45) * 3, 0, 1) * np.clip(rec, 0, 1) * .8
+    col = stone * (1 - keep[..., None]) + paint * keep[..., None]
+    ik = np.zeros((n, n), bool); ik[int(.15 * n):int(.39 * n), int(.63 * n):int(.85 * n)] = True
+    tk = ik & (hh > .5) & (hh < .65)
+    col[tk] = (teal * .7 + col * .3)[tk]
+    col *= (0.78 + .3 * hh)[..., None]
+    grime = np.clip(1 - blur(h, 6) * 1.3, 0, 1) * .5
+    col = mix(col, grime, (60, 56, 46))
+    col *= np.clip(blur(h, 3) * .7 + .55, .45, 1.1)[..., None]
+    return col, h, 9.0
+
+
+def wood():
+    n = 512
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    pl = xx // 128
+    grain = np.sin((xx % 128) / 0.9 + noise(n, 4, 80) * 12 + pl * 3) * .5 + .5
+    h = .6 + grain * .15 + noise(n, 64, 81, oct=3) * .1
+    gap = (xx % 128) < 3
+    h[gap] = 0
+    band = ((yy > 70) & (yy < 96)) | ((yy > 410) & (yy < 436))
+    h[band] = .95
+    cx = (xx % 128) - 64
+    rivet = band & ((cx ** 2 + (yy - 83) ** 2 < 40) | (cx ** 2 + (yy - 423) ** 2 < 40))
+    h[rivet] = 1.2
+    h = blur(h, 1)
+    col = np.array([84, 58, 38], float) * (0.7 + .35 * grain[..., None] + .1 * (pl[..., None] % 2))
+    col[gap] = [30, 20, 12]
+    iron = np.array([56, 52, 50]) * (0.8 + .4 * noise(n, 32, 82))[..., None]
+    rust = np.clip((noise(n, 24, 83) - .5) * 3, 0, 1)[..., None]
+    iron = iron * (1 - rust * .6) + np.array([110, 60, 30]) * rust * .6
+    col[band] = iron[band]
+    return col, h, 4.0
+
+
+for name, fn in [("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
+                 ("accent", accent), ("wood", wood)]:
+    col, h, s = fn()
+    save(name, col, h, s)
+    print(name, "ok")
+
+json.dump(JOINTS, open(os.path.join(OUT, "joints.json"), "w"), indent=1)
+print("joints.json ok")

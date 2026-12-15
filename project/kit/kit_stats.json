@@ -1,0 +1,130 @@
+{
+ "MK_Platform": {
+  "dims_units": [
+   270.0,
+   270.0,
+   256.0
+  ],
+  "dims_m": [
+   3.86,
+   3.86,
+   3.66
+  ],
+  "tris": 1109,
+  "tris_lod": 44,
+  "collision_hulls": 1,
+  "desc": "Ashlar cube 256^3, paved top, cap moulding 6u below the top (buried where blocks abut, a cornice where tiers step back). Terraces, plaza, pyramid tiers, plinths, stair fill; scaled 0.375 = gate posts/lintels."
+ },
+ "MK_Stair": {
+  "dims_units": [
+   256.0,
+   259.0,
+   256.0
+  ],
+  "dims_m": [
+   3.66,
+   3.7,
+   3.66
+  ],
+  "tris": 2157,
+  "tris_lod": 260,
+  "collision_hulls": 1,
+  "desc": "16-step flight rising 256 over 256 run, ascends +Y, 3u nosings. Side by side for wide flights."
+ },
+ "MK_StairCheek": {
+  "dims_units": [
+   48.0,
+   256.0,
+   295.2
+  ],
+  "dims_m": [
+   0.69,
+   3.66,
+   4.22
+  ],
+  "tris": 488,
+  "tris_lod": 28,
+  "collision_hulls": 1,
+  "desc": "Sloped balustrade (alfarda) 40u wide + 48u capstone; place at +/-(half stair width + 20)."
+ },
+ "MK_Wall": {
+  "dims_units": [
+   256.0,
+   46.0,
+   256.0
+  ],
+  "dims_m": [
+   3.66,
+   0.66,
+   3.66
+  ],
+  "tris": 1288,
+  "tris_lod": 80,
+  "collision_hulls": 1,
+  "desc": "Wall bay 256x256x32: plinth, end pilasters, moulding, carved frieze, 14u cornice, ochre glyph roundel. Outer face y=0 faces -Y."
+ },
+ "MK_WallDoor": {
+  "dims_units": [
+   256.0,
+   46.0,
+   256.0
+  ],
+  "dims_m": [
+   3.66,
+   0.66,
+   3.66
+  ],
+  "tris": 3391,
+  "tris_lod": 144,
+  "collision_hulls": 4,
+  "desc": "Wall bay with framed 96x168 doorway (player is ~128u tall), iron-banded door leaf, threshold."
+ },
+ "MK_Column": {
+  "dims_units": [
+   84.0,
+   84.0,
+   256.0
+  ],
+  "dims_m": [
+   1.2,
+   1.2,
+   3.66
+  ],
+  "tris": 882,
+  "tris_lod": 60,
+  "collision_hulls": 2,
+  "desc": "Square pier: base, shaft, mask-carved capital block (Accent on 4 sides), abacus."
+ },
+ "MK_Roof": {
+  "dims_units": [
+   256.0,
+   256.0,
+   48.0
+  ],
+  "dims_m": [
+   3.66,
+   3.66,
+   0.69
+  ],
+  "tris": 432,
+  "tris_lod": 28,
+  "collision_hulls": 1,
+  "desc": "Roof/floor slab 256x256x48, carved frieze edge, 12u joint between neighbouring slabs."
+ },
+ "MK_RingTier": {
+  "dims_units": [
+   512.0,
+   512.0,
+   40.0
+  ],
+  "dims_m": [
+   7.32,
+   7.32,
+   0.57
+  ],
+  "tris": 1236,
+  "tris_lod": 384,
+  "collision_hulls": 16,
+  "desc": "Round tier r256/r192, 40 tall. Nest at scales 1, .75, .5625 for a stepped dais; alone = kerb."
+ }
+}

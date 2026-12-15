@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jungle city kit</title>
+<meta name="claude:search" content="An explorable 3D model of a terraced jungle temple city built only from eight modular stone kit pieces, meant for a Skyrim mod. Orbit or fly around the stepped pyramid, plaza, houses and colonnades, jump to four compass views, and inspect each kit piece with its size and how often it is used. Looks like a warm golden-hour architectural model on bare ground.">
+<style>
+:root{color-scheme:dark;--bg:#14130f;--ink:#efe8d8;--dim:#b4ab96;--acc:#e48a3a;--panel:rgba(20,19,15,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Work Sans",system-ui,sans-serif;overflow:hidden}
+canvas{display:block}
+#ui{position:fixed;left:12px;top:12px;max-width:min(360px,calc(100vw - 24px));background:var(--panel);border-radius:10px;padding:12px 14px;backdrop-filter:blur(6px)}
+h1{font:600 20px/1.1 "Cinzel",serif;margin:0 0 4px;letter-spacing:.02em}
+p{margin:0 0 8px;color:var(--dim);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+button{font:inherit;font-size:13px;min-height:36px;padding:6px 11px;border-radius:7px;border:1px solid #4a4436;background:#26231b;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1206}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#kit{display:none;margin-top:6px;font-size:13px}
+#kit table{border-collapse:collapse;width:100%}
+#kit td{padding:3px 4px;border-top:1px solid #3a3529}
+#kit td:last-child,#kit td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+#help{position:fixed;right:12px;bottom:12px;background:var(--panel);padding:8px 12px;border-radius:8px;font-size:12px;color:var(--dim)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:500 16px system-ui;color:var(--dim)}
+.lbl{position:fixed;transform:translate(-50%,-100%);font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;pointer-events:none;white-space:nowrap}
+@media(max-width:600px){#help{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="load">Loading the kit…</div>
+<div id="ui">
+  <h1>Jungle city from 8 blocks</h1>
+  <p id="sum">Every stone surface here is one of eight modular pieces on a 256-unit (3.66 m) Skyrim grid.</p>
+  <div class="row" id="views"></div>
+  <div class="row">
+    <button id="bKit" aria-pressed="false">Kit pieces</button>
+    <button id="bGrid" aria-pressed="false">Grid</button>
+    <button id="bMan" aria-pressed="false">1.75 m figure</button>
+    <button id="bFly" aria-pressed="false">Walk</button>
+  </div>
+  <div id="kit"></div>
+</div>
+<div id="help">Drag to orbit · right-drag to pan · wheel to zoom · Walk: WASD + drag to look, Q/E down/up, Shift fast</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+{
+const Q = new URLSearchParams(location.search);
+const CELL = 256;
+const PIECES = ['MK_Platform','MK_Stair','MK_StairCheek','MK_Wall','MK_WallDoor','MK_Column','MK_Roof','MK_RingTier'];
+const INFO = {
+  MK_Platform:'Ashlar cube: terraces, plaza, pyramid tiers, stair fill; at 3/8 scale the gate posts',
+  MK_Stair:'16-step flight, rises one cell over one cell',
+  MK_StairCheek:'Sloped balustrade for either side of any flight',
+  MK_Wall:'Wall bay with frieze and ochre roundel',
+  MK_WallDoor:'Wall bay with framed doorway',
+  MK_Column:'Square pier with capital for open halls',
+  MK_Roof:'Roof or floor slab with carved frieze edge',
+  MK_RingTier:'Round tier; nested at 3 scales it is the tree dais, alone the fire-pit kerb'};
+
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb3a3);
+scene.fog = new THREE.Fog(0x9fb3a3, 30000, 70000);
+const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 20, 200000);
+camera.up.set(0,0,1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI*0.495;
+
+// world is Z-up in Skyrim units
+const world = new THREE.Group(); scene.add(world);
+
+scene.add(new THREE.HemisphereLight(0xdde6f2, 0x56503e, 1.5));
+const sun = new THREE.DirectionalLight(0xffd6a0, 2.8);
+sun.position.set(9000, -6000, 8000);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+const sc = sun.shadow.camera; sc.left=-8000; sc.right=8000; sc.top=8000; sc.bottom=-8000; sc.near=100; sc.far=40000;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 8;
+sun.target.position.set(0, 1500, 0);
+scene.add(sun, sun.target);
+
+// ---------- ground (stand-in for Skyrim landscape): grass with dirt paths, water left out
+function groundTexture(){
+  const S = 2048, span = 80*CELL, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  const P = (x,y)=>[S/2 + x*CELL/span*S, S/2 - y*CELL/span*S];
+  g.fillStyle = '#3e4a26'; g.fillRect(0,0,S,S);
+  for(let i=0;i<9000;i++){ // mottling
+    const x=Math.random()*S,y=Math.random()*S,r=2+Math.random()*10;
+    g.fillStyle=`rgba(${30+Math.random()*60|0},${55+Math.random()*50|0},${20+Math.random()*25|0},.35)`;
+    g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+  g.filter = 'blur(10px)'; g.globalAlpha = .85; g.strokeStyle = '#6e6047'; g.lineCap='round'; g.lineJoin='round';
+  const path = (pts,w)=>{ g.lineWidth = w*S/80; g.beginPath(); pts.forEach((p,i)=>{const [x,y]=P(...p); i?g.lineTo(x,y):g.moveTo(x,y)}); g.stroke(); };
+  g.fillStyle = '#6e6047';
+  const rect = (x0,y0,x1,y1)=>{const [a,b]=P(x0,y1),[c2,d]=P(x1,y0); g.fillRect(a,b,c2-a,d-b)};
+  rect(-14,-8.5,13,-4);          // south forecourt
+  rect(5,-4,14,9);               // east quay
+  path([[0,-8],[0,-10],[0,-14],[-3,-22],[-2,-40]],2.2);
+  path([[0,-10],[-9,-12],[-22,-16]],1.4);
+  path([[0,-10],[10,-12],[24,-14]],1.4);
+  path([[0,16],[0,19],[-7,18],[-10,24],[-8,40]],1.6);
+  path([[0,19],[7,18],[11,25],[9,40]],1.6);
+  path([[-7,9],[-14,10],[-14,16],[-7,18]],1.3);
+  path([[7,9],[14,10],[14,16],[7,18]],1.3);
+  g.filter='none'; g.globalAlpha=1;
+  for(let i=0;i<14000;i++){ const x=Math.random()*S,y=Math.random()*S; g.fillStyle=`rgba(${40+Math.random()*50|0},${50+Math.random()*40|0},${25+Math.random()*20|0},.25)`; g.fillRect(x,y,2+Math.random()*4,2+Math.random()*4); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80*CELL, 80*CELL),
+  new THREE.MeshStandardMaterial({map: groundTexture(), roughness: 1}));
+ground.position.z = -1; ground.receiveShadow = true; world.add(ground);
+
+const grid = new THREE.GridHelper(60*CELL, 60, 0xffe27a, 0xffe27a);
+grid.rotation.x = Math.PI/2; grid.material.transparent = true; grid.material.opacity = .35;
+grid.position.set(0,0,2); grid.visible = false; world.add(grid);
+
+const man = new THREE.Mesh(new THREE.CapsuleGeometry(20, 122-40, 4, 12),
+  new THREE.MeshStandardMaterial({color:0xd04a2a}));
+man.rotation.x = Math.PI/2; man.position.set(0, -2.5*CELL, 2*CELL+61); man.castShadow = true;
+man.visible = false; world.add(man);
+
+// ---------- kit
+const texLoader = new THREE.TextureLoader();
+const TEX = {}, NRM = {};
+for (const n of ['masonry','paving','trim','accent','roofcap','wood']) {
+  const t = texLoader.load(`textures/${n}.png`);
+  t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  TEX[n] = t;
+  const nm = texLoader.load(`textures/${n}_n.png`);
+  nm.flipY = false; nm.wrapS = nm.wrapT = THREE.RepeatWrapping; nm.anisotropy = 8;
+  NRM[n] = nm;
+}
+const MATS = {
+  Masonry: new THREE.MeshStandardMaterial({map: TEX.masonry, normalMap: NRM.masonry, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+  Paving:  new THREE.MeshStandardMaterial({map: TEX.paving, normalMap: NRM.paving, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+  Trim:    new THREE.MeshStandardMaterial({map: TEX.trim, normalMap: NRM.trim, normalScale: new THREE.Vector2(1.0,1.0), roughness: .9}),
+  Accent:  new THREE.MeshStandardMaterial({map: TEX.accent, normalMap: NRM.accent, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
+  Wood: new THREE.MeshStandardMaterial({map: TEX.wood, normalMap: NRM.wood, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
+  RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+};
+const loader = new GLTFLoader();
+const geoms = {};  // piece -> [{geometry, material}]
+// glTF with an embedded base64 buffer -> in-memory GLB, so nothing is fetched from a data: URI
+// (the artifact viewer's security policy blocks fetch() of data: URIs)
+async function loadGLTF(url){
+  const j = await (await fetch(url)).json();
+  const bin = Uint8Array.from(atob(j.buffers[0].uri.split(',')[1]), c=>c.charCodeAt(0));
+  delete j.buffers[0].uri; j.buffers[0].byteLength = bin.length;
+  const js = new TextEncoder().encode(JSON.stringify(j)); const js2 = new Uint8Array(js.length + (4-js.length%4)%4).fill(32); js2.set(js);
+  const bp = (4-bin.length%4)%4, total = 12 + 8 + js2.length + 8 + bin.length + bp;
+  const ab = new ArrayBuffer(total), dv = new DataView(ab), u8 = new Uint8Array(ab);
+  dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,total,true);
+  dv.setUint32(12,js2.length,true); dv.setUint32(16,0x4E4F534A,true); u8.set(js2,20);
+  const o = 20 + js2.length; dv.setUint32(o,bin.length+bp,true); dv.setUint32(o+4,0x004E4942,true); u8.set(bin,o+8);
+  return loader.parseAsync(ab, '');
+}
+async function loadPiece(p){
+  const g = await loadGLTF(`kit/${p}.gltf.json`);
+  const parts = [];
+  g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false);
+    const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+    parts.push({geometry: geo, material: MATS[o.material.name] || MATS.Masonry}); }});
+  geoms[p] = parts;
+}
+
+const cityGroup = new THREE.Group(); world.add(cityGroup);
+const kitGroup = new THREE.Group(); kitGroup.visible = false; world.add(kitGroup);
+let counts = {};
+function buildCity(layout){
+  const by = {};
+  for (const r of layout) (by[r.p] ||= []).push(r);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0,0,1), s = new THREE.Vector3(), v = new THREE.Vector3();
+  for (const [p, list] of Object.entries(by)) {
+    counts[p] = list.length;
+    for (const part of geoms[p]) {
+      const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+      list.forEach((r,i)=>{ q.setFromAxisAngle(z, r.r*Math.PI/180); s.setScalar(r.s); v.set(r.x,r.y,r.z);
+        m.compose(v,q,s); im.setMatrixAt(i,m); });
+      im.castShadow = im.receiveShadow = true;
+      cityGroup.add(im);
+    }
+  }
+}
+const labels = [];
+function buildKitView(){
+  PIECES.forEach((p,i)=>{
+    const x = (i%4 - 1.5)*700, y = (Math.floor(i/4) - .5)*-800 + 40*CELL;
+    for (const part of geoms[p]) { const me = new THREE.Mesh(part.geometry, part.material); me.position.set(x,y,0); me.castShadow = me.receiveShadow = true; kitGroup.add(me); }
+    const el = document.createElement('div'); el.className='lbl'; el.textContent = p.replace('MK_',''); el.hidden = true; document.body.append(el);
+    labels.push({el, pos: new THREE.Vector3(x, y, 330)});
+  });
+}
+
+// ---------- views (azimuth = direction the camera looks FROM)
+const VIEWS = {
+  South:{az:-90, el:38, d:10500, t:[0, 4*CELL, 1*CELL]},
+  East:{az:-10, el:38, d:10500, t:[0, 4*CELL, 1*CELL]},
+  West:{az:190, el:38, d:10500, t:[0, 4*CELL, 1*CELL]},
+  North:{az:90, el:38, d:10500, t:[0, 5*CELL, 1*CELL]},
+};
+function setView(name){
+  const V = VIEWS[name]; const a = V.az*Math.PI/180, e = V.el*Math.PI/180;
+  controls.target.set(...V.t);
+  camera.position.set(V.t[0] + V.d*Math.cos(e)*Math.cos(a), V.t[1] + V.d*Math.cos(e)*Math.sin(a), V.t[2] + V.d*Math.sin(e));
+  const sa = a + 0.9, se = 50*Math.PI/180;
+  sun.position.set(12000*Math.cos(se)*Math.cos(sa), 1500 + 12000*Math.cos(se)*Math.sin(sa), 12000*Math.sin(se));
+  controls.update();
+  for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', b.textContent===name);
+}
+const vbox = document.getElementById('views');
+vbox.innerHTML = Object.keys(VIEWS).map(k=>`<button>${k}</button>`).join('');
+vbox.addEventListener('click', e=>{ if(e.target.tagName==='BUTTON'){ fly(false); showKit(false); setView(e.target.textContent);} });
+
+function toggle(btn, on){ btn.setAttribute('aria-pressed', on); }
+const bKit = document.getElementById('bKit'), bGrid = document.getElementById('bGrid'), bMan = document.getElementById('bMan'), bFly = document.getElementById('bFly');
+function showKit(on){
+  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on;
+  document.getElementById('kit').style.display = on ? 'block':'none';
+  labels.forEach(l=>l.el.hidden = !on);
+  if(on){ const sx = innerWidth > 800 ? -380 : 0; controls.target.set(sx, 40*CELL+100, 60); camera.position.set(sx, 40*CELL - 4300, 2700); controls.update(); }
+}
+bKit.onclick = ()=>showKit(bKit.getAttribute('aria-pressed')!=='true');
+bGrid.onclick = ()=>{ grid.visible = !grid.visible; toggle(bGrid, grid.visible); };
+bMan.onclick = ()=>{ man.visible = !man.visible; toggle(bMan, man.visible); };
+
+// ---------- walk / fly mode
+let flying = false, yaw = 0, pitch = -0.2; const keys = {};
+function fly(on){
+  flying = on; toggle(bFly, on); controls.enabled = !on;
+  if(on){ camera.position.set(0, -14*CELL, 170); yaw = Math.PI/2; pitch = 0.05; }
+}
+bFly.onclick = ()=>fly(!flying);
+addEventListener('keydown', e=>{ keys[e.code] = true; });
+addEventListener('keyup', e=>{ keys[e.code] = false; });
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e=>{ if(flying) drag = [e.clientX, e.clientY]; });
+addEventListener('pointerup', ()=>drag = null);
+addEventListener('pointermove', e=>{ if(flying && drag){ yaw -= (e.clientX-drag[0])*0.004; pitch = Math.max(-1.4, Math.min(1.4, pitch-(e.clientY-drag[1])*0.004)); drag=[e.clientX,e.clientY]; } });
+
+const clock = new THREE.Clock();
+function frame(){
+  const dt = Math.min(clock.getDelta(), .05);
+  if(flying){
+    const sp = (keys.ShiftLeft||keys.ShiftRight ? 2400 : 700)*dt;
+    const f = new THREE.Vector3(Math.cos(yaw)*Math.cos(pitch), Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch));
+    const r = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
+    if(keys.KeyW) camera.position.addScaledVector(f, sp);
+    if(keys.KeyS) camera.position.addScaledVector(f, -sp);
+    if(keys.KeyD) camera.position.addScaledVector(r, sp);
+    if(keys.KeyA) camera.position.addScaledVector(r, -sp);
+    if(keys.KeyE) camera.position.z += sp; if(keys.KeyQ) camera.position.z -= sp;
+    camera.lookAt(camera.position.clone().add(f));
+  } else controls.update();
+  renderer.render(scene, camera);
+  if(kitGroup.visible) for(const l of labels){ const p = l.pos.clone().project(camera);
+    l.el.style.left = (p.x+1)/2*innerWidth+'px'; l.el.style.top = (1-p.y)/2*innerHeight+'px'; }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+(async ()=>{ try {
+  const layout = await (await fetch('layout.json')).json();
+  await Promise.all(PIECES.map(loadPiece));
+  buildCity(layout); buildKitView();
+  const stats = await (await fetch('kit/kit_stats.json')).json().catch(()=>({}));
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${counts[p]||0}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
+  document.getElementById('sum').textContent = `Every stone surface here is one of 8 modular pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references.`;
+  document.getElementById('load').remove();
+  setView(Q.get('view') || 'South');
+  if(Q.get('cam')){ const c=Q.get('cam').split(',').map(Number), t=Q.get('tgt').split(',').map(Number); camera.position.set(c[0]*CELL,c[1]*CELL,c[2]*CELL); controls.target.set(t[0]*CELL,t[1]*CELL,t[2]*CELL); controls.update(); }
+  if(Q.get('kit')) showKit(true);
+  if(Q.get('grid')) bGrid.click();
+  if(Q.get('man')) bMan.click();
+  if(Q.get('hideui')) { document.getElementById('ui').style.display='none'; document.getElementById('help').style.display='none'; }
+  frame();
+  setTimeout(()=>window.__ready = true, 1500);
+} catch(e){ const l=document.getElementById('load'); if(l) l.textContent = 'Could not load the scene: ' + e.message; console.error(e); } })();
+}
+</script>
+</body>
+</html>
