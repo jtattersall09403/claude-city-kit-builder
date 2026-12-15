@@ -1,5 +1,5 @@
 {
- "about": "Scene plan for the jungle city interiors. buildings: options per exterior building, keyed by its footprint corner 'x0,y0' (cells). manual: spec ids in specs/ written by hand (never overwritten by `plan`). proposed_buildings: rooms the exterior does not have yet (see HANDOFF_EXTERIOR.md); dropped automatically once the exterior declares a building at the same key.",
+ "about": "Choices for the jungle city interiors. buildings: options per enclosed building, keyed 'x0,y0' in cells: id, name, use, use_b (second room), partition, upstairs, cellar, skip. manual: spec ids in specs/ written by hand (plan leaves them alone). interior_only: rooms with no massing outside, entered by a loose door bay: {x0, y0, w, d, z, storeys, doors}.",
  "manual": [
   "temple_pyramid",
   "shrine"
@@ -66,14 +66,13 @@
    "use_b": "strong room"
   }
  },
- "proposed_buildings": [
+ "interior_only": [
   {
-   "kind": "building",
    "x0": 1.5,
    "y0": -3,
    "w": 3,
    "d": 2,
-   "z": 0,
+   "z": 0.2,
    "storeys": 1,
    "doors": [
     [
@@ -81,7 +80,6 @@
      1
     ]
    ],
-   "plinth": true,
    "note": "interior only: undercroft inside the plaza terrace behind the market hall, entered by the door bay in the market's N wall (bay 1), which the exterior layout now has; no massing outside"
   }
  ]

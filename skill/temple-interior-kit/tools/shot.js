@@ -1,4 +1,4 @@
-// Screenshot the interior viewer.  Serve the viewer first:  python3 -m http.server 8766 -d <viewer dir>
+// Screenshot the walkable viewer (a folder made by make_viewer.py).  Serve it first:  python3 -m http.server 8766 -d <folder>
 //   node shot.js out.png "cell=shrine&cut=all&cam=x,y,z&tgt=x,y,z" [w h] [port]
 // cam/tgt are in Skyrim units in the cell's own frame; cut=<level> removes everything above that
 // level's floor+walls (cutaway from above), cut=all keeps the roof on (camera must be inside).

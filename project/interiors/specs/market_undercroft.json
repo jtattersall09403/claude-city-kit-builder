@@ -18,7 +18,7 @@
    1
   ],
   "level": 0,
-  "proposed": true
+  "interior_only": true
  },
  "levels": {
   "0": [

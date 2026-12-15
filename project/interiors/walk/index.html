@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temple interiors walkthrough</title>
+<meta name="claude:search" content="A first-person walkthrough of eleven unfurnished stone temple-city interiors built from a six-piece modular kit. Walk with WASD and the mouse, climb stairs, use doors to move between cells, and switch to an overview with level cutaways. Dark torch-lit 3D scene with coloured placeholder markers for lights, doors and water.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* One visual world: a dark room lit by its own lamps. HUD floats over the canvas, top-left; prompts bottom-centre. */
+:root{
+  color-scheme:dark;
+  --void:#0b0a08; --panel:rgba(22,19,15,.88); --line:#4b4333;
+  --ink:#efe7d6; --dim:#b3a992; --lamp:#e9a94c; --jade:#63b9a0;
+  --display:"Marcellus",Georgia,serif; --body:"Figtree",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--void);color:var(--ink);font:15px/1.45 var(--body);overflow:hidden}
+canvas{display:block;touch-action:none}
+#hud{position:fixed;left:16px;top:16px;width:min(330px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#hud.min > :not(.head){display:none}
+.head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+h1{font:400 20px/1.15 var(--display);margin:0;text-wrap:balance}
+p{margin:0;color:var(--dim);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;font-size:13px;min-height:38px;padding:6px 11px;border-radius:7px;border:1px solid var(--line);
+  background:#27231b;color:var(--ink);cursor:pointer}
+select{width:100%}
+button[aria-pressed=true]{background:var(--lamp);border-color:var(--lamp);color:#1d1305;font-weight:600}
+button:focus-visible,select:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+#where{font-size:13px;color:var(--ink)} #where b{color:var(--lamp);font-weight:600}
+#doors button{flex:1 1 100%;text-align:left}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:12.5px;color:var(--dim)}
+dt{color:var(--ink);font-variant-numeric:tabular-nums} dd{margin:0}
+.legend{display:grid;gap:2px;font-size:12px;color:var(--dim)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#prompt{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:14px;text-align:center;display:none}
+#prompt kbd,dt kbd{font:600 12px var(--body);border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:#2e2920;color:var(--ink)}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,7,5,.55);cursor:pointer}
+#start div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 22px;text-align:center;max-width:min(380px,calc(100% - 32px))}
+#start strong{font:400 19px var(--display);display:block;margin-bottom:4px}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(239,231,214,.7);display:none;pointer-events:none}
+#pad{position:fixed;left:18px;bottom:18px;width:120px;height:120px;border-radius:50%;border:1px solid var(--line);background:rgba(22,19,15,.5);display:none;touch-action:none}
+#pad i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:var(--lamp);opacity:.8}
+#tbtn{position:fixed;right:18px;bottom:18px;display:none;gap:8px;flex-direction:column}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);background:var(--void)}
+@media (pointer:coarse){#pad{display:block}#tbtn{display:flex}.keys{display:none}}
+@media (max-width:520px){#hud{left:16px;top:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="load">Loading the interior kit…</div>
+<div id="hud">
+  <div class="head"><h1>Temple interiors</h1><button id="bMin" aria-expanded="true" title="Hide or show this panel">Hide</button></div>
+  <select id="cell" aria-label="Interior cell"></select>
+  <div id="where"></div>
+  <div class="row">
+    <button id="bWalk" aria-pressed="true">Walk</button>
+    <button id="bOver" aria-pressed="false">Overview</button>
+    <button id="bMark" aria-pressed="false">Markers</button>
+    <button id="bLight" aria-pressed="false">Bright</button>
+  </div>
+  <div class="row" id="levels"></div>
+  <p id="doorsHead">Start at a door</p>
+  <div class="row" id="doors"></div>
+  <dl class="keys">
+    <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>walk (hold <kbd>Shift</kbd> to run)</dd>
+    <dt>Mouse</dt><dd>look; click the view to capture, <kbd>Esc</kbd> to release</dd>
+    <dt><kbd>Space</kbd></dt><dd>jump (out of the pool)</dd>
+    <dt><kbd>E</kbd></dt><dd>use the door in front of you</dd>
+  </dl>
+  <div class="legend" id="legend"></div>
+  <p id="stats"></p>
+</div>
+<div id="cross"></div>
+<div id="prompt"></div>
+<div id="pad"><i></i></div>
+<div id="tbtn"><button id="tUse">Use door</button><button id="tJump">Jump</button></div>
+<div id="start"><div><strong>Click to walk</strong><p>Mouse to look, WASD to move, E at a door. On a phone: left pad to walk, drag to look.</p></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+
+const PITCH = 304, CELL = 256, EYE = 112, TALL = 124, RADIUS = 18, STEP = 28;
+const PIECES = ['MKI_Wall','MKI_WallDoor','MKI_Pier','MKI_Slab','MKI_Stair','MKI_Door'];
+const MCOL = {load_door:0x6fd36f, inner_door:0x9ad0ff, sconce:0xffb347, ceiling_light:0xffe9a0, skylight:0xbfe6ff, water:0x3aa0c8, stair:0xd070ff, room:0xffffff};
+const MTXT = {load_door:'Load door and arrival point', inner_door:'Passage between rooms', sconce:'Wall light point', ceiling_light:'Hanging lamp point', skylight:'Light well', water:'Water plane', stair:'Stair foot: keep clear', room:'Room centre'};
+const $ = id => document.getElementById(id);
+
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+document.body.prepend(renderer.domElement);
+const canvas = renderer.domElement;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0a08);
+const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 3, 60000); camera.up.set(0,0,1);
+const orbit = new OrbitControls(camera, canvas); orbit.enableDamping = true; orbit.enabled = false;
+const amb = new THREE.HemisphereLight(0xfff1d6, 0x4a3a2a, .3); scene.add(amb);
+const NL = 10, pool = [];
+for (let i=0;i<NL;i++){ const l = new THREE.PointLight(0xffb060, 0, 900, 1.6); scene.add(l); pool.push(l); }
+
+// ---------------------------------------------------------------- assets (own files, fetched)
+async function tex(name, srgb){
+  const url = URL.createObjectURL(await (await fetch(`tex/${name}.webp`)).blob());
+  const t = await new THREE.TextureLoader().loadAsync(url);
+  t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const MATS = {}, geoms = {}, loader = new GLTFLoader();
+const MATDEF = [['IntStone','int_stone',{roughness:.95}],['IntFloor','int_floor',{roughness:.7}],['IntFrieze','int_frieze',{roughness:.85}],
+  ['IntRelief','int_relief',{roughness:.85}],['IntCeiling','int_ceiling',{roughness:1}],['IntWood','int_wood',{roughness:.8}],
+  ['IntPaint','int_paint',{roughness:.9}],['IntMetal','int_metal',{roughness:.45, metalness:.35}]];
+// a glTF with its buffer inline, repacked as a binary glTF in memory (no second request)
+async function glbOf(url){
+  const j = await (await fetch(url)).json();
+  const bin = Uint8Array.from(atob(j.buffers[0].uri.split(',')[1]), c=>c.charCodeAt(0));
+  delete j.buffers[0].uri; j.buffers[0].byteLength = bin.length;
+  const js = new TextEncoder().encode(JSON.stringify(j)), js2 = new Uint8Array(js.length + (4-js.length%4)%4).fill(32); js2.set(js);
+  const bp = (4-bin.length%4)%4, total = 28 + js2.length + bin.length + bp;
+  const ab = new ArrayBuffer(total), dv = new DataView(ab), u8 = new Uint8Array(ab);
+  dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,total,true);
+  dv.setUint32(12,js2.length,true); dv.setUint32(16,0x4E4F534A,true); u8.set(js2,20);
+  const o = 20 + js2.length; dv.setUint32(o,bin.length+bp,true); dv.setUint32(o+4,0x004E4942,true); u8.set(bin,o+8);
+  return ab;
+}
+async function loadAssets(){
+  await Promise.all(MATDEF.map(async ([m,f,o])=>{ const [a,n] = await Promise.all([tex(f,true), tex(f+'_n',false)]);
+    MATS[m] = new THREE.MeshStandardMaterial({map:a, normalMap:n, ...o}); }));
+  await Promise.all(PIECES.map(async p=>{
+    const g = await loader.parseAsync(await glbOf(`kit/${p}.json`), '');
+    const parts = [];
+    g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false); const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+      parts.push({geometry:geo, material: MATS[o.material.name] || MATS.IntStone}); }});
+    geoms[p] = parts;
+  }));
+}
+
+// ---------------------------------------------------------------- cell: meshes, markers, colliders
+const cellGroup = new THREE.Group(), markGroup = new THREE.Group(), glowGroup = new THREE.Group(); scene.add(cellGroup, markGroup, glowGroup);
+let HULLS = {}, index = [], cells = {}, cell = null, cut = null, lights = [], solids = [], markOn = false, bright = false;
+const rot = (x,y,deg)=>{ const a = deg*Math.PI/180, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return [x*c - y*s, x*s + y*c]; };
+
+function buildSolids(){
+  solids = [];
+  for (const r of cell.refs) for (const h of HULLS[r.p]) {
+    if (r.p === 'MKI_Stair') { solids.push({ramp:true, x:r.x, y:r.y, z:r.z, r:r.r}); continue; }
+    let a = [1e9,1e9,1e9], b = [-1e9,-1e9,-1e9];
+    for (const [x,y,z] of h) { const [wx,wy] = rot(x,y,r.r); const p = [wx+r.x, wy+r.y, z+r.z]; for (let i=0;i<3;i++){ a[i]=Math.min(a[i],p[i]); b[i]=Math.max(b[i],p[i]); } }
+    solids.push({a, b, door:r.p==='MKI_Door'});
+  }
+}
+// the vertical span [bottom, top] a solid occupies at (x, y) grown by `grow`, or null if it is not there
+function span(s, x, y, grow){
+  if (s.ramp) { const [lx,ly] = rot(x - s.x, y - s.y, -s.r);
+    if (Math.abs(lx) > 128+grow || ly < -6-grow || ly > 384+grow) return null;
+    return [s.z - 8, s.z + Math.min(1, Math.max(0, (ly+6)/390))*304]; }
+  if (x < s.a[0]-grow || x > s.b[0]+grow || y < s.a[1]-grow || y > s.b[1]+grow) return null;
+  return [s.a[2], s.b[2]];
+}
+function blocked(x, y, z){ for (const s of solids){ const v = span(s, x, y, RADIUS); if (v && v[1] > z + STEP && v[0] < z + TALL) return true; } return false; }
+function ground(x, y, z){ let g = -1e9; for (const s of solids){ const v = span(s, x, y, 0); if (v && v[1] <= z + STEP + .01 && v[1] > g) g = v[1]; } return g; }
+
+function build(){
+  cellGroup.clear(); markGroup.clear(); glowGroup.clear();
+  const zmax = cut === null ? 1e9 : cut*PITCH + 10, by = {};
+  for (const r of cell.refs) if (r.z <= zmax) (by[r.p] ||= []).push(r);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), zz = new THREE.Vector3(0,0,1), s = new THREE.Vector3(1,1,1), v = new THREE.Vector3();
+  for (const [p,list] of Object.entries(by)) for (const part of geoms[p]) {
+    const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+    list.forEach((r,i)=>{ q.setFromAxisAngle(zz, r.r*Math.PI/180); v.set(r.x,r.y,r.z); m.compose(v,q,s); im.setMatrixAt(i,m); });
+    im.frustumCulled = false; cellGroup.add(im);
+  }
+  lights = [];
+  const glow = (k, col, size)=>{ const g = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8), new THREE.MeshBasicMaterial({color:col})); g.position.set(k.x,k.y,k.z); glowGroup.add(g); return g; };
+  for (const k of cell.markers) {
+    if (k.type==='room_bound' || k.type==='portal') continue;
+    if (cut !== null && k.z > zmax + 260) continue;
+    if (k.type==='water') { const w = new THREE.Mesh(new THREE.PlaneGeometry(CELL, CELL), new THREE.MeshStandardMaterial({color:0x1f6f86, transparent:true, opacity:.72, roughness:.15, metalness:.2})); w.position.set(k.x,k.y,k.z); glowGroup.add(w); }
+    if (k.type==='skylight') { const p = new THREE.Mesh(new THREE.PlaneGeometry(190,190), new THREE.MeshBasicMaterial({color:0xeaf4ff, side:THREE.DoubleSide})); p.position.set(k.x,k.y,k.z+1); glowGroup.add(p);
+      lights.push({p:new THREE.Vector3(k.x,k.y,k.z-60), c:0xdfeeff, i:26000, d:2200, sky:true}); }
+    if (k.type==='sconce') { const f = k.facing*Math.PI/180, g = glow(k, 0xffc27a, 5); g.position.x -= Math.sin(f)*8; g.position.y += Math.cos(f)*8;
+      lights.push({p:new THREE.Vector3(k.x - Math.sin(f)*26, k.y + Math.cos(f)*26, k.z), c:0xffb070, i:5000, d:900}); }
+    if (k.type==='ceiling_light') { glow({x:k.x,y:k.y,z:k.z-30}, 0xffe2b0, 7); lights.push({p:new THREE.Vector3(k.x,k.y,k.z-40), c:0xffd09a, i:11000, d:1300}); }
+    const g = new THREE.Mesh(new THREE.SphereGeometry(k.type==='room'?5:8, 10, 8), new THREE.MeshBasicMaterial({color:MCOL[k.type]}));
+    g.position.set(k.x,k.y,k.z + (k.type==='room'?6:0)); markGroup.add(g);
+    if (k.type==='load_door') { const a = new THREE.Mesh(new THREE.ConeGeometry(9,26,10), g.material); a.position.set(...k.arrive); a.position.z += 13; a.rotation.x = Math.PI/2; markGroup.add(a); }
+  }
+  markGroup.visible = markOn;
+}
+
+// ---------------------------------------------------------------- player
+const me = {x:0, y:0, z:0, vz:0, yaw:0, pitch:0, onGround:true};
+const keys = {}; let mode = 'walk', touchMove = [0,0], nearDoor = null;
+function placeAt(d){ me.x = d.arrive[0]; me.y = d.arrive[1]; me.z = d.arrive[2]; me.vz = 0; me.yaw = (d.facing+90)*Math.PI/180; me.pitch = 0; }
+function doorLabel(d){
+  if (d.to === 'exterior') return d.ext ? `Outside: ${d.ext.side} side, bay ${d.ext.index} of building ${d.ext.building}` : 'Outside';
+  const t = index.find(c=>c.id === d.to.split('#')[0]); return 'To ' + (t ? t.name : d.to);
+}
+async function useDoor(){
+  const d = nearDoor; if (!d) return;
+  if (d.to === 'exterior') { toast(`This door leads outside (${doorLabel(d).replace('Outside: ','')}). The exterior scene is not part of this walkthrough.`); return; }
+  const [id, did] = d.to.split('#'); await setCell(id, did);
+}
+function step(dt){
+  let fx = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) + touchMove[1];
+  let fr = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0) + touchMove[0];
+  const n = Math.hypot(fx, fr); if (n > 1) { fx /= n; fr /= n; }
+  const sp = (keys.ShiftLeft||keys.ShiftRight ? 620 : 300)*dt, c = Math.cos(me.yaw), s = Math.sin(me.yaw);
+  const dx = (c*fx + s*fr)*sp, dy = (s*fx - c*fr)*sp;
+  if (dx && !blocked(me.x+dx, me.y, me.z)) me.x += dx;
+  if (dy && !blocked(me.x, me.y+dy, me.z)) me.y += dy;
+  const g = ground(me.x, me.y, me.z);
+  if (me.onGround && keys.Space) { me.vz = 470; me.onGround = false; }
+  if (me.onGround) { if (g > me.z - STEP) me.z = g; else me.onGround = false; }
+  if (!me.onGround) { me.vz -= 1500*dt; let nz = me.z + me.vz*dt;
+    if (me.vz > 0 && blocked(me.x, me.y, nz + 6)) { me.vz = 0; nz = me.z; }
+    const g2 = ground(me.x, me.y, Math.max(me.z, nz));
+    if (me.vz <= 0 && nz <= g2) { nz = g2; me.vz = 0; me.onGround = true; }
+    if (nz < -4000) { const d = cell.markers.find(k=>k.type==='load_door'); placeAt(d); return; }
+    me.z = nz; }
+  camera.position.set(me.x, me.y, me.z + EYE);
+  const f = new THREE.Vector3(Math.cos(me.yaw)*Math.cos(me.pitch), Math.sin(me.yaw)*Math.cos(me.pitch), Math.sin(me.pitch));
+  camera.lookAt(camera.position.clone().add(f));
+  // which door is in reach, which room are we in
+  nearDoor = null; let best = 150;
+  for (const k of cell.markers) if (k.type==='load_door' && Math.abs(k.z - me.z) < 120) { const d = Math.hypot(k.x-me.x, k.y-me.y); if (d < best) { best = d; nearDoor = k; } }
+  const pr = $('prompt');
+  if (toastUntil > performance.now()) { /* toast showing */ }
+  else if (nearDoor) { pr.style.display = 'block'; pr.innerHTML = `<kbd>E</kbd> ${doorLabel(nearDoor)}`; }
+  else pr.style.display = 'none';
+  const rb = cell.markers.find(k=>k.type==='room_bound' && me.x>=k.min[0] && me.x<=k.max[0] && me.y>=k.min[1] && me.y<=k.max[1] && me.z+EYE>=k.min[2] && me.z+EYE<=k.max[2]);
+  const use = rb && cell.rooms[rb.room] ? cell.rooms[rb.room].use : '';
+  const lvl = Math.round(me.z/PITCH);
+  const txt = `<b>${use || cell.name}</b> · level ${lvl}`;
+  if ($('where').dataset.t !== txt) { $('where').dataset.t = txt; $('where').innerHTML = txt; }
+}
+let toastUntil = 0;
+function toast(t){ const pr = $('prompt'); pr.textContent = t; pr.style.display = 'block'; toastUntil = performance.now() + 3800; }
+
+// ---------------------------------------------------------------- modes and UI
+function setMode(m){
+  mode = m; orbit.enabled = m === 'over'; $('bWalk').setAttribute('aria-pressed', m==='walk'); $('bOver').setAttribute('aria-pressed', m==='over');
+  $('levels').style.display = m==='over' ? 'flex' : 'none'; $('cross').style.display = m==='walk' && document.pointerLockElement ? 'block' : 'none';
+  if (m === 'over') { if (document.pointerLockElement) document.exitPointerLock(); $('start').style.display = 'none'; setCut(cell.levels.at(-1)); frameCell(); $('prompt').style.display = 'none'; }
+  else { setCut(null); }
+}
+function frameCell(){
+  const top = cut===null ? cell.levels.at(-1) : cut, b = new THREE.Box3();
+  for (const r of cell.refs) if (Math.abs(r.z - top*PITCH) < 60) b.expandByPoint(new THREE.Vector3(r.x,r.y,r.z));
+  const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), d = Math.max(s.x, s.y)*.62 + 420;
+  orbit.target.set(c.x, c.y, top*PITCH + 60); camera.position.set(c.x + d*.35, c.y - d*.75, top*PITCH + d*.85); orbit.update();
+}
+function setCut(l){ cut = l; build(); for (const b of document.querySelectorAll('#levels button')) b.setAttribute('aria-pressed', String(b.dataset.l) === String(l===null?'all':l)); }
+async function setCell(id, doorId){
+  cell = cells[id] ||= await (await fetch(`cells/${id}.json`)).json();
+  $('cell').value = id; buildSolids();
+  const doors = cell.markers.filter(k=>k.type==='load_door');
+  $('doors').innerHTML = doors.map((d,i)=>`<button data-i="${i}">${doorLabel(d).replace(/^Outside: /,'Door from outside: ')}</button>`).join('');
+  $('levels').innerHTML = cell.levels.map(l=>`<button data-l="${l}">Level ${l}</button>`).join('') + `<button data-l="all">Roof on</button>`;
+  const mk = {}; for (const k of cell.markers) mk[k.type] = (mk[k.type]||0)+1;
+  $('legend').innerHTML = Object.keys(MCOL).filter(k=>mk[k]).map(k=>`<div><i style="background:#${MCOL[k].toString(16).padStart(6,'0')}"></i>${MTXT[k]} (${mk[k]})</div>`).join('');
+  $('legend').style.display = markOn ? 'grid' : 'none';
+  $('stats').textContent = `${cell.refs.length} pieces · ${Object.keys(cell.rooms).length} room${Object.keys(cell.rooms).length>1?'s':''} · levels ${cell.levels.join(', ')}`;
+  placeAt(doors.find(d=>d.door_id && d.door_id === doorId) || doors[0]);
+  if (mode === 'over') { setCut(cell.levels.at(-1)); frameCell(); } else setCut(null);
+}
+$('cell').addEventListener('change', e=>setCell(e.target.value));
+$('doors').addEventListener('click', e=>{ const i = e.target.dataset?.i; if (i===undefined) return; placeAt(cell.markers.filter(k=>k.type==='load_door')[+i]); if (mode!=='walk') setMode('walk'); });
+$('levels').addEventListener('click', e=>{ const l = e.target.dataset?.l; if (l===undefined) return; setCut(l==='all'?null:+l); frameCell(); });
+$('bWalk').onclick = ()=>setMode('walk'); $('bOver').onclick = ()=>setMode('over');
+$('bMark').onclick = e=>{ markOn = !markOn; markGroup.visible = markOn; e.target.setAttribute('aria-pressed', markOn); $('legend').style.display = markOn ? 'grid' : 'none'; };
+$('bLight').onclick = e=>{ bright = !bright; e.target.setAttribute('aria-pressed', bright); };
+$('bMin').onclick = e=>{ const m = $('hud').classList.toggle('min'); e.target.textContent = m ? 'Show' : 'Hide'; e.target.setAttribute('aria-expanded', !m); };
+$('tUse').onclick = useDoor; $('tJump').onclick = ()=>{ keys.Space = true; setTimeout(()=>keys.Space = false, 120); };
+
+// look: pointer lock where allowed, drag otherwise (and always on touch)
+function lockOn(){ $('start').style.display = 'none'; if (mode !== 'walk') return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+$('start').addEventListener('click', lockOn);
+canvas.addEventListener('click', ()=>{ if (mode==='walk' && !document.pointerLockElement && matchMedia('(pointer:fine)').matches) lockOn(); });
+document.addEventListener('pointerlockchange', ()=>{ $('cross').style.display = document.pointerLockElement && mode==='walk' ? 'block' : 'none'; });
+let drag = null;
+canvas.addEventListener('pointerdown', e=>{ if (mode==='walk' && !document.pointerLockElement) { drag = [e.clientX, e.clientY, e.pointerId]; } });
+addEventListener('pointerup', e=>{ if (drag && e.pointerId === drag[2]) drag = null; });
+addEventListener('pointermove', e=>{
+  if (mode !== 'walk') return;
+  let mx = 0, my = 0;
+  if (document.pointerLockElement) { mx = e.movementX; my = e.movementY; }
+  else if (drag && e.pointerId === drag[2]) { mx = (e.clientX-drag[0])*1.6; my = (e.clientY-drag[1])*1.6; drag[0] = e.clientX; drag[1] = e.clientY; }
+  me.yaw -= mx*.0024; me.pitch = Math.max(-1.45, Math.min(1.45, me.pitch - my*.0024));
+});
+addEventListener('keydown', e=>{ if (e.target.tagName === 'SELECT') return; keys[e.code] = true; if (e.code==='KeyE' && mode==='walk') useDoor(); if (e.code==='Space') e.preventDefault(); });
+addEventListener('keyup', e=>keys[e.code] = false);
+addEventListener('blur', ()=>{ for (const k in keys) keys[k] = false; });
+// touch pad
+const pad = $('pad'), nub = pad.firstElementChild; let padId = null;
+const padMove = e=>{ const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left - 60)/50, y = (e.clientY - r.top - 60)/50; const n = Math.hypot(x,y); if (n>1){ x/=n; y/=n; }
+  touchMove = [x, -y]; nub.style.transform = `translate(${x*40}px,${y*40}px)`; };
+pad.addEventListener('pointerdown', e=>{ padId = e.pointerId; pad.setPointerCapture(padId); $('start').style.display = 'none'; padMove(e); });
+pad.addEventListener('pointermove', e=>{ if (e.pointerId === padId) padMove(e); });
+const padEnd = e=>{ if (e.pointerId === padId) { padId = null; touchMove = [0,0]; nub.style.transform = ''; } };
+pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd);
+
+// ---------------------------------------------------------------- loop
+const clock = new THREE.Clock();
+function frame(){
+  const dt = Math.min(clock.getDelta(), 1/30);
+  if (mode === 'walk') step(dt); else orbit.update();
+  const ref = mode === 'walk' || cut === null ? camera.position : orbit.target;
+  const near = lights.map(l=>({l, d:l.p.distanceTo(ref) * (l.sky?.4:1)})).sort((a,b)=>a.d-b.d).slice(0,NL);
+  pool.forEach((pl,i)=>{ const n = near[i]; if(!n){ pl.intensity = 0; return; } pl.position.copy(n.l.p); pl.color.setHex(n.l.c); pl.intensity = n.l.i; pl.distance = n.l.d; });
+  amb.intensity = bright ? 2.0 : (mode === 'walk' || cut === null ? .3 : 1.1);
+  renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+(async ()=>{ try {
+  [index, HULLS] = await Promise.all([fetch('cells.json').then(r=>r.json()), fetch('collision.json').then(r=>r.json())]);
+  await loadAssets();
+  $('cell').innerHTML = index.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  // optional start state, for taking pictures: ?cell=<id>&cut=<level|all>&cam=x,y,z&tgt=x,y,z&fov=&nomark=1&hideui=1
+  const Q = new URLSearchParams(location.search), want = Q.get('cell') || location.hash.slice(1).replace(/-/g,'_');
+  const first = index.find(c=>c.id === want) || [...index].sort((a,b)=>b.refs - a.refs)[0];
+  await setCell(first.id); setMode('walk');
+  if (Q.get('cam')) {
+    setMode('over'); markOn = !Q.get('nomark'); $('bMark').setAttribute('aria-pressed', markOn);
+    setCut(!Q.get('cut') || Q.get('cut') === 'all' ? null : +Q.get('cut'));
+    camera.position.set(...Q.get('cam').split(',').map(Number)); orbit.target.set(...Q.get('tgt').split(',').map(Number));
+    if (Q.get('fov')) { camera.fov = +Q.get('fov'); camera.updateProjectionMatrix(); } orbit.update();
+  } else if (Q.get('cut')) { setMode('over'); markOn = !Q.get('nomark'); setCut(Q.get('cut') === 'all' ? null : +Q.get('cut')); frameCell(); }
+  if (Q.get('hideui')) for (const id of ['hud','start','prompt','pad','tbtn']) $(id).style.display = 'none';
+  $('load').remove(); frame();
+  window.__walk = {me, keys, step, setCell, setMode, blocked, ground, get cell(){ return cell; }, useDoor, get nearDoor(){ return nearDoor; }};
+  setTimeout(()=>window.__ready = true, 1200);
+} catch(e){ $('load').textContent = 'Could not load the interiors: ' + e.message; console.error(e); } })();
+</script>
+</body>
+</html>

@@ -1,14 +1,15 @@
-# Jungle temple city: interiors (6-piece kit, Skyrim units)
+# Jungle temple city: interiors
 
-**Bringing this into `skyrim-argonia`: start at [HANDOFF_ARGONIA.md](HANDOFF_ARGONIA.md).**
+Every enclosed building of the exterior settlement (`../viewer/layout.json`) has an interior cell
+here, entered by teleport door: 11 cells, 744 placed pieces, all from the six-piece kit in
+[`skill/temple-interior-kit`](../../skill/temple-interior-kit/SKILL.md). Rooms are unfurnished;
+lights, doors and water are marker rows for the furnishing agent. This folder is that skill's
+recipe run on this settlement.
 
-Every enclosed building of the exterior scene has an interior cell here, entered by teleport door.
-All of it is six pieces (`MKI_Slab`, `MKI_Wall`, `MKI_WallDoor`, `MKI_Pier`, `MKI_Stair`,
-`MKI_Door`) on the exterior's 256-unit grid: 11 cells, 750 references. Rooms are unfurnished;
-lights, doors and water are marker rows for the furnishing agent.
-
-The kit, its tools and the recipe for new interiors are the skill
-[`skill/temple-interior-kit`](../../skill/temple-interior-kit/SKILL.md). This folder is the scene.
+- Walk through it: `python3 -m http.server 8766 -d walk`, then open `http://localhost:8766`.
+- Pictures: [`docs/renders/interiors/`](../../docs/renders/interiors).
+- Bringing it into `skyrim-argonia`: [HANDOFF_ARGONIA.md](HANDOFF_ARGONIA.md).
+- What was changed in, and is asked of, the exterior: [HANDOFF_EXTERIOR.md](HANDOFF_EXTERIOR.md).
 
 ## The cells
 
@@ -27,56 +28,49 @@ The kit, its tools and the recipe for new interiors are the skill
 | `west_terrace_house` | -8.5,-1.5 | 0 | hearth room, sleeping room | 2 | 39 | 61k |
 
 - **Same size, shape and doors as outside.** A building of w x d cells has an interior of w x d
-  cells, with wall faces 32 units inside the grid line (the back of the exterior wall) and a load
-  door at each exterior door bay. The compiler refuses a cell that differs.
+  cells, wall faces 32 units inside the grid line, and a load door behind each exterior door bay.
+  The compiler refuses a cell that differs.
 - **Below ground is free.** Cellars (level -1) and the chambers inside the pyramid are not shown by
-  the exterior. Cellars may reach one bay past the house so the stair has a foot. The pyramid's
-  levels 0 to 2 are checked against the largest rectangle that fits inside its stone at each height.
+  the exterior. A cellar may reach one bay past the house so its stair has a foot. The pyramid's
+  lower levels are held inside the largest rectangle that fits its stone at each height.
 - **`temple_pyramid`** is one cell of four levels: the summit temple (level 3, the exterior's 3 x 2
   with its four doors), a priests' landing, the hall of records round a light well, and the pool
   hall with sanctum, store and vault. The shrine at the pyramid's foot has a third door into the
-  pool hall.
-- **`forge_store`** and **`market_undercroft`** are the back rooms. Their doors are now in the
-  exterior layout on this branch: bay 0 of the forge's north wall and bay 1 of the market hall's
-  north wall are door bays facing into the halls. The forge store is a one-cell lean-to behind the
-  forge wall (one cell only, so the alley to the smith's house door stays open). The undercroft is
-  inside the plaza terrace and has no massing outside; it stays listed in `plan.json` as an
-  interior-only room. See `HANDOFF_EXTERIOR.md` for what was changed in the exterior's files.
-
-The two exterior door bays: `docs/renders/interiors/exterior_forge_store_door.jpg` and
-`exterior_market_undercroft_door.jpg`.
-
-Renders: [`docs/renders/interiors/`](../../docs/renders/interiors). Viewer:
-`python3 -m http.server 8766 -d viewer`, then open `http://localhost:8766` (cell list, level cutaway,
-markers, walk mode, kit view).
+  pool hall. It is about 506,000 triangles (195k on its largest level), kept whole so its three
+  stairs need no load screens; `room_bound` and `portal` markers are there for culling.
+- **`forge_store`** is a one-cell lean-to behind the forge's north wall, entered from the forge.
+- **`market_undercroft`** is inside the plaza terrace, entered by a door bay in the market hall's
+  north wall. Nothing is built for it outside, so it is listed under `interior_only` in `plan.json`.
 
 ## Files
 
-| File | What it holds |
+| File | Holds |
 |---|---|
-| `buildings.json` | The exterior's buildings as the interiors read them (extracted from `../tools/layout.py`, plus the proposed ones) |
-| `plan.json` | Per-building options, hand-written spec ids, proposed buildings |
-| `specs/<cell>.json` | The room map of each cell (source of truth; `shrine` and `temple_pyramid` are hand-written, the rest planned) |
-| `cells/<cell>.json` | Compiled cell: references, markers, counts, the spec |
-| `interior_placements.csv` | Every reference: cell, model, position, Z rotation (counter-clockwise and Skyrim's clockwise), scale |
-| `interior_markers.csv` | Every placeholder: type, position, facing, data (room, use, arrival point, notes) |
-| `doors.csv` | Every load door: interior position, facing and arrival point; its exterior door's world position and facing, or the cell and door it pairs with |
-| `shots.txt` | The render list |
-| `../../skill/temple-interior-kit/assets/kit/` | Meshes: `*.glb`, `*.fbx`, `*.obj`; `lod/`; `col/`; `kit.json` (sizes, snap rules, anchors, collision boxes, materials) |
-| `../../skill/temple-interior-kit/assets/textures/` | 8 texture sets as PNG, and `dds/mki_*.dds` (BC1 colour, BC3 normal with specular in alpha, full mip chains) |
+| `buildings.json` | The buildings, open halls and loose door bays read from the settlement |
+| `plan.json` | Names, uses and cellars per building; hand-written spec ids; interior-only rooms |
+| `specs/<cell>.json` | The room map of each cell (`shrine` and `temple_pyramid` are hand-written) |
+| `cells/<cell>.json` | Compiled cell: rooms, placements, markers |
+| `interior_placements.csv` | Every piece: cell, model, position, Z rotation (counter-clockwise and Skyrim clockwise) |
+| `interior_markers.csv` | Every placeholder: type, position, facing, data |
+| `doors.csv` | Every load door: place inside, arrival point, and the exterior door bay or interior door it pairs with |
+| `argonia/` | The cells as `skyrim-argonia` placement rows, and the result of its sealed-room test |
+| `walk/` | The walkable viewer (built by the skill's `make_viewer.py`) |
+| `shots.txt` | The picture list |
 
 Positions are in each cell's own frame: grid cell (0,0) of the spec has its south-west corner at
-the origin, level 0's floor is z = 0, +X east, +Y north.
+the origin, level 0's floor is z = 0, +X east, +Y north. Exterior door positions in `doors.csv`
+are in the settlement's coordinates.
 
-Regenerate after the exterior changes:
+After the exterior changes:
 
 ```bash
 T=../../skill/temple-interior-kit/tools
-python3 $T/interior.py extract ../tools/layout.py buildings.json
+python3 $T/interior.py extract ../viewer/layout.json buildings.json
 python3 $T/interior.py plan buildings.json plan.json specs
 python3 $T/interior.py compile specs . --buildings buildings.json
+python3 $T/make_viewer.py . walk
 python3 $T/to_argonia.py cells argonia
-$T/render_shots.sh viewer shots.txt ../../docs/renders/interiors   # then convert the PNGs to JPEG
+$T/render_shots.sh walk shots.txt ../../docs/renders/interiors   # then convert the PNGs to JPEG
 ```
 
 ## Into Skyrim
@@ -97,49 +91,17 @@ $T/render_shots.sh viewer shots.txt ../../docs/renders/interiors   # then conver
    at `arrive_*`. Rows with `to = <cell>#<door id>` pair two interior doors.
 6. **Lights and dressing.** From `interior_markers.csv`.
 
-### Into `skyrim-argonia`
+## Checked, and not
 
-Read from that repository's own documents, not tried there:
-
-- Its asset pipeline note says `tools/newworld/niflod` writes a static NIF (BSFadeNode, BSTriShape,
-  BSLightingShaderProperty, texture set) without collision, and its art plan lists a collision
-  writer for made shells as still owed (row A21). `tools/make_nif.py` in the skill writes the
-  collision for this kit itself (`bhkConvexVerticesShape`, in a `bhkListShape` when a piece has
-  several) and has no dependency beyond numpy and scipy, so it can be lifted for that row.
-- Its room kit index (`newworld/sources/rooms/argonian-kit.json`) uses a 64-unit grid and positions
-  local to a shell. This kit's 256 grid and 32-unit wall skin sit on that lattice, and
-  `cells/<id>.json` is already positions local to the cell.
-- Its rule on doors keeps a building's designed door. `MKI_Door` is this kit's designed door.
-- Nothing here is a game or mod file: all meshes and textures are generated by the tools in the
-  skill, so they can be committed or rebuilt there.
-
-## Not done
-
-- The NIF files were written by `make_nif.py` and checked two ways: by its own read-back, and by
-  `skyrim-argonia`'s own readers (`tools/navmesh/nif.py` for collision, `tools/navmesh/nif_bounds.py`
-  for the visible mesh), which that project's navmesh build uses. Both read all six files with
-  nothing skipped; the visible bounds and collision extents match the sources, every body is on
-  the static layer, and the stair's walking surface reads as 37.9 degrees against that build's
-  45-degree limit. They have not been opened in NifSkope, the Creation Kit or the game, none of
-  which run here; shader and texture blocks are therefore checked by the read-back only.
-- No plugin records and no navmesh are written here, on purpose: `skyrim-argonia` writes both in
-  its own build from placement rows (its `place-kit-rooms` skill: rows of `draft.add`, then "the
-  build meshes its navmesh from the pieces laid"). `argonia/<cell>.draft_add.json` holds every
-  cell as such rows (`space`, `pos`, `rot_z` in radians clockwise, `base`, `kind`, `why`), with the
-  door pairs and light places beside them, and `argonia/bases.json` lists the six bases to register
-  first. `base` is the piece's editor id until that project gives each a form id. The row shape
-  was read from that project's documents and one of its place files. Checked with that project's
-  own room code (`tools/check_with_argonia.py`): every row laid by its `kit.world_tris`, then its
-  sealed-room test `kit.leaks` from every floor cell of every level; no cell leaks
-  (`argonia/sealed_check.json`; the pyramid on LOD meshes). The full `draft add` and plugin build
-  were not run: they need that project's source bundles, which are not in its repository.
-- Not walked in the game. The stair is a 37.9-degree ramp in collision (16 steps of 19 drawn over
-  it), inside the 45-degree walkable angle.
-- `temple_pyramid` is about 506,000 triangles in one cell, kept whole so its three stairs stay
-  walkable without load screens. By level: 195k, 164k, 89k, 52k; no one room is more than a part
-  of a level. `interior_markers.csv` carries a
-  `room_bound` box for every room and a `portal` for every opening and stair hole, so the engine
-  draws only the rooms in view once those are placed as room markers and portals.
-- The light wells are closed boxes with a marker; the sun-beam effect and the bright pane are for
-  the furnishing agent.
-- No navmesh.
+- **Compiler:** all 11 cells pass: every room walkable, every door and stair clear, footprints and
+  door bays equal to the exterior's.
+- **Viewer:** a simulated walk in every cell stays inside its walls and reaches every level.
+- **NIF files:** read back by the writer, and read by `skyrim-argonia`'s own NIF readers with
+  nothing skipped: bounds and collision match the sources, and the stair's walking surface is
+  37.9 degrees against that project's 45-degree limit. Shader and texture blocks have only the
+  writer's read-back behind them.
+- **Rows for `skyrim-argonia`:** laid with that project's transform and passed through its
+  sealed-room test; no cell leaks (`argonia/sealed_check.json`; the pyramid on LOD meshes).
+- **Not done here:** nothing was opened in NifSkope, the Creation Kit or the game; no plugin
+  records or navmesh (that project's build makes them); the sun-beam effect and bright pane of the
+  light wells are left to the furnishing agent.

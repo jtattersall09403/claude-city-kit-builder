@@ -1,24 +1,23 @@
-"""Interior cells for the temple-city kit: extract -> plan -> compile.
+"""Interior cells for a settlement laid with the temple-city exterior kit: extract -> plan -> compile.
 
-  python3 interior.py extract <exterior layout.py> <buildings.json>
-        Runs the exterior layout script and records every building()/pavilion() call
-        (footprint, level, storeys, doors). If the exterior project already writes a
-        buildings.json in the same schema, skip this step and use that file.
+  python3 interior.py extract <layout.json> <buildings.json>
+        Reads the settlement's placed pieces and finds every enclosed building: footprint, level,
+        storeys and door bays, plus open halls and door bays with no building behind them.
   python3 interior.py plan <buildings.json> <plan.json> <specs dir>
-        Writes one interior spec per enclosed building (auto layout: rooms, partition, stairs,
-        cellar). Specs listed under "manual" in plan.json are left alone.
+        Writes one interior spec per enclosed building with a door (rooms, partition, stairs,
+        cellar). Creates plan.json on the first run; specs listed under "manual" there are left alone.
   python3 interior.py compile <specs dir> <out dir> [--buildings buildings.json]
         Validates every spec and writes cells/<id>.json, interior_placements.csv,
         interior_markers.csv, doors.csv and cells.json (index).
 
-A spec is a small JSON map of rooms on the 256u grid (see SPEC FORMAT in SKILL.md). The compiler
+A spec is a small JSON map of rooms on the 256u grid (see "Spec format" in SKILL.md). The compiler
 derives every wall, pier, slab, stair and door leaf from it, so a layout can never be un-snapped.
 No Blender needed: this file is plain Python.
 """
-import json, os, sys, csv, math, runpy, tempfile, ast
+import json, os, sys, csv, math
 from collections import defaultdict, deque
 
-CELL, PITCH, PLINTH = 256, 304, 0.2
+CELL, PITCH = 256, 304
 DV = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}
 OPP = {"N": "S", "S": "N", "E": "W", "W": "E"}
 WROT = {"S": 0, "N": 180, "W": -90, "E": 90}        # wall on that side of a cell (as exterior WROT)
@@ -27,46 +26,91 @@ FACE = {"N": 0, "W": 90, "S": 180, "E": 270}        # facing, degrees CCW from +
 
 
 # ============================================================ extract
-def extract(layout_py, out_json):
-    """Trace the exterior layout script: every call of building() / pavilion() becomes a record."""
-    recs = []
+WALLS, DOORWALL, ROOF = ("MK_Wall", "MK_WallDoor"), "MK_WallDoor", "MK_Roof"
+HALF = CELL // 2          # the exterior sits on whole or half cells
+SNAP = 40                 # a wall piece this near a cell edge stands on it (a turned door bay is set back 32)
 
-    def prof(frame, event, arg):
-        if event == "call" and frame.f_code.co_name in ("building", "pavilion") \
-                and os.path.abspath(frame.f_code.co_filename) == os.path.abspath(layout_py):
-            a = dict(frame.f_locals)
-            r = dict(kind=frame.f_code.co_name, x0=a["x0"], y0=a["y0"], w=a["w"], d=a["d"], z=a["z"],
-                     storeys=a.get("storeys", 1), doors=[list(t) for t in a.get("doors", ())],
-                     open_sides=a.get("open_sides", ""), walled=a.get("walled", ""),
-                     plinth=bool(a.get("base", True)))
-            recs.append(r)
-    tmp = tempfile.mkdtemp()
-    argv, cwd = sys.argv, os.getcwd()
-    sys.argv = [layout_py, os.path.join(tmp, "layout.json")]
-    sys.setprofile(prof)
-    try:
-        # Run the script one top-level statement at a time, so that a SOCKETS table the script
-        # failed to find (it looks beside itself) can be filled from the kit before it is used.
-        src = open(layout_py).read()
-        g = {"__name__": "__main__", "__file__": os.path.abspath(layout_py)}
-        for node in ast.parse(src, layout_py).body:
-            exec(compile(ast.Module([node], []), layout_py, "exec"), g)
-            if g.get("SOCKETS") == {}:
-                d = os.path.dirname(os.path.abspath(layout_py))
-                for _ in range(4):
-                    f = os.path.join(d, "skill", "temple-city-kit", "assets", "kit", "sockets.json")
-                    if os.path.exists(f):
-                        g["SOCKETS"].update(json.load(open(f)))
-                        print("note: layout script did not find its sockets.json; used", os.path.relpath(f))
-                        break
-                    d = os.path.dirname(d)
-    finally:
-        sys.setprofile(None); sys.argv = argv; os.chdir(cwd)
-    for r in recs:
-        r["key"] = bkey(r)
-    json.dump({"cell": CELL, "storey_pitch": PITCH, "plinth_cells": PLINTH, "buildings": recs},
-              open(out_json, "w"), indent=1)
-    print(len(recs), "exterior buildings ->", out_json)
+
+def extract(layout_json, out_json):
+    """Read a settlement laid with the exterior kit (layout.json: [{p, x, y, z, r, s}]) and find every
+    enclosed building in it from the pieces alone: roofed cells whose outline is closed by walls.
+    Walls give the footprint, MK_WallDoor the door bays, equal footprints one storey apart the storeys.
+    A roofed space that is not closed (a colonnade, a market hall) is listed as an open hall; a door
+    bay that belongs to no enclosed building is listed under loose_doors."""
+    refs = json.load(open(layout_json))
+    refs = refs["refs"] if isinstance(refs, dict) else refs
+    edges = defaultdict(list)                       # (z, 'h'|'v', a, b) in half cells -> wall refs
+    for r in refs:
+        if r["p"] not in WALLS or abs(r.get("s", 1) - 1) > 1e-6:
+            continue
+        along_x = round(r["r"] / 90) % 2 == 0       # r 0/180: the wall runs east-west
+        u, v = (r["x"], r["y"]) if along_x else (r["y"], r["x"])
+        line = round(v / HALF)
+        if abs(u / HALF - round(u / HALF)) > 0.05 or abs(v - line * HALF) > SNAP:
+            print(f"note: {r['p']} at ({r['x']}, {r['y']}) is off the half-cell grid; ignored")
+            continue
+        k = (round(r["z"]), "h" if along_x else "v", round(u / HALF), line)
+        edges[k].append(r)
+    roofs = defaultdict(set)                        # wall base z -> roofed cell centres in half cells
+    for r in refs:
+        if r["p"] == ROOF:
+            roofs[round(r["z"]) - CELL].add((round(r["x"] / HALF), round(r["y"] / HALF)))
+    side_edge = {"S": lambda c: ("h", c[0], c[1] - 1), "N": lambda c: ("h", c[0], c[1] + 1),
+                 "W": lambda c: ("v", c[1], c[0] - 1), "E": lambda c: ("v", c[1], c[0] + 1)}
+    step = {"S": (0, -2), "N": (0, 2), "W": (-2, 0), "E": (2, 0)}
+    regions, halls, used = [], [], set()
+    for z in sorted(roofs):
+        todo = set(roofs[z])
+        while todo:
+            start = todo.pop(); reg, q, closed, rim = {start}, deque([start]), True, []
+            while q:
+                c = q.popleft()
+                for sd in "SNWE":
+                    e = (z,) + side_edge[sd](c)
+                    if e in edges:
+                        rim.append((c, sd, e)); continue
+                    n = (c[0] + step[sd][0], c[1] + step[sd][1])
+                    if n not in roofs[z]:
+                        closed = False
+                    elif n not in reg:
+                        reg.add(n); todo.discard(n); q.append(n)
+            xs, ys = [c[0] for c in reg], [c[1] for c in reg]
+            w, d = (max(xs) - min(xs)) // 2 + 1, (max(ys) - min(ys)) // 2 + 1
+            zw = next((edges[e][0]["z"] for _, _, e in rim), z)
+            rec = dict(x0=(min(xs) - 1) / 2, y0=(min(ys) - 1) / 2, w=w, d=d, z=round(zw / CELL, 6))
+            if not closed or not any(e in edges for _, _, e in rim):
+                halls.append(dict(rec, kind="open_hall")); continue
+            if len(reg) != w * d:
+                halls.append(dict(rec, kind="irregular", note="enclosed but not a rectangle: list it as "
+                                  "several rectangles in plan.json if it needs an interior")); continue
+            doors = []
+            for c, sd, e in rim:
+                used.add(e)
+                if any(x["p"] == DOORWALL for x in edges[e]):
+                    i = (c[0] - min(xs)) // 2 if sd in "SN" else (c[1] - min(ys)) // 2
+                    doors.append([sd, i])
+            regions.append(dict(rec, kind="building", storeys=1, doors=sorted(doors), cells=reg))
+    out = []
+    for r in sorted(regions, key=lambda r: r["z"]):                # stack equal footprints one storey apart
+        below = next((o for o in out if o["cells"] == r["cells"]
+                      and abs(o["z"] * CELL + o["storeys"] * PITCH - r["z"] * CELL) < 2), None)
+        if below:
+            below["storeys"] += 1
+            if r["doors"]:
+                print(f"note: upper-storey door at {bkey(below)} ignored")
+        else:
+            out.append(r)
+    for r in out:
+        del r["cells"]; r["key"] = bkey(r)
+    loose = [dict(x=w["x"], y=w["y"], z=w["z"], r=w["r"]) for e, ws in sorted(edges.items()) if e not in used
+             for w in ws if w["p"] == DOORWALL]
+    json.dump({"cell": CELL, "storey_pitch": PITCH, "source": os.path.basename(layout_json),
+               "buildings": out, "open_halls": halls, "loose_doors": loose}, open(out_json, "w"), indent=1)
+    print(f"{len(out)} enclosed buildings ({sum(1 for b in out if b['doors'])} with doors), "
+          f"{len(halls)} open or irregular, {len(loose)} loose door bays -> {out_json}")
+    for d in loose:
+        print(f"  loose door bay at ({d['x']:g}, {d['y']:g}, {d['z']:g}): no enclosed building behind it; "
+              "give it an interior_only room in plan.json if it should lead somewhere")
 
 
 def bkey(b):
@@ -431,7 +475,7 @@ def check_refs(cid, refs):
 def exterior_door_world(b, side, i):
     """World position (units) and outward facing of an exterior door of a building record."""
     x0, y0, w, d = b["x0"], b["y0"], b["w"], b["d"]
-    z = (b["z"] + (PLINTH if b.get("plinth", True) else 0)) * CELL
+    z = b["z"] * CELL
     px, py = {"S": (x0 + i + .5, y0), "N": (x0 + i + .5, y0 + d), "W": (x0, y0 + i + .5), "E": (x0 + w, y0 + i + .5)}[side]
     return [round(px * CELL, 1), round(py * CELL, 1), round(z, 1)], FACE[side]
 
@@ -439,7 +483,8 @@ def exterior_door_world(b, side, i):
 def compile_all(specs_dir, out, buildings_json=None):
     bl = {}
     if buildings_json and os.path.exists(buildings_json):
-        for b in json.load(open(buildings_json))["buildings"]:
+        data = json.load(open(buildings_json))
+        for b in data["buildings"] + data.get("interior_only", []):
             bl[b["key"]] = b
     os.makedirs(os.path.join(out, "cells"), exist_ok=True)
     rows, mrows, drows, index, bad = [], [], [], [], 0
@@ -535,7 +580,20 @@ def auto_spec(b, opt):
         return sorted(out)
 
     free = [c for c in foot if c not in door_cells]
-    ups = lines(free, True) if st > 1 else [None]
+    flights = lines(free, True) if st > 1 else []
+    if st <= 2:
+        ups = [(f,) for f in flights] or [()]
+    else:                                            # one flight per storey; a flight never starts where
+        ups = []                                     # the one below it runs, so they wind up the building
+        def wind(seq):
+            if len(ups) >= 400:
+                return
+            if len(seq) == st - 1:
+                ups.append(tuple(seq)); return
+            for f in flights:
+                if not seq or not ({f[1], f[2]} & {seq[-1][1], seq[-1][2]}):
+                    wind(seq + [f])
+        wind([])
     part = [None]
     if opt.get("partition", w >= 3):
         for col in ([M + w - 1, M] if w >= d else []):
@@ -544,9 +602,9 @@ def auto_spec(b, opt):
                     part.append((col, row))
     for up in ups:
         for pc in reversed(part):
-            if up is None and st > 1:
+            if not up and st > 1:
                 continue
-            used = set() if up is None else {up[1], up[2], up[3]}
+            used = {c for f in up[:1] for c in f[1:4]}
             downs = [None]
             if opt.get("cellar"):
                 downs = [t for t in lines([c for c in free if c not in used], False) if t[1] not in used and t[3] not in used] or [None]
@@ -564,9 +622,8 @@ def auto_spec(b, opt):
                 stairs = []
                 if pc:
                     doors.append(dict(level=0, x=pc[0], y=pc[1], side="W" if pc[0] > M else "E", type="inner"))
-                if up:
-                    for k in range(st - 1):
-                        stairs.append(dict(level=k, x=up[1][0], y=up[1][1], dir=up[4]))
+                for k, f in enumerate(up):
+                    stairs.append(dict(level=k, x=f[1][0], y=f[1][1], dir=f[4]))
                 if dn:
                     cel = set(foot) | {dn[1]}
                     if dn[1] not in foot:          # foot of the stair lies outside: widen the cellar by that strip
@@ -581,7 +638,6 @@ def auto_spec(b, opt):
                             exterior=dict(key=b["key"], w=w, d=d, storeys=st, doors=b["doors"], origin_cell=[M, M], level=0),
                             levels=g, doors=doors, stairs=stairs,
                             rooms={k: v for k, v in rooms.items() if k in letters})
-                # multi-storey stairs stack on the same cells only if st == 2; validate decides
                 err, _ = validate(Spec(json.loads(json.dumps(spec))))
                 if not err:
                     return spec
@@ -589,33 +645,59 @@ def auto_spec(b, opt):
 
 
 def plan(buildings_json, plan_json, specs_dir):
+    """One spec per enclosed building with a door. plan.json holds the choices a person or agent makes
+    (names, uses, cellars, hand-written specs, rooms with no massing outside); it is created with a
+    row per building on the first run and never overwritten."""
     data = json.load(open(buildings_json))
-    pl = json.load(open(plan_json)) if os.path.exists(plan_json) else {}
-    bl = list(data["buildings"]) + [dict(b, key=bkey(b), proposed=True) for b in pl.get("proposed_buildings", [])
-                                    if bkey(b) not in {x["key"] for x in data["buildings"]}]
+    found = [b for b in data["buildings"] if b["doors"]]
+    auto_id = lambda b: "bldg_" + b["key"].replace(",", "_").replace(".", "p").replace("-", "m")
+    if not os.path.exists(plan_json):
+        json.dump({"about": "buildings: options per enclosed building, keyed 'x0,y0' in cells: id, name, use, "
+                            "use_b (second room), partition, upstairs, cellar, skip. manual: spec ids written by "
+                            "hand (plan leaves them alone). interior_only: rooms with no massing outside, entered "
+                            "by a loose door bay: {x0, y0, w, d, z, storeys, doors}.",
+                   "buildings": {b["key"]: {"id": auto_id(b), "name": "", "use": ""} for b in found},
+                   "manual": [], "interior_only": []}, open(plan_json, "w"), indent=1)
+        print("wrote", plan_json, "- name the buildings and their uses there, then run plan again")
+    pl = json.load(open(plan_json))
+    keys = {b["key"] for b in found}
+    extra = [dict(b, kind="building", key=bkey(b), interior_only=True) for b in pl.get("interior_only", [])
+             if bkey(b) not in keys]
+    loose = list(data.get("loose_doors", []))
+    for b in extra:                                     # each interior-only door must be a real door bay outside
+        for sd, i in b["doors"]:
+            (x, y, _), _ = exterior_door_world(b, sd, i)
+            hit = next((d for d in loose if abs(d["x"] - x) <= SNAP and abs(d["y"] - y) <= SNAP), None)
+            if hit:
+                loose.remove(hit)
+            else:
+                print(f"  warning: interior_only {b['key']} door {sd}{i} at ({x:g}, {y:g}): no door bay there outside")
+    for d in loose:
+        print(f"  note: loose door bay at ({d['x']:g}, {d['y']:g}) leads nowhere yet")
     os.makedirs(specs_dir, exist_ok=True)
-    manual = set(pl.get("manual", []))
-    n = 0
-    for b in bl:
-        if b["kind"] != "building" or not b["doors"]:
-            continue
+    manual, n, todo = set(pl.get("manual", [])), 0, []
+    for b in found + extra:
         opt = dict(pl.get("buildings", {}).get(b["key"], {}))
-        opt.setdefault("id", "bldg_" + b["key"].replace(",", "_").replace(".", "p").replace("-", "m"))
+        opt.setdefault("id", auto_id(b))
+        opt["name"] = opt.get("name") or opt["id"]
         if opt.get("skip") or opt["id"] in manual:
             continue
         try:
-            spec = auto_spec(b, opt)
-        except SystemExit:
-            if not opt.get("cellar"):
-                raise
-            print(f"  note: {opt['id']}: no room for a cellar stair as well; planned without a cellar")
-            spec = auto_spec(b, dict(opt, cellar=False))
-        if b.get("proposed"):
-            spec["exterior"]["proposed"] = True
+            try:
+                spec = auto_spec(b, opt)
+            except SystemExit:
+                if not opt.get("cellar"):
+                    raise
+                print(f"  note: {opt['id']}: no room for a cellar stair as well; planned without a cellar")
+                spec = auto_spec(b, dict(opt, cellar=False))
+        except SystemExit as e:
+            print("  TO DO BY HAND:", e); todo.append(opt["id"]); continue
+        if b.get("interior_only"):
+            spec["exterior"]["interior_only"] = True
         json.dump(spec, open(os.path.join(specs_dir, opt["id"] + ".json"), "w"), indent=1)
         n += 1
-    json.dump(dict(data, buildings=bl), open(buildings_json, "w"), indent=1)
-    print(n, "specs planned ->", specs_dir, "| manual:", sorted(manual))
+    json.dump(dict(data, interior_only=extra), open(buildings_json, "w"), indent=1)
+    print(n, "specs planned ->", specs_dir, "| manual:", sorted(manual), "| to write by hand:", todo)
 
 
 if __name__ == "__main__":

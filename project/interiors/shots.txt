@@ -1,5 +1,4 @@
 # name | viewer query  (cam/tgt in cell units; see skill tools/shot.js)
-kit_pieces|kit=1
 pyramid_pool_hall|cell=temple_pyramid&cut=all&nomark=1&cam=520,440,135&tgt=1150,1000,80&fov=62
 pyramid_pool_hall_2|cell=temple_pyramid&cut=all&nomark=1&cam=1700,1450,140&tgt=1000,900,60&fov=62
 pyramid_sanctum|cell=temple_pyramid&cut=all&nomark=1&cam=960,1620,125&tgt=1300,1720,150&fov=70

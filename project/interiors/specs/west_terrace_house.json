@@ -9,12 +9,12 @@
   "storeys": 1,
   "doors": [
    [
-    "S",
-    1
-   ],
-   [
     "E",
     0
+   ],
+   [
+    "S",
+    1
    ]
   ],
   "origin_cell": [
@@ -34,16 +34,16 @@
  "doors": [
   {
    "level": 0,
-   "x": 2,
+   "x": 3,
    "y": 1,
-   "side": "S",
+   "side": "E",
    "type": "load"
   },
   {
    "level": 0,
-   "x": 3,
+   "x": 2,
    "y": 1,
-   "side": "E",
+   "side": "S",
    "type": "load"
   },
   {

@@ -1,71 +1,76 @@
 ---
 name: temple-interior-kit
-description: Build Skyrim-style teleport-to-enter interiors for the temple-city (Maya / Argonian stone) exterior kit from six snapping pieces. Use when asked to make, change or add an interior cell (house, shrine, cellar, multi-storey hall, chambers inside a pyramid), to match interiors to exterior buildings and their doors, to regenerate interiors after the exterior layout changed, or to add a piece or a texture to the interior kit. Outputs meshes (GLB/FBX/OBJ + LOD + collision), DDS textures, per-cell placement CSV/JSON and marker rows for lights, doors and water. Interiors are left unfurnished.
+description: Give every building of a settlement laid with the temple-city exterior kit (Maya / Argonian stone) its Skyrim-style teleport-to-enter interior. Starts from the settlement's layout.json (the placed exterior pieces), finds each enclosed building, its storeys and door bays, and builds matching unfurnished interior cells from six snapping pieces, with markers for lights, doors and water, a walkable viewer, Skyrim SE NIF meshes with collision and DDS textures. Use when asked for interiors for a settlement, to redo them after the exterior changed, to shape one interior by hand (cellars, halls, chambers inside a pyramid), or to add a piece or texture to the interior kit.
 ---
 
 # Temple-city interior kit (MKI)
 
-Six pieces on the exterior kit's 256-unit grid build every interior. You never place pieces by hand:
-you write a small **spec** (a map of rooms), and `tools/interior.py` derives every wall, pier, slab,
-stair and door from it, validates it, and writes the placements. A spec that compiles cannot be
-un-snapped, leak to the void, or disagree with its exterior.
+**In:** a settlement's `layout.json`, as the exterior kit's layout step writes it: a list of placed
+pieces `{p, x, y, z, r, s}` in Skyrim units, Z up, `r` in degrees counter-clockwise.
+**Out:** one interior cell per enclosed building, sized to the building's shell with a door behind
+every exterior door bay; placements, door pairs and markers as CSV and JSON; a walkable viewer;
+game-ready meshes and textures.
 
-## The pieces (assets/kit, described in assets/kit/kit.json)
+You never place interior pieces by hand. Each cell is a small **spec** (a map of rooms on the
+grid). `tools/interior.py` writes the specs from the settlement, derives every wall, pier, slab,
+stair and door from them, and refuses a cell that leaks, cannot be walked, or disagrees with its
+exterior. You change a spec only where a building deserves more than the default.
 
-| Piece | What it is | Snap |
-|---|---|---|
-| `MKI_Slab` | Floor **and** ceiling, 256 x 256 x 48: inlaid flag floor on top; girders, joists, stucco and a bronze lamp boss underneath; glyph band on the edge | cell centre, top at the floor level, rotation 0 |
-| `MKI_Wall` | Inner wall skin 256 x 32: plinth, painted dado, carved sun-serpent panel, glyph frieze, corbelled cornice | midpoint of a cell edge, face into the room |
-| `MKI_WallDoor` | The same skin with a 96 x 168 doorway (stepped head, carved lintel) | as the wall |
-| `MKI_Pier` | 88 x 88 pier with bronze band and glyph capital | grid vertex |
-| `MKI_Stair` | 16 steps climbing one storey (304) inside two cells; the first 128 u stay flat | centre of its first cell |
-| `MKI_Door` | Plank door leaf with bronze straps (stand-in for the DOOR record) | same as its doorway |
+Everything below runs from this skill's folder. Planning and compiling need only Python; the
+viewer and textures need `numpy`, `scipy` and `pillow`; rebuilding the pieces needs `bpy`.
+Keep a settlement's files together in one folder, here called `<work>`.
 
-Why six and no fewer: a doorway cannot be cut from a wall bay; a pier is what closes convex corners
-and partition ends (walls are one-sided skins); a stair cannot be stacked from slabs at a walkable
-pitch; the door leaf must be its own object because in game it is a DOOR record, not a static.
-Why no more: the slab is floor, ceiling, roof, pool basin and light-well cap; two wall skins back to
-back are a partition; a pier alone is a hall column; a sunk slab is a pool; four skins round an
-empty cell are a light well.
+## Recipe
 
-Fixed measures: cell 256, wall skin 32 (so a w x d room has (256w - 64) x (256d - 64) of clear
-floor, exactly the inside of the exterior shell), clear height 256, storey pitch 304 (the exterior's
-256 wall + 48 roof slab), doorway 96 x 168 centred on its cell edge. Walls and piers run from
-z -56 to 300, so pools and stairwells never show a gap.
+### 1. Read the settlement
 
-## Workflow
+```
+python3 tools/interior.py extract <layout.json> <work>/buildings.json
+```
 
-Tools need `pip install bpy scipy pillow numpy` only for building meshes and textures; planning
-and compiling cells is plain Python. Scene files live in the project (here `project/interiors/`).
+It finds buildings from the pieces alone. A building is a set of roofed cells (`MK_Roof`) whose
+outline is closed by walls (`MK_Wall`, `MK_WallDoor`); each `MK_WallDoor` on the outline is a door
+bay; the same footprint one storey higher is another storey. The file lists:
 
-1. **Read the exterior.** `python3 tools/interior.py extract <exterior layout.py> buildings.json`
-   records every `building()` / `pavilion()` call (footprint in cells, level, storeys, doors).
-   If the exterior project writes `buildings.json` itself (same schema), use that and skip this.
-2. **Plan.** `python3 tools/interior.py plan buildings.json plan.json specs/` writes one spec per
-   enclosed building: one room per storey, a side room where there are three bays, a stair per
-   extra storey, a cellar where `plan.json` asks for one. `plan.json` holds per-building options
-   (`id`, `name`, `cellar`, `partition`, `use`), the ids of hand-written specs (`manual`, never
-   overwritten) and `proposed_buildings` the exterior does not have yet.
-3. **Write or edit specs by hand** for anything the planner cannot guess (see the format below).
-   Give every room a `use`; the furnishing agent reads it.
-4. **Compile.** `python3 tools/interior.py compile specs/ <out> --buildings buildings.json`.
-   Fix every `ERROR` line (the message names the cell). Outputs: `cells/<id>.json`,
-   `interior_placements.csv`, `interior_markers.csv`, `doors.csv`, `cells.json`.
-5. **Look.** Serve the viewer and render the shot list:
-   `tools/render_shots.sh <viewer dir> shots.txt <out dir>`. Open the pictures. Check at least one
-   cutaway per cell (`cell=<id>&cut=<level>`) and one eye-level view with the roof on
-   (`cut=all&cam=x,y,z&tgt=x,y,z`, eye height 118 above the floor). Look for: a door that opens
-   onto a stair or a wall, a stair with no way to its foot, rooms too dark to read.
-6. **Hand over.** Tell the exterior agent about any door or building you need that it does not have
-   (`proposed_buildings`), and give the furnishing agent `interior_markers.csv`.
+- `buildings`: `x0, y0` (south-west corner, in cells), `w, d`, `z` (floor level, in cells),
+  `storeys`, `doors` as `[side, bay]` with bays counted from the west or south end, and
+  `key` = `"x0,y0"`. A building with no door gets no interior.
+- `open_halls`: roofed spaces that are not closed (colonnades, market halls) or not rectangles.
+  They get no interior. An enclosed L-shape needs its rectangles listed by hand (step 3).
+- `loose_doors`: door bays with no enclosed building behind them, such as a door in the back wall
+  of an open hall. Each is a question for you: should it lead to a room?
 
-Rebuilding the kit itself (only after changing a piece or a texture):
-`python3 tools/textures_interior.py assets/textures`, `python3 tools/build_kit.py --out assets/kit
---tex assets/textures [--only MKI_Wall]`, `python3 tools/make_manifest.py assets/kit`,
-`python3 tools/make_dds.py assets/textures assets/textures/dds mki_`, `python3 tools/make_nif.py`
-(before `make_manifest.py`, which lists the files it finds).
+Read the printed summary against a picture of the settlement. A building you can see that is
+missing from the list has a gap in its walls or roof; tell whoever owns the exterior.
 
-## Spec format
+### 2. Plan
+
+```
+python3 tools/interior.py plan <work>/buildings.json <work>/plan.json <work>/specs
+```
+
+The first run creates `plan.json` with a row per building and writes a default spec for each: one
+room per storey, a side room where the building is three or more bays wide, a flight of stairs
+per extra storey. Then make the choices only you can make, in `plan.json`, and run `plan` again:
+
+| Key | Meaning |
+|---|---|
+| `buildings.<key>.id`, `name` | The cell's file name and display name |
+| `use`, `use_b` | What the main and side rooms are for; the furnishing agent reads these |
+| `cellar: true` | Add a cellar and its stair |
+| `partition: false`, `skip: true` | No side room; no interior at all |
+| `manual: [ids]` | Specs you write yourself; `plan` never touches them |
+| `interior_only: [{x0, y0, w, d, z, storeys, doors}]` | A room with nothing built outside, entered by a loose door bay (an undercroft in a terrace, a chamber in a hillside). Give it the footprint whose door lands on that bay |
+
+`plan` reports anything it could not lay out (`to write by hand`) and any loose door still leading
+nowhere.
+
+### 3. Shape the cells that need it
+
+Edit a spec in `<work>/specs/`, or write a new one, and add its id to `manual`. Do this for the
+buildings that carry the place: a temple, a hall, rooms inside a mass the exterior only shows from
+outside (a pyramid's chambers, reached from the building on top by a stair and bounded by
+`envelope`). Format:
 
 ```json
 {
@@ -82,70 +87,123 @@ Rebuilding the kit itself (only after changing a piece or a texture):
 ```
 
 - `levels`: one grid per storey, all the same size. Rows are listed **north first**; `x` counts
-  east from 0, `y` counts north from 0 (the last row is `y = 0`). `.` is solid/void, a letter is a
-  floor cell of that room. Level `k` has its floor at `z = 304 k`; negative levels are cellars.
-- Walls are implied: every edge between a room and void, or between two different letters, gets a
-  wall skin on each room side. List an edge under `doors` to make it a doorway, or under `open` to
-  leave it out (one wide room on two letters).
-- `doors`: `type: "load"` must face void and is a teleport door (to the exterior by default; give
-  `id` and `to_cell: "<cell>#<door id>"` for a door between two interior cells). `type: "inner"`
-  joins two rooms; list it once, from either side.
-- `stairs`: `x, y` is the first cell, `dir` the way it climbs. It fills that cell and the next; the
-  landing is the cell after that, one level up. The second cell must be a room cell on the upper
-  level too (it becomes the hole); the first cell keeps its ceiling. Reach the foot through the
-  flat first half of the first cell, from the front or either side.
-- `pools`: cells whose slab is sunk 48 u (a `water` marker is written). `skylights`: cells with void
-  above that get a light well instead of a ceiling. `columns`: free-standing piers, given as grid
-  **vertices** (`x, y` of the cell corner).
-- `exterior`: which building this cell belongs to. `origin_cell` is the grid cell of the
-  footprint's south-west corner, `level` the spec level the exterior shows. The validator then
-  demands that those storeys are exactly the footprint and that every exterior door has its load
-  door. Levels the exterior cannot show (cellars, chambers in a pyramid) are free; bound them with
-  `"envelope": {"<level>": [x0, y0, x1, y1]}` when they must stay inside a known mass.
+  east from 0, `y` counts north from 0 (the last row is `y = 0`). `.` is solid, a letter is a floor
+  cell of that room. Level `k` has its floor at `z = 304 k`; negative levels are cellars.
+- Walls are implied: every edge between a room and solid, or between two letters, gets a wall.
+  List an edge under `doors` to make it a doorway, or under `open` to leave it out.
+- `doors`: `type: "load"` faces solid and is a teleport door, to the exterior unless it has `id`
+  and `to_cell: "<cell>#<door id>"` (a door between two interior cells; give the other cell the
+  matching door). `type: "inner"` joins two rooms; list it once.
+- `stairs`: `x, y` is the first cell, `dir` the way it climbs. The flight fills that cell and the
+  next; the landing is the cell after that, one level up. The second cell must also be a room cell
+  on the upper level (it becomes the hole). The foot is reached through the flat first half of the
+  first cell.
+- `pools`: cells whose floor is sunk 48 (a `water` marker is written). `skylights`: cells with
+  solid above that get a light well in place of a ceiling. `columns`: free-standing piers, given
+  as grid corners.
+- `exterior`: the building this cell belongs to. `origin_cell` is the grid cell of its
+  south-west corner and `level` the spec level its ground floor is. Those storeys must equal the
+  footprint, and every exterior door bay must have its load door. Levels the exterior cannot show
+  are free; `"envelope": {"<level>": [x0, y0, x1, y1]}` keeps them inside a known mass.
 
-## What the validator guarantees
+### 4. Compile
 
-Every room cell can be walked to from the first load door; load doors face void and never open onto
-a stair, a hole or a pool; stair foot, hole and landing exist and are not walled off; storeys shown
-by the exterior match its footprint and door positions; all pieces sit on their lattice with no
-duplicates; every door leaf sits in a doorway.
+```
+python3 tools/interior.py compile <work>/specs <work> --buildings <work>/buildings.json
+```
 
-## Markers (placeholders for the furnishing agent)
+Fix every `ERROR` (each names its cell) until it prints `0 spec(s) failed`. A cell that compiles
+is guaranteed: every room walkable from the first load door; load doors face solid and never open
+onto a stair, a hole or a pool; every stair has its foot, hole and landing; the storeys the
+exterior shows match its footprint and door bays; every piece on its lattice, none doubled.
 
-Written to `interior_markers.csv` and each cell JSON, in the cell's own frame:
-`load_door` (door position, facing, arrival point, target), `inner_door` (open passage that may take
-a door), `sconce` (wall light point on a pier face, 150 above the floor), `ceiling_light` (under the
-slab's bronze boss), `skylight` (inside a light well: sun-beam effect and key light), `water`
-(plane 14 below the floor over a pool), `stair` (foot and head to keep clear), `room` (centre, cell
-count, `use`), `room_bound` (one box per rectangle of a room, `min`/`max`) and `portal` (one per
-opening between rooms and per stair hole) for the engine's room-bound occlusion. Each piece's own anchor points are in `kit.json` (`wall_hang` on the panel of
-`MKI_Wall`, `ceiling_hang` on `MKI_Slab`, `sconce` x4 on `MKI_Pier`).
+Written to `<work>`:
 
-## Adding a piece or a material
+| File | Holds |
+|---|---|
+| `cells/<id>.json` | One cell: rooms and uses, placements, markers |
+| `interior_placements.csv` | Every piece: cell, model, position, Z rotation (counter-clockwise and Skyrim clockwise) |
+| `doors.csv` | Every load door: place inside, arrival point, and the exterior door bay it pairs with, in the settlement's own coordinates |
+| `interior_markers.csv` | Placeholders (below) |
 
-Only when no arrangement of the six can make the shape. Add the function to
-`tools/pieces_interior.py` (or a scene module passed with `--pieces`), following its conventions:
-origin on the lattice, closed boxes, collision as `col_box` / `col_hull`, anchors, nothing coplanar
-with a neighbour's visible face. Teach `interior.py` where to place it, then rebuild with `--only`.
-A new material is a new slot in `kitlib.py` (`MATNAMES`, `TEXFILES`) and a generator in
-`textures_interior.py`; never repaint an existing slot for one scene.
+Cells are unfurnished. Markers say where things go: `load_door`, `inner_door` (a passage that may
+take a leaf), `sconce` (on a pier face, 150 above the floor), `ceiling_light` (under the slab's
+bronze boss), `skylight` (in a light well: sun-beam and key light), `water`, `stair` (foot and
+head to keep clear), `room` (centre and `use`), and `room_bound` / `portal` (a box per room and a
+plane per opening, for room-by-room culling).
 
-## Into the game
+### 5. Walk through it
 
-`tools/make_nif.py` writes one Skyrim SE NIF per piece into `assets/kit/nif/` (copy to
-`Data/meshes/mki/`; textures in `assets/textures/dds/` go to `Data/textures/mki/`). Each file is a
-BSFadeNode with BSXFlags 130, one BSTriShape + BSLightingShaderProperty + BSShaderTextureSet per
-material, and a fixed bhkRigidBody on the static layer whose shape is one bhkConvexVerticesShape
-per hull in `collision.json` (a bhkListShape when there are several). The writer is plain Python
-with no NIF library; it reads every file back with a separate parser and checks block sizes, vertex
-and triangle counts, positions, normals, bounds and that each hull vertex lies on its planes
-(`nif/nif_report.json`). That is a check of the file against the format, not of the game: **open
-one piece in NifSkope or the Creation Kit before trusting a new build**, and say so when you hand
-over if nobody has. Values to look at first if the game disagrees: convex radius (0.02), the
-empty filter list entries of the bhkListShape, shader flags (0x82400301 / 0x8001).
+```
+python3 tools/make_viewer.py <work> <work>/walk
+python3 -m http.server 8766 -d <work>/walk
+```
 
-`tools/to_argonia.py <cells dir> <out dir>` writes each cell as the placement rows the
-`skyrim-argonia` project's place tools take (see its docstring); that project's build makes the
-records and the navmesh. The skill itself does not write plugin records. The steps from the files to a playable cell are listed in
-`project/interiors/README.md` of the repository this skill came with. The CSV gives both
-counter-clockwise and Skyrim (clockwise) Z rotations.
+A first-person viewer: WASD and mouse, stairs and walls are solid, `E` at a door between two cells
+takes you through it, and Overview shows each level cut open. The folder is static (`.html .js
+.json .webp`), so it can be published as it is for someone else to review.
+
+Take pictures and **look at them** before calling a cell done:
+
+```
+tools/render_shots.sh <work>/walk <work>/shots.txt <out dir>
+```
+
+`shots.txt` has one `name|query` per line: `cell=<id>&cut=<level>` for a cutaway, or
+`cell=<id>&cut=all&nomark=1&cam=x,y,z&tgt=x,y,z` for a view from inside (cell units, eye 112
+above the floor). One cutaway per level and one eye-level view per cell is the least. Look for a
+door that opens onto a wall or a stair, a room with no reason to exist, a hall too dark to read.
+
+### 6. Hand over
+
+- **Game files.** `assets/kit/nif/*.nif` go to `Data/meshes/mki/`, `assets/textures/dds/*.dds` to
+  `Data/textures/mki/`. The NIFs are Skyrim SE, one shape per material, collision inside.
+- **Placements.** The CSVs above suit any importer. For a `skyrim-argonia` checkout,
+  `python3 tools/to_argonia.py <work>/cells <work>/argonia` writes each cell as that project's
+  `draft.add` rows, and `tools/check_with_argonia.py` runs its sealed-room test on them.
+- **Furnishing.** Give the furnishing agent `interior_markers.csv` and the `rooms` of each cell.
+- **Exterior.** Tell its owner about every loose door you gave a room, and every building you
+  could not read.
+- **Say what was not tested.** These tools check the files; they do not run the game. Unless
+  someone has opened a NIF in NifSkope or the Creation Kit and walked a cell in game, say so.
+
+## The six pieces
+
+| Piece | What it is | Snap |
+|---|---|---|
+| `MKI_Slab` | Floor and ceiling, 256 x 256 x 48: inlaid flags on top; girders, joists, stucco and a bronze lamp boss underneath | cell centre, top at floor level |
+| `MKI_Wall` | Inner wall skin, 256 wide, 32 deep: plinth, painted dado, carved panel, glyph frieze, cornice | middle of a cell edge, face into the room |
+| `MKI_WallDoor` | The same skin with a 96 x 168 doorway | as the wall |
+| `MKI_Pier` | 88 x 88 pier with bronze band and glyph capital | grid corner |
+| `MKI_Stair` | 16 steps climbing one storey inside two cells; collision is a 38-degree ramp | centre of its first cell |
+| `MKI_Door` | Plank door leaf with bronze straps; a DOOR record in game | in its doorway |
+
+Cell 256, storey pitch 304 (the exterior's 256 wall and 48 roof slab), clear height 256. A wall
+skin takes 32 inside the grid line, so a `w x d` building has `(256w - 64) x (256d - 64)` of clear
+floor: the inside of its exterior shell. `assets/kit/kit.json` describes every piece for a
+machine: snap rule, anchors for hanging things, collision shapes, materials and files.
+
+The six do more than their names: the slab is also roof, pool basin and light-well cap; two wall
+skins back to back are a partition; a pier alone is a hall column; four skins round an empty cell
+are a light well. Add a seventh only when no arrangement of these makes the shape.
+
+## Changing the kit
+
+A new piece is a function in `tools/pieces_interior.py`: origin on the lattice, closed boxes,
+collision as `col_box` / `col_hull`, anchors, nothing coplanar with a neighbour's visible face.
+Teach `interior.py` where to place it. A new material is a slot in `tools/kitlib.py` and a
+generator in `tools/textures_interior.py`; never repaint an existing slot for one settlement.
+Then rebuild, in this order:
+
+```
+python3 tools/textures_interior.py assets/textures
+python3 tools/build_kit.py --out assets/kit --tex assets/textures [--only MKI_Wall]
+python3 tools/make_dds.py assets/textures assets/textures/dds mki_
+python3 tools/make_nif.py
+python3 tools/make_manifest.py assets/kit
+```
+
+`make_nif.py` writes the NIFs without a NIF library and reads each one back to check it against
+the format (`assets/kit/nif/nif_report.json`). After changing a piece, open its NIF in NifSkope
+once; if the game disagrees with a file, look first at its shader flags and its collision shape
+radius (`CONVEX_RADIUS`).

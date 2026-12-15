@@ -1,35 +1,26 @@
 # For the exterior agent: what the interiors need from the exterior
 
-The interiors are generated from the exterior's building list, so most of this is "keep doing what
-`project/tools/layout.py` does today". Four requests, in order of importance.
+The interiors are generated from the settlement you lay, so most of this is "keep doing what you
+do". In order of importance.
 
-## 1. Write a `buildings.json` (or keep `building()` / `pavilion()` as they are)
+## 1. What the interiors read
 
-Today the interior tool finds buildings by running `layout.py` and recording every call of the
-functions named `building` and `pavilion` with their arguments (`x0, y0, w, d, z, doors, storeys,
-open_sides, walled, base`). If you rename those functions or stop using them, please write this
-file instead, next to `layout.json`:
+Only `project/viewer/layout.json`. A building is a set of roofed cells (`MK_Roof`) whose outline
+is closed by `MK_Wall` / `MK_WallDoor`; each `MK_WallDoor` on the outline is a door bay; the same
+footprint one storey up is another storey. So nothing extra is needed from you as long as:
 
-```json
-{"cell": 256, "storey_pitch": 304, "plinth_cells": 0.2,
- "buildings": [
-  {"key": "6.5,5", "kind": "building", "x0": 6.5, "y0": 5, "w": 3, "d": 2, "z": 0.75,
-   "storeys": 2, "doors": [["S", 1], ["W", 0]], "plinth": true}
- ]}
-```
-
-`x0, y0` = south-west corner in cells, `w, d` = size in cells, `z` = level in cells before the
-plinth, `doors` = `[side, bay index]` counted from the west (S, N) or south (W, E) end, `key` =
-`"x0,y0"`. A building with no doors gets no interior.
+- buildings are rectangles on whole or half cells, with a wall piece on every outline bay and a
+  roof piece on every cell (an L-shape is fine if you tell me its rectangles);
+- wall pieces keep scale 1 and right-angle rotations;
+- a door bay that leads to a room with nothing built behind it (a door in the back wall of an open
+  hall) is still an `MK_WallDoor`; it is picked up as a loose door.
 
 ## 2. Measures the interiors assume
 
 - Cell 256; a wall takes 32 units inside the grid line; a doorway is 96 x 168 centred on its bay.
 - Storey pitch 304 (wall 256 + roof slab 48).
-- Buildings are rectangles of whole cells. An L-shaped or stepped building is fine if you list it
-  as several rectangles and say which ones share an interior; tell me and I will add a `group` key.
 - Door teleport positions are computed as the bay centre on the grid line, at
-  `(z + plinth) * 256`. If a door leaf moves off that point, `doors.csv` will be wrong.
+  the wall piece's own height. If a door leaf moves off that point, `doors.csv` will be wrong.
 
 ## 3. Two door bays added to `project/tools/layout.py` on the interiors branch
 
