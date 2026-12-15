@@ -192,20 +192,21 @@ def roofcap():
     return col, h, 4.0
 
 
+# stepped fret (greca), in one motif's (u,v) space; v = image row (0 = top). Applied in order.
+FRET_OPS = [(1, -1, 2, -1, .1), (1, -1, 2, .9, 2),
+            (1, .06, .94, .2, .8), (0, .17, .83, .32, .68), (0, .83, .94, .44, .56),
+            (1, .17, .62, .44, .52), (1, .52, .62, .44, .62), (0, .30, .62, .56, .62), (0, .30, .40, .52, .62)]
+
+
 def trim():
     """Carved frieze: stepped fret (greca) between two rails; 4 motifs per tile, fitted to band."""
     n = N
     yy, xx = np.mgrid[0:n, 0:n] / n
     u = (xx % .25) / .25; v = yy
-    R = lambda u0, u1, v0, v1: (u > u0) & (u < u1) & (v > v0) & (v < v1)
     m = np.zeros((n, n))
-    m[(v < .1) | (v > .9)] = 1
-    m[R(.06, .94, .2, .8) & ~R(.17, .83, .32, .68)] = 1
-    m[R(.83, .94, .44, .56)] = 0
-    m[R(.17, .62, .44, .52)] = 1
-    m[R(.52, .62, .44, .62)] = 1
-    m[R(.30, .62, .56, .62)] = 0
-    m[R(.30, .40, .52, .62)] = 0
+    for val, a0, a1, b0, b1 in FRET_OPS:          # same ops are carved into the geometry
+        m[(u > a0) & (u < a1) & (v > b0) & (v < b1)] = val
+    JOINTS["trim"] = {"period": .25, "ops": FRET_OPS}
     relief = blur(m, 2.5)
     chips = (noise(n, 64, 63, oct=3) > .7) * relief * .35
     h = relief * .8 + noise(n, 32, 61) * .12 + noise(n, 128, 62, oct=2) * .08 - chips
@@ -216,7 +217,7 @@ def trim():
     col = mix(col, np.clip((1 - relief) * .5 + (noise(n, 6, 65) - .5) * .3, 0, 1) * .5, (64, 60, 48))
     col = mix(col, np.clip((noise(n, 5, 66) - .6) * 4, 0, 1) * (1 - relief) * .7, (72, 90, 42))
     col *= np.clip(blur(h, 3) * 1.4 + .45, .4, 1.05)[..., None]
-    return col, h, 7.0
+    return col, h, 3.0
 
 
 def accent():
