@@ -1,5 +1,7 @@
 # Jungle temple city: interiors (6-piece kit, Skyrim units)
 
+**Bringing this into `skyrim-argonia`: start at [HANDOFF_ARGONIA.md](HANDOFF_ARGONIA.md).**
+
 Every enclosed building of the exterior scene has an interior cell here, entered by teleport door.
 All of it is six pieces (`MKI_Slab`, `MKI_Wall`, `MKI_WallDoor`, `MKI_Pier`, `MKI_Stair`,
 `MKI_Door`) on the exterior's 256-unit grid: 11 cells, 750 references. Rooms are unfurnished;
