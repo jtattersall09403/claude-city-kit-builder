@@ -1,0 +1,11 @@
+{
+ "id": "shrine", "name": "Shrine at the pyramid foot",
+ "exterior": {"key": "-3.5,4", "w": 2, "d": 1, "storeys": 1, "doors": [["S", 0], ["S", 1]], "origin_cell": [0, 0], "level": 0},
+ "levels": {"0": ["AA"]},
+ "doors": [
+  {"level": 0, "x": 0, "y": 0, "side": "S", "type": "load"},
+  {"level": 0, "x": 1, "y": 0, "side": "S", "type": "load"},
+  {"level": 0, "x": 1, "y": 0, "side": "N", "type": "load", "id": "shrine_to_pyramid", "to_cell": "temple_pyramid#pyramid_to_shrine"}
+ ],
+ "rooms": {"A": {"use": "shrine", "note": "altar against the west wall; the north door leads into the pyramid's lower hall"}}
+}

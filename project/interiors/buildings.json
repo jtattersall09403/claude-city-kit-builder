@@ -1,0 +1,300 @@
+{
+ "cell": 256,
+ "storey_pitch": 304,
+ "plinth_cells": 0.2,
+ "buildings": [
+  {
+   "kind": "building",
+   "x0": -3.5,
+   "y0": 4,
+   "w": 2,
+   "d": 1,
+   "z": 1.5,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     0
+    ],
+    [
+     "S",
+     1
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "-3.5,4"
+  },
+  {
+   "kind": "building",
+   "x0": -1.5,
+   "y0": 9,
+   "w": 3,
+   "d": 2,
+   "z": 4.5,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     0
+    ],
+    [
+     "S",
+     1
+    ],
+    [
+     "S",
+     2
+    ],
+    [
+     "N",
+     1
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "-1.5,9"
+  },
+  {
+   "kind": "building",
+   "x0": -1,
+   "y0": 9.5,
+   "w": 2,
+   "d": 1,
+   "z": 5.8875,
+   "storeys": 1,
+   "doors": [],
+   "open_sides": "",
+   "walled": "",
+   "plinth": false,
+   "key": "-1,9.5"
+  },
+  {
+   "kind": "pavilion",
+   "x0": -11.5,
+   "y0": -4.5,
+   "w": 3,
+   "d": 2,
+   "z": 0.75,
+   "storeys": 1,
+   "doors": [],
+   "open_sides": "",
+   "walled": "N",
+   "plinth": true,
+   "key": "-11.5,-4.5"
+  },
+  {
+   "kind": "building",
+   "x0": -11.5,
+   "y0": -1.5,
+   "w": 2,
+   "d": 2,
+   "z": 0.75,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     1
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "-11.5,-1.5"
+  },
+  {
+   "kind": "building",
+   "x0": -8.5,
+   "y0": -1.5,
+   "w": 3,
+   "d": 2,
+   "z": 0.75,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     1
+    ],
+    [
+     "E",
+     0
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "-8.5,-1.5"
+  },
+  {
+   "kind": "building",
+   "x0": -11.5,
+   "y0": 4,
+   "w": 2,
+   "d": 2,
+   "z": 1.5,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     0
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "-11.5,4"
+  },
+  {
+   "kind": "building",
+   "x0": -9,
+   "y0": 4.5,
+   "w": 2,
+   "d": 2,
+   "z": 1.5,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     1
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "-9,4.5"
+  },
+  {
+   "kind": "building",
+   "x0": 6.5,
+   "y0": 5,
+   "w": 3,
+   "d": 2,
+   "z": 0.75,
+   "storeys": 2,
+   "doors": [
+    [
+     "S",
+     1
+    ],
+    [
+     "W",
+     0
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "6.5,5"
+  },
+  {
+   "kind": "building",
+   "x0": 7,
+   "y0": 2,
+   "w": 3,
+   "d": 2,
+   "z": 0.75,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     0
+    ],
+    [
+     "W",
+     1
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "7,2"
+  },
+  {
+   "kind": "pavilion",
+   "x0": 7.5,
+   "y0": -2.5,
+   "w": 3,
+   "d": 2,
+   "z": 0.75,
+   "storeys": 1,
+   "doors": [],
+   "open_sides": "",
+   "walled": "E",
+   "plinth": true,
+   "key": "7.5,-2.5"
+  },
+  {
+   "kind": "building",
+   "x0": -4.5,
+   "y0": -5,
+   "w": 3,
+   "d": 2,
+   "z": 0,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     1
+    ]
+   ],
+   "open_sides": "",
+   "walled": "",
+   "plinth": true,
+   "key": "-4.5,-5"
+  },
+  {
+   "kind": "pavilion",
+   "x0": 1.5,
+   "y0": -5,
+   "w": 6,
+   "d": 2,
+   "z": 0,
+   "storeys": 1,
+   "doors": [],
+   "open_sides": "",
+   "walled": "N",
+   "plinth": true,
+   "key": "1.5,-5"
+  },
+  {
+   "kind": "building",
+   "x0": -11.5,
+   "y0": -2.5,
+   "w": 2,
+   "d": 1,
+   "z": 0.75,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     0
+    ]
+   ],
+   "plinth": true,
+   "note": "lean-to back room on the forge's walled north side; its S wall is the forge's N wall, door in bay 0 facing into the forge",
+   "key": "-11.5,-2.5",
+   "proposed": true
+  },
+  {
+   "kind": "building",
+   "x0": 1.5,
+   "y0": -3,
+   "w": 3,
+   "d": 2,
+   "z": 0,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     1
+    ]
+   ],
+   "plinth": true,
+   "note": "undercroft inside the plaza terrace behind the market hall; door in the market's N wall bay 1 facing into the hall",
+   "key": "1.5,-3",
+   "proposed": true
+  }
+ ]
+}

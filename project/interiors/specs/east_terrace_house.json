@@ -1,0 +1,66 @@
+{
+ "id": "east_terrace_house",
+ "name": "East terrace house",
+ "generated": true,
+ "exterior": {
+  "key": "7,2",
+  "w": 3,
+  "d": 2,
+  "storeys": 1,
+  "doors": [
+   [
+    "S",
+    0
+   ],
+   [
+    "W",
+    1
+   ]
+  ],
+  "origin_cell": [
+   1,
+   1
+  ],
+  "level": 0
+ },
+ "levels": {
+  "0": [
+   ".....",
+   ".AAB.",
+   ".AAB.",
+   "....."
+  ]
+ },
+ "doors": [
+  {
+   "level": 0,
+   "x": 1,
+   "y": 1,
+   "side": "S",
+   "type": "load"
+  },
+  {
+   "level": 0,
+   "x": 1,
+   "y": 2,
+   "side": "W",
+   "type": "load"
+  },
+  {
+   "level": 0,
+   "x": 3,
+   "y": 2,
+   "side": "W",
+   "type": "inner"
+  }
+ ],
+ "stairs": [],
+ "rooms": {
+  "A": {
+   "use": "hearth room"
+  },
+  "B": {
+   "use": "sleeping room"
+  }
+ }
+}

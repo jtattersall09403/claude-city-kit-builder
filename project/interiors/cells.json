@@ -1,0 +1,201 @@
+[
+ {
+  "id": "back_terrace_house_e",
+  "name": "Back terrace house (east)",
+  "exterior": "-9,4.5",
+  "levels": [
+   -1,
+   0
+  ],
+  "refs": 53,
+  "markers": 11,
+  "counts": {
+   "MKI_Slab": 15,
+   "MKI_Wall": 17,
+   "MKI_WallDoor": 1,
+   "MKI_Door": 1,
+   "MKI_Stair": 1,
+   "MKI_Pier": 18
+  }
+ },
+ {
+  "id": "back_terrace_house_w",
+  "name": "Back terrace house (west)",
+  "exterior": "-11.5,4",
+  "levels": [
+   0
+  ],
+  "refs": 25,
+  "markers": 7,
+  "counts": {
+   "MKI_Slab": 8,
+   "MKI_WallDoor": 1,
+   "MKI_Door": 1,
+   "MKI_Wall": 7,
+   "MKI_Pier": 8
+  }
+ },
+ {
+  "id": "east_terrace_hall",
+  "name": "East terrace hall (two storeys)",
+  "exterior": "6.5,5",
+  "levels": [
+   0,
+   1
+  ],
+  "refs": 65,
+  "markers": 17,
+  "counts": {
+   "MKI_Slab": 17,
+   "MKI_Wall": 20,
+   "MKI_WallDoor": 4,
+   "MKI_Door": 2,
+   "MKI_Stair": 1,
+   "MKI_Pier": 21
+  }
+ },
+ {
+  "id": "east_terrace_house",
+  "name": "East terrace house",
+  "exterior": "7,2",
+  "levels": [
+   0
+  ],
+  "refs": 39,
+  "markers": 13,
+  "counts": {
+   "MKI_Slab": 12,
+   "MKI_WallDoor": 4,
+   "MKI_Door": 2,
+   "MKI_Wall": 10,
+   "MKI_Pier": 11
+  }
+ },
+ {
+  "id": "forecourt_house",
+  "name": "Forecourt house",
+  "exterior": "-4.5,-5",
+  "levels": [
+   -1,
+   0
+  ],
+  "refs": 74,
+  "markers": 18,
+  "counts": {
+   "MKI_Slab": 23,
+   "MKI_Wall": 23,
+   "MKI_WallDoor": 3,
+   "MKI_Door": 1,
+   "MKI_Stair": 1,
+   "MKI_Pier": 23
+  }
+ },
+ {
+  "id": "forge_store",
+  "name": "Forge back room",
+  "exterior": "-11.5,-2.5",
+  "levels": [
+   0
+  ],
+  "refs": 17,
+  "markers": 5,
+  "counts": {
+   "MKI_Slab": 4,
+   "MKI_WallDoor": 1,
+   "MKI_Door": 1,
+   "MKI_Wall": 5,
+   "MKI_Pier": 6
+  }
+ },
+ {
+  "id": "market_undercroft",
+  "name": "Market undercroft",
+  "exterior": "1.5,-3",
+  "levels": [
+   0
+  ],
+  "refs": 38,
+  "markers": 12,
+  "counts": {
+   "MKI_Slab": 12,
+   "MKI_Wall": 11,
+   "MKI_WallDoor": 3,
+   "MKI_Door": 1,
+   "MKI_Pier": 11
+  }
+ },
+ {
+  "id": "shrine",
+  "name": "Shrine at the pyramid foot",
+  "exterior": "-3.5,4",
+  "levels": [
+   0
+  ],
+  "refs": 19,
+  "markers": 7,
+  "counts": {
+   "MKI_Slab": 4,
+   "MKI_WallDoor": 3,
+   "MKI_Door": 3,
+   "MKI_Wall": 3,
+   "MKI_Pier": 6
+  }
+ },
+ {
+  "id": "smith_house",
+  "name": "Smith's house",
+  "exterior": "-11.5,-1.5",
+  "levels": [
+   -1,
+   0
+  ],
+  "refs": 53,
+  "markers": 11,
+  "counts": {
+   "MKI_Slab": 15,
+   "MKI_Wall": 17,
+   "MKI_WallDoor": 1,
+   "MKI_Door": 1,
+   "MKI_Stair": 1,
+   "MKI_Pier": 18
+  }
+ },
+ {
+  "id": "temple_pyramid",
+  "name": "Summit temple and the chambers inside the pyramid",
+  "exterior": "-1.5,9",
+  "levels": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "refs": 328,
+  "markers": 116,
+  "counts": {
+   "MKI_Slab": 117,
+   "MKI_Wall": 99,
+   "MKI_WallDoor": 15,
+   "MKI_Door": 5,
+   "MKI_Stair": 3,
+   "MKI_Pier": 89
+  }
+ },
+ {
+  "id": "west_terrace_house",
+  "name": "West terrace house",
+  "exterior": "-8.5,-1.5",
+  "levels": [
+   0
+  ],
+  "refs": 39,
+  "markers": 13,
+  "counts": {
+   "MKI_Slab": 12,
+   "MKI_Wall": 10,
+   "MKI_WallDoor": 4,
+   "MKI_Door": 2,
+   "MKI_Pier": 11
+  }
+ }
+]

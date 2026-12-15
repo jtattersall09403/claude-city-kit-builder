@@ -1,0 +1,15 @@
+# name | viewer query  (cam/tgt in cell units; see skill tools/shot.js)
+kit_pieces|kit=1
+pyramid_pool_hall|cell=temple_pyramid&cut=all&nomark=1&cam=520,440,135&tgt=1150,1000,80&fov=62
+pyramid_pool_hall_2|cell=temple_pyramid&cut=all&nomark=1&cam=1700,1450,140&tgt=1000,900,60&fov=62
+pyramid_sanctum|cell=temple_pyramid&cut=all&nomark=1&cam=960,1620,125&tgt=1300,1720,150&fov=70
+pyramid_records_gallery|cell=temple_pyramid&cut=all&nomark=1&cam=640,1000,430&tgt=1200,950,330&fov=65
+pyramid_summit_temple|cell=temple_pyramid&cut=all&nomark=1&cam=1320,860,1040&tgt=900,1150,1000&fov=65
+pyramid_cutaway_level0|cell=temple_pyramid&cut=0
+pyramid_cutaway_level1|cell=temple_pyramid&cut=1
+hall_stair|cell=east_terrace_hall&cut=all&nomark=1&cam=330,330,125&tgt=600,640,140&fov=62
+hall_upper_floor|cell=east_terrace_hall&cut=all&nomark=1&cam=960,330,430&tgt=500,640,400&fov=65
+house_room|cell=east_terrace_house&cut=all&nomark=1&cam=420,330,120&tgt=900,560,130
+house_cutaway_markers|cell=east_terrace_house&cut=0
+cellar_cutaway|cell=forecourt_house&cut=-1
+shrine|cell=shrine&cut=all&nomark=1&cam=70,128,120&tgt=480,140,120&fov=70

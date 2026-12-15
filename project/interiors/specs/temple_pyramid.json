@@ -1,0 +1,49 @@
+{
+ "id": "temple_pyramid", "name": "Summit temple and the chambers inside the pyramid",
+ "about": "Grid cell (0,0) is world cell x -4.5, y 6. Level 3 is the summit temple (exactly the exterior 3x2 with its four doors). Levels 2, 1 and 0 step outward inside the pyramid body; `envelope` is the largest rectangle that stays inside the stone at each level.",
+ "exterior": {"key": "-1.5,9", "w": 3, "d": 2, "storeys": 1, "doors": [["S", 0], ["S", 1], ["S", 2], ["N", 1]], "origin_cell": [3, 3], "level": 3},
+ "envelope": {"2": [2, 2, 7, 6], "1": [2, 1, 7, 7], "0": [1, 0, 8, 8]},
+ "levels": {
+  "3": [".........", ".........", ".........", "...ZZZ...", "...ZZZ...", ".........", ".........", "........."],
+  "2": [".........", ".........", "...PPP...", "...PPP...", "...PPP...", "...QQQ...", ".........", "........."],
+  "1": [".........", ".........", "..RRRRR..", "..RR.RR..", "..RR.RR..", "..SSSRR..", ".........", "........."],
+  "0": [".........", ".UUTTTVV.", ".HHHHHHH.", ".HHHHHHH.", ".HHHHHHH.", ".HHHHHHH.", ".HHHHHHH.", "........."]
+ },
+ "doors": [
+  {"level": 3, "x": 3, "y": 3, "side": "S", "type": "load"},
+  {"level": 3, "x": 4, "y": 3, "side": "S", "type": "load"},
+  {"level": 3, "x": 5, "y": 3, "side": "S", "type": "load"},
+  {"level": 3, "x": 4, "y": 4, "side": "N", "type": "load"},
+  {"level": 2, "x": 4, "y": 2, "side": "N", "type": "inner"},
+  {"level": 1, "x": 3, "y": 2, "side": "N", "type": "inner"},
+  {"level": 0, "x": 2, "y": 6, "side": "S", "type": "inner"},
+  {"level": 0, "x": 4, "y": 6, "side": "S", "type": "inner"},
+  {"level": 0, "x": 6, "y": 6, "side": "S", "type": "inner"},
+  {"level": 0, "x": 2, "y": 1, "side": "S", "type": "load", "id": "pyramid_to_shrine", "to_cell": "shrine#shrine_to_pyramid"}
+ ],
+ "stairs": [
+  {"level": 2, "x": 3, "y": 5, "dir": "S"},
+  {"level": 1, "x": 5, "y": 2, "dir": "N"},
+  {"level": 0, "x": 2, "y": 5, "dir": "S"}
+ ],
+ "pools": [
+  {"level": 0, "x": 3, "y": 3}, {"level": 0, "x": 4, "y": 3}, {"level": 0, "x": 5, "y": 3},
+  {"level": 0, "x": 3, "y": 4}, {"level": 0, "x": 4, "y": 4}, {"level": 0, "x": 5, "y": 4}
+ ],
+ "skylights": [{"level": 0, "x": 4, "y": 3}, {"level": 0, "x": 4, "y": 4}, {"level": 0, "x": 4, "y": 6}],
+ "columns": [
+  {"level": 0, "x": 3, "y": 3}, {"level": 0, "x": 6, "y": 3}, {"level": 0, "x": 3, "y": 5}, {"level": 0, "x": 6, "y": 5},
+  {"level": 0, "x": 3, "y": 2}, {"level": 0, "x": 6, "y": 2}
+ ],
+ "rooms": {
+  "Z": {"use": "summit temple", "note": "the room the exterior shows; the stair in the north-west bay goes down into the pyramid"},
+  "P": {"use": "priests' landing", "note": "stair hall between the temple above and the hall of records below"},
+  "Q": {"use": "priests' cell"},
+  "R": {"use": "hall of records", "note": "gallery round the light well over the pool"},
+  "S": {"use": "scroll room"},
+  "H": {"use": "pool hall", "note": "sunk pool 3x2 cells under the light well; south door leads to the shrine"},
+  "T": {"use": "inner sanctum", "note": "lit from its own light well"},
+  "U": {"use": "offering store"},
+  "V": {"use": "vault"}
+ }
+}

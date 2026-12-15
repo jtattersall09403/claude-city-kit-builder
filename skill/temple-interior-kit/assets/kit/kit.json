@@ -1,0 +1,449 @@
+{
+ "kit": "temple-city interior kit (MKI)",
+ "units": "Skyrim units (1 u = 1.428 cm), Z up",
+ "grid": 256,
+ "subgrid": 64,
+ "storey_pitch": 304,
+ "clear_height": 256,
+ "slab": 48,
+ "doorway": [
+  96,
+  168
+ ],
+ "wall_thickness": 32,
+ "rotation": "degrees about Z, counter-clockwise seen from above (CSV also gives Skyrim's clockwise value)",
+ "anchor_facing": "degrees CCW from the piece's local +Y; null = no direction",
+ "exterior_match": "a room of w x d cells is the inside of an exterior building of w x d cells: interior wall faces sit 32u inside the grid line, exactly where the exterior MK_Wall's back is, so the clear floor is (256w - 64) x (256d - 64)",
+ "materials": [
+  {
+   "slot": 0,
+   "name": "IntStone",
+   "png": "int_stone.png",
+   "png_normal": "int_stone_n.png",
+   "dds": "textures/mki/mki_int_stone.dds",
+   "dds_normal": "textures/mki/mki_int_stone_n.dds",
+   "use": "wall ashlar, piers, steps; world box projection"
+  },
+  {
+   "slot": 1,
+   "name": "IntFloor",
+   "png": "int_floor.png",
+   "png_normal": "int_floor_n.png",
+   "dds": "textures/mki/mki_int_floor.dds",
+   "dds_normal": "textures/mki/mki_int_floor_n.dds",
+   "use": "floor inlay; cell edge at u,v = .5"
+  },
+  {
+   "slot": 2,
+   "name": "IntFrieze",
+   "png": "int_frieze.png",
+   "png_normal": "int_frieze_n.png",
+   "dds": "textures/mki/mki_int_frieze.dds",
+   "dds_normal": "textures/mki/mki_int_frieze_n.dds",
+   "use": "glyph band; tiles along u, fitted to the band height"
+  },
+  {
+   "slot": 3,
+   "name": "IntRelief",
+   "png": "int_relief.png",
+   "png_normal": "int_relief_n.png",
+   "dds": "textures/mki/mki_int_relief.dds",
+   "dds_normal": "textures/mki/mki_int_relief_n.dds",
+   "use": "carved sun-serpent panel; fitted 0..1"
+  },
+  {
+   "slot": 4,
+   "name": "IntCeiling",
+   "png": "int_ceiling.png",
+   "png_normal": "int_ceiling_n.png",
+   "dds": "textures/mki/mki_int_ceiling.dds",
+   "dds_normal": "textures/mki/mki_int_ceiling_n.dds",
+   "use": "stucco between the joists"
+  },
+  {
+   "slot": 5,
+   "name": "IntWood",
+   "png": "int_wood.png",
+   "png_normal": "int_wood_n.png",
+   "dds": "textures/mki/mki_int_wood.dds",
+   "dds_normal": "textures/mki/mki_int_wood_n.dds",
+   "use": "joists and door planks; grain along v"
+  },
+  {
+   "slot": 6,
+   "name": "IntPaint",
+   "png": "int_paint.png",
+   "png_normal": "int_paint_n.png",
+   "dds": "textures/mki/mki_int_paint.dds",
+   "dds_normal": "textures/mki/mki_int_paint_n.dds",
+   "use": "painted dado; tiles along u, fitted to the band height"
+  },
+  {
+   "slot": 7,
+   "name": "IntMetal",
+   "png": "int_metal.png",
+   "png_normal": "int_metal_n.png",
+   "dds": "textures/mki/mki_int_metal.dds",
+   "dds_normal": "textures/mki/mki_int_metal_n.dds",
+   "use": "gilded bronze bands, boss, door straps"
+  }
+ ],
+ "pieces": {
+  "MKI_Wall": {
+   "desc": "Inner wall skin 256 x 32: plinth, painted dado, rail, carved sun-serpent panel in a stone frame, glyph frieze, cornice. Face looks +Y; same position and rotation as the exterior wall.",
+   "dims_units": [
+    256.0,
+    40.0,
+    356.0
+   ],
+   "tris": 2240,
+   "tris_lod": 332,
+   "files": {
+    "render": [
+     "MKI_Wall.glb",
+     "MKI_Wall.fbx",
+     "MKI_Wall.obj"
+    ],
+    "lod": "lod/MKI_Wall_LOD.glb",
+    "collision_mesh": "col/MKI_Wall_COL.glb"
+   },
+   "nif": "meshes/mki/mki_wall.nif",
+   "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
+   "anchors": [
+    {
+     "type": "wall_hang",
+     "pos": [
+      0,
+      36,
+      156
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      300
+     ]
+    }
+   ]
+  },
+  "MKI_WallDoor": {
+   "desc": "Inner wall skin with a 96 x 168 doorway (jambs, carved lintel, threshold). Alone on the perimeter it frames a load door (add MKI_Door); back to back it is a 64u-deep passage.",
+   "dims_units": [
+    256.0,
+    42.7,
+    356.0
+   ],
+   "tris": 2902,
+   "tris_lod": 338,
+   "files": {
+    "render": [
+     "MKI_WallDoor.glb",
+     "MKI_WallDoor.fbx",
+     "MKI_WallDoor.obj"
+    ],
+    "lod": "lod/MKI_WallDoor_LOD.glb",
+    "collision_mesh": "col/MKI_WallDoor_COL.glb"
+   },
+   "nif": "meshes/mki/mki_walldoor.nif",
+   "snap": "as MKI_Wall",
+   "anchors": [
+    {
+     "type": "door",
+     "pos": [
+      0,
+      11,
+      0
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      -48,
+      32,
+      300
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      48,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      300
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      -48,
+      0,
+      168
+     ],
+     "max": [
+      48,
+      32,
+      300
+     ]
+    }
+   ]
+  },
+  "MKI_Pier": {
+   "desc": "Pier 88 x 88: plinth, shaft with a bronze band, glyph capital, abacus. On every grid vertex a wall touches (pilaster, corner post, partition end); free-standing it is a hall column.",
+   "dims_units": [
+    96.0,
+    96.0,
+    356.0
+   ],
+   "tris": 1070,
+   "tris_lod": 108,
+   "files": {
+    "render": [
+     "MKI_Pier.glb",
+     "MKI_Pier.fbx",
+     "MKI_Pier.obj"
+    ],
+    "lod": "lod/MKI_Pier_LOD.glb",
+    "collision_mesh": "col/MKI_Pier_COL.glb"
+   },
+   "nif": "meshes/mki/mki_pier.nif",
+   "snap": "origin on a grid vertex (x, y multiples of 256), z = level*304; any rotation of 90",
+   "anchors": [
+    {
+     "type": "sconce",
+     "pos": [
+      0,
+      38,
+      150
+     ],
+     "facing": 0
+    },
+    {
+     "type": "sconce",
+     "pos": [
+      -38,
+      0,
+      150
+     ],
+     "facing": 90
+    },
+    {
+     "type": "sconce",
+     "pos": [
+      0,
+      -38,
+      150
+     ],
+     "facing": 180
+    },
+    {
+     "type": "sconce",
+     "pos": [
+      38,
+      0,
+      150
+     ],
+     "facing": 270
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -44,
+      -44,
+      0
+     ],
+     "max": [
+      44,
+      44,
+      300
+     ]
+    }
+   ]
+  },
+  "MKI_Slab": {
+   "desc": "Floor AND ceiling slab 256 x 256 x 48. Top: inlaid flag floor (border on the cell edge, medallion in the centre). Underside: stone girders, four joists, stucco, bronze lamp boss. Edge: glyph band (shows at stairwells and sunk pools). Always rotation 0.",
+   "dims_units": [
+    256.0,
+    256.0,
+    50.0
+   ],
+   "tris": 1120,
+   "tris_lod": 124,
+   "files": {
+    "render": [
+     "MKI_Slab.glb",
+     "MKI_Slab.fbx",
+     "MKI_Slab.obj"
+    ],
+    "lod": "lod/MKI_Slab_LOD.glb",
+    "collision_mesh": "col/MKI_Slab_COL.glb"
+   },
+   "nif": "meshes/mki/mki_slab.nif",
+   "snap": "origin on a cell centre (128 + n*256), z = level*304 (floor) ; z = level*304 - 48 for a sunk pool; rotation always 0",
+   "anchors": [
+    {
+     "type": "ceiling_hang",
+     "pos": [
+      0,
+      0,
+      -50
+     ],
+     "facing": null
+    },
+    {
+     "type": "floor_centre",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "facing": null
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      -128.0,
+      -48
+     ],
+     "max": [
+      128.0,
+      128.0,
+      0
+     ]
+    }
+   ]
+  },
+  "MKI_Stair": {
+   "desc": "Flight of 16 steps (24 tread, 19 rise) climbing one storey (304) inside 2 cells; the first 128u stay flat for the approach. Origin = centre of the first cell, ascends +Y.",
+   "dims_units": [
+    256.0,
+    386.0,
+    312.0
+   ],
+   "tris": 3616,
+   "tris_lod": 260,
+   "files": {
+    "render": [
+     "MKI_Stair.glb",
+     "MKI_Stair.fbx",
+     "MKI_Stair.obj"
+    ],
+    "lod": "lod/MKI_Stair_LOD.glb",
+    "collision_mesh": "col/MKI_Stair_COL.glb"
+   },
+   "nif": "meshes/mki/mki_stair.nif",
+   "snap": "origin on the centre of the first of its two cells, z = level*304; rot 0 ascends +Y (N), 90 W, 180 S, 270 E; leave the slab above the SECOND cell out",
+   "anchors": [],
+   "collision": [
+    {
+     "type": "convex",
+     "points": [
+      [
+       -128.0,
+       -6,
+       -8
+      ],
+      [
+       -128.0,
+       -6,
+       0
+      ],
+      [
+       -128.0,
+       384,
+       304
+      ],
+      [
+       -128.0,
+       384,
+       -8
+      ],
+      [
+       128.0,
+       -6,
+       -8
+      ],
+      [
+       128.0,
+       -6,
+       0
+      ],
+      [
+       128.0,
+       384,
+       304
+      ],
+      [
+       128.0,
+       384,
+       -8
+      ]
+     ]
+    }
+   ]
+  },
+  "MKI_Door": {
+   "desc": "Door leaf for the 96 x 168 doorway: dark planks, two bronze straps, pull. Same position and rotation as its MKI_WallDoor. Stand-in for the DOOR record (load door or room door).",
+   "dims_units": [
+    95.0,
+    14.0,
+    166.5
+   ],
+   "tris": 894,
+   "tris_lod": 114,
+   "files": {
+    "render": [
+     "MKI_Door.glb",
+     "MKI_Door.fbx",
+     "MKI_Door.obj"
+    ],
+    "lod": "lod/MKI_Door_LOD.glb",
+    "collision_mesh": "col/MKI_Door_COL.glb"
+   },
+   "nif": "meshes/mki/mki_door.nif",
+   "snap": "same position and rotation as its MKI_WallDoor",
+   "anchors": [],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -47,
+      7,
+      0
+     ],
+     "max": [
+      47,
+      15,
+      168
+     ]
+    }
+   ]
+  }
+ }
+}

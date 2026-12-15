@@ -1,0 +1,45 @@
+{
+ "id": "forge_store",
+ "name": "Forge back room",
+ "generated": true,
+ "exterior": {
+  "key": "-11.5,-2.5",
+  "w": 2,
+  "d": 1,
+  "storeys": 1,
+  "doors": [
+   [
+    "S",
+    0
+   ]
+  ],
+  "origin_cell": [
+   1,
+   1
+  ],
+  "level": 0,
+  "proposed": true
+ },
+ "levels": {
+  "0": [
+   "....",
+   ".AA.",
+   "...."
+  ]
+ },
+ "doors": [
+  {
+   "level": 0,
+   "x": 1,
+   "y": 1,
+   "side": "S",
+   "type": "load"
+  }
+ ],
+ "stairs": [],
+ "rooms": {
+  "A": {
+   "use": "smith's store"
+  }
+ }
+}

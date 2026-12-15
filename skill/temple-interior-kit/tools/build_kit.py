@@ -1,0 +1,67 @@
+"""Build kit pieces (render + LOD + collision) from the registry.
+
+  python3 build_kit.py --out <kitdir> --tex <texdir> [--pieces mod.py ...] [--only A,B] [--skip-existing]
+
+The 6 interior pieces come from pieces_interior.py; extra pieces from modules given with --pieces.
+Outputs per piece in <kitdir>: NAME.{glb,gltf.json,obj,fbx}, lod/NAME_LOD.*, col/NAME_COL.{obj,fbx},
+plus kit_stats.json and collision.json (merged with any existing entries, so building only the new
+pieces keeps the old ones) and kit.blend.
+"""
+import argparse, importlib.util, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+import kitlib
+import pieces_interior  # noqa: F401  (registers the 6 interior pieces)
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", required=True)
+ap.add_argument("--tex", required=True)
+ap.add_argument("--pieces", nargs="*", default=[])
+ap.add_argument("--only", default="")
+ap.add_argument("--skip-existing", action="store_true")
+a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
+
+for i, path in enumerate(a.pieces):
+    spec = importlib.util.spec_from_file_location(f"extra{i}", os.path.abspath(path))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+
+out = os.path.abspath(a.out)
+for d in (out, os.path.join(out, "lod"), os.path.join(out, "col")):
+    os.makedirs(d, exist_ok=True)
+stats_p, col_p = os.path.join(out, "kit_stats.json"), os.path.join(out, "collision.json")
+stats = json.load(open(stats_p)) if os.path.exists(stats_p) else {}
+colj = json.load(open(col_p)) if os.path.exists(col_p) else {}
+only = set(x for x in a.only.split(",") if x)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+mats = kitlib.make_materials(os.path.abspath(a.tex))
+jp = os.path.join(os.path.abspath(a.tex), "joints.json")
+JOINTS = json.load(open(jp)) if os.path.exists(jp) else None
+for idx, (name, spec) in enumerate(kitlib.REGISTRY.items()):
+    if only and name not in only:
+        continue
+    if a.skip_existing and os.path.exists(os.path.join(out, name + ".gltf.json")) and name in stats:
+        continue
+    # render mesh (bevel + weathering)
+    b = kitlib.Builder(); spec["fn"](b)
+    ob = kitlib.finish(b, name, mats, weather=spec["weather"], seed=idx, joints=JOINTS)
+    kitlib.export(ob, os.path.join(out, name))
+    # LOD (plain union, no bevel/weathering)
+    b2 = kitlib.Builder(); spec["fn"](b2)
+    lod = kitlib.finish(b2, name + "_LOD", mats, lod=True)
+    kitlib.export(lod, os.path.join(out, "lod", name + "_LOD"), gltf_json=False)
+    # collision hulls
+    b3 = kitlib.Builder(); spec["fn"](b3)
+    col, hulls = kitlib.collision_object(b3, name, mats)
+    kitlib.export(col, os.path.join(out, "col", name + "_COL"), gltf_json=False)
+    colj[name] = [[list(map(lambda v: round(v, 2), p)) for p in h] for h in hulls]
+    dims = [round(v, 1) for v in ob.dimensions]
+    stats[name] = {"dims_units": dims, "dims_m": [round(v * 0.0142875, 2) for v in dims],
+                   "tris": kitlib.tri_count(ob), "tris_lod": kitlib.tri_count(lod),
+                   "collision_hulls": len(hulls), "desc": spec["desc"], "anchors": spec.get("anchors", [])}
+    ob.location.x = idx * 450; lod.location.x = idx * 450; lod.location.y = 600
+    col.location.x = idx * 450; col.location.y = 1200
+    print(f"{name}: {stats[name]['tris']} tris, LOD {stats[name]['tris_lod']}, {len(hulls)} hulls", flush=True)
+json.dump(stats, open(stats_p, "w"), indent=1)
+json.dump(colj, open(col_p, "w"), separators=(",", ":"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "kit.blend"))

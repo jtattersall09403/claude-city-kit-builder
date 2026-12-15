@@ -1,0 +1,180 @@
+{
+ "MKI_Wall": {
+  "dims_units": [
+   256.0,
+   40.0,
+   356.0
+  ],
+  "dims_m": [
+   3.66,
+   0.57,
+   5.09
+  ],
+  "tris": 2240,
+  "tris_lod": 332,
+  "collision_hulls": 1,
+  "desc": "Inner wall skin 256 x 32: plinth, painted dado, rail, carved sun-serpent panel in a stone frame, glyph frieze, cornice. Face looks +Y; same position and rotation as the exterior wall.",
+  "anchors": [
+   {
+    "type": "wall_hang",
+    "pos": [
+     0,
+     36,
+     156
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallDoor": {
+  "dims_units": [
+   256.0,
+   42.7,
+   356.0
+  ],
+  "dims_m": [
+   3.66,
+   0.61,
+   5.09
+  ],
+  "tris": 2902,
+  "tris_lod": 338,
+  "collision_hulls": 3,
+  "desc": "Inner wall skin with a 96 x 168 doorway (jambs, carved lintel, threshold). Alone on the perimeter it frames a load door (add MKI_Door); back to back it is a 64u-deep passage.",
+  "anchors": [
+   {
+    "type": "door",
+    "pos": [
+     0,
+     11,
+     0
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_Pier": {
+  "dims_units": [
+   96.0,
+   96.0,
+   356.0
+  ],
+  "dims_m": [
+   1.37,
+   1.37,
+   5.09
+  ],
+  "tris": 1070,
+  "tris_lod": 108,
+  "collision_hulls": 1,
+  "desc": "Pier 88 x 88: plinth, shaft with a bronze band, glyph capital, abacus. On every grid vertex a wall touches (pilaster, corner post, partition end); free-standing it is a hall column.",
+  "anchors": [
+   {
+    "type": "sconce",
+    "pos": [
+     0,
+     38,
+     150
+    ],
+    "facing": 0
+   },
+   {
+    "type": "sconce",
+    "pos": [
+     -38,
+     0,
+     150
+    ],
+    "facing": 90
+   },
+   {
+    "type": "sconce",
+    "pos": [
+     0,
+     -38,
+     150
+    ],
+    "facing": 180
+   },
+   {
+    "type": "sconce",
+    "pos": [
+     38,
+     0,
+     150
+    ],
+    "facing": 270
+   }
+  ]
+ },
+ "MKI_Slab": {
+  "dims_units": [
+   256.0,
+   256.0,
+   50.0
+  ],
+  "dims_m": [
+   3.66,
+   3.66,
+   0.71
+  ],
+  "tris": 1120,
+  "tris_lod": 124,
+  "collision_hulls": 1,
+  "desc": "Floor AND ceiling slab 256 x 256 x 48. Top: inlaid flag floor (border on the cell edge, medallion in the centre). Underside: stone girders, four joists, stucco, bronze lamp boss. Edge: glyph band (shows at stairwells and sunk pools). Always rotation 0.",
+  "anchors": [
+   {
+    "type": "ceiling_hang",
+    "pos": [
+     0,
+     0,
+     -50
+    ],
+    "facing": null
+   },
+   {
+    "type": "floor_centre",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "facing": null
+   }
+  ]
+ },
+ "MKI_Stair": {
+  "dims_units": [
+   256.0,
+   386.0,
+   312.0
+  ],
+  "dims_m": [
+   3.66,
+   5.51,
+   4.46
+  ],
+  "tris": 3616,
+  "tris_lod": 260,
+  "collision_hulls": 1,
+  "desc": "Flight of 16 steps (24 tread, 19 rise) climbing one storey (304) inside 2 cells; the first 128u stay flat for the approach. Origin = centre of the first cell, ascends +Y.",
+  "anchors": []
+ },
+ "MKI_Door": {
+  "dims_units": [
+   95.0,
+   14.0,
+   166.5
+  ],
+  "dims_m": [
+   1.36,
+   0.2,
+   2.38
+  ],
+  "tris": 894,
+  "tris_lod": 114,
+  "collision_hulls": 1,
+  "desc": "Door leaf for the 96 x 168 doorway: dark planks, two bronze straps, pull. Same position and rotation as its MKI_WallDoor. Stand-in for the DOOR record (load door or room door).",
+  "anchors": []
+ }
+}

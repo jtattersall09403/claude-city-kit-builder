@@ -1,0 +1,112 @@
+# Jungle temple city: interiors (6-piece kit, Skyrim units)
+
+Every enclosed building of the exterior scene has an interior cell here, entered by teleport door.
+All of it is six pieces (`MKI_Slab`, `MKI_Wall`, `MKI_WallDoor`, `MKI_Pier`, `MKI_Stair`,
+`MKI_Door`) on the exterior's 256-unit grid: 11 cells, 750 references. Rooms are unfurnished;
+lights, doors and water are marker rows for the furnishing agent.
+
+The kit, its tools and the recipe for new interiors are the skill
+[`skill/temple-interior-kit`](../../skill/temple-interior-kit/SKILL.md). This folder is the scene.
+
+## The cells
+
+| Cell | Exterior building (x0,y0) | Levels | Rooms | Load doors | Refs | Triangles |
+|---|---|---|---|---|---|---|
+| `back_terrace_house_e` | -9,4.5 | -1, 0 | one-room home, cellar store | 1 | 53 | 81k |
+| `back_terrace_house_w` | -11.5,4 | 0 | one-room home | 1 | 25 | 36k |
+| `east_terrace_hall` | 6.5,5 | 0, 1 | common room, kitchen, upper room | 2 | 65 | 103k |
+| `east_terrace_house` | 7,2 | 0 | hearth room, sleeping room | 2 | 39 | 61k |
+| `forecourt_house` | -4.5,-5 | -1, 0 | hearth room, sleeping room, cellar store | 1 | 74 | 115k |
+| `forge_store` | -11.5,-2.5 | 0 | smith's store | 1 | 17 | 25k |
+| `market_undercroft` | 1.5,-3 | 0 | traders' store, strong room | 1 | 38 | 59k |
+| `shrine` | -3.5,4 | 0 | shrine | 3 | 19 | 29k |
+| `smith_house` | -11.5,-1.5 | -1, 0 | hearth room, cellar store | 1 | 53 | 81k |
+| `temple_pyramid` | -1.5,9 | 0, 1, 2, 3 | summit temple, priests' landing, priests' cell, hall of records, scroll room, pool hall, inner sanctum, offering store, vault | 5 | 328 | 506k |
+| `west_terrace_house` | -8.5,-1.5 | 0 | hearth room, sleeping room | 2 | 39 | 61k |
+
+- **Same size, shape and doors as outside.** A building of w x d cells has an interior of w x d
+  cells, with wall faces 32 units inside the grid line (the back of the exterior wall) and a load
+  door at each exterior door bay. The compiler refuses a cell that differs.
+- **Below ground is free.** Cellars (level -1) and the chambers inside the pyramid are not shown by
+  the exterior. Cellars may reach one bay past the house so the stair has a foot. The pyramid's
+  levels 0 to 2 are checked against the largest rectangle that fits inside its stone at each height.
+- **`temple_pyramid`** is one cell of four levels: the summit temple (level 3, the exterior's 3 x 2
+  with its four doors), a priests' landing, the hall of records round a light well, and the pool
+  hall with sanctum, store and vault. The shrine at the pyramid's foot has a third door into the
+  pool hall.
+- **`forge_store`** and **`market_undercroft`** belong to buildings the exterior does not have
+  yet: see [HANDOFF_EXTERIOR.md](HANDOFF_EXTERIOR.md).
+
+Renders: [`docs/renders/interiors/`](../../docs/renders/interiors). Viewer:
+`python3 -m http.server 8766 -d viewer`, then open `http://localhost:8766` (cell list, level cutaway,
+markers, walk mode, kit view).
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `buildings.json` | The exterior's buildings as the interiors read them (extracted from `../tools/layout.py`, plus the proposed ones) |
+| `plan.json` | Per-building options, hand-written spec ids, proposed buildings |
+| `specs/<cell>.json` | The room map of each cell (source of truth; `shrine` and `temple_pyramid` are hand-written, the rest planned) |
+| `cells/<cell>.json` | Compiled cell: references, markers, counts, the spec |
+| `interior_placements.csv` | Every reference: cell, model, position, Z rotation (counter-clockwise and Skyrim's clockwise), scale |
+| `interior_markers.csv` | Every placeholder: type, position, facing, data (room, use, arrival point, notes) |
+| `doors.csv` | Every load door: interior position, facing and arrival point; its exterior door's world position and facing, or the cell and door it pairs with |
+| `shots.txt` | The render list |
+| `../../skill/temple-interior-kit/assets/kit/` | Meshes: `*.glb`, `*.fbx`, `*.obj`; `lod/`; `col/`; `kit.json` (sizes, snap rules, anchors, collision boxes, materials) |
+| `../../skill/temple-interior-kit/assets/textures/` | 8 texture sets as PNG, and `dds/mki_*.dds` (BC1 colour, BC3 normal with specular in alpha, full mip chains) |
+
+Positions are in each cell's own frame: grid cell (0,0) of the spec has its south-west corner at
+the origin, level 0's floor is z = 0, +X east, +Y north.
+
+Regenerate after the exterior changes:
+
+```bash
+T=../../skill/temple-interior-kit/tools
+python3 $T/interior.py extract ../tools/layout.py buildings.json
+python3 $T/interior.py plan buildings.json plan.json specs
+python3 $T/interior.py compile specs . --buildings buildings.json
+$T/render_shots.sh viewer shots.txt ../../docs/renders/interiors   # then convert the PNGs to JPEG
+```
+
+## Into Skyrim
+
+1. **Meshes.** One NIF per piece from `*.glb` or `*.fbx` at scale 1 (`kit.json` suggests
+   `meshes/mki/<piece>.nif`). Eight material slots, one BSLightingShaderProperty each, textures
+   `textures/mki/mki_<set>.dds` and `mki_<set>_n.dds`.
+2. **Collision.** `kit.json` lists it per piece: one box for slab, wall, pier and door, three boxes
+   for the doorway, one convex ramp for the stair. Boxes and one hull are enough; no MOPP is needed.
+3. **Records.** A STAT per piece except `MKI_Door`, which should be a DOOR record (or swap it for
+   a door you already have: the opening is 96 x 168).
+4. **Cells.** One interior CELL per `cells/<id>.json`; place the rows of
+   `interior_placements.csv` (use `rot_z_skyrim_deg`).
+5. **Doors.** For each row of `doors.csv`: the interior door reference at `int_*`, its teleport
+   target at the exterior door (`ext_*`, world units of the exterior scene), and the arrival marker
+   at `arrive_*`. Rows with `to = <cell>#<door id>` pair two interior doors.
+6. **Lights and dressing.** From `interior_markers.csv`.
+
+### Into `skyrim-argonia`
+
+Read from that repository's own documents, not tried there:
+
+- Its asset pipeline note says `tools/newworld/niflod` writes a static NIF (BSFadeNode, BSTriShape,
+  BSLightingShaderProperty, texture set) without collision, and its art plan lists a collision
+  writer for made shells as still owed (row A21). The boxes in `kit.json` are meant to make that
+  step small: a `bhkListShape` of `bhkBoxShape` per piece, a `bhkConvexVerticesShape` for the stair.
+- Its room kit index (`newworld/sources/rooms/argonian-kit.json`) uses a 64-unit grid and positions
+  local to a shell. This kit's 256 grid and 32-unit wall skin sit on that lattice, and
+  `cells/<id>.json` is already positions local to the cell.
+- Its rule on doors keeps a building's designed door. `MKI_Door` is this kit's designed door.
+- Nothing here is a game or mod file: all meshes and textures are generated by the tools in the
+  skill, so they can be committed or rebuilt there.
+
+## Not done
+
+- No NIF files and no plugin records: this container has no NIF writer. Meshes are GLB, FBX and OBJ.
+- Not tried in the game. Stair pitch is 38 degrees with a ramp as collision; walkability is by
+  design, not by test.
+- `temple_pyramid` is about 506,000 triangles in one cell. If that is too heavy, split it by level
+  into separate cells with load doors at the stairs, or add room bounds and portals at the doorways.
+- The light wells are closed boxes with a marker; the sun-beam effect and the bright pane are for
+  the furnishing agent.
+- No navmesh.

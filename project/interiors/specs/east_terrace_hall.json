@@ -1,0 +1,82 @@
+{
+ "id": "east_terrace_hall",
+ "name": "East terrace hall (two storeys)",
+ "generated": true,
+ "exterior": {
+  "key": "6.5,5",
+  "w": 3,
+  "d": 2,
+  "storeys": 2,
+  "doors": [
+   [
+    "S",
+    1
+   ],
+   [
+    "W",
+    0
+   ]
+  ],
+  "origin_cell": [
+   1,
+   1
+  ],
+  "level": 0
+ },
+ "levels": {
+  "0": [
+   ".....",
+   ".AAB.",
+   ".AAB.",
+   "....."
+  ],
+  "1": [
+   ".....",
+   ".CCC.",
+   ".CCC.",
+   "....."
+  ]
+ },
+ "doors": [
+  {
+   "level": 0,
+   "x": 2,
+   "y": 1,
+   "side": "S",
+   "type": "load"
+  },
+  {
+   "level": 0,
+   "x": 1,
+   "y": 1,
+   "side": "W",
+   "type": "load"
+  },
+  {
+   "level": 0,
+   "x": 3,
+   "y": 1,
+   "side": "W",
+   "type": "inner"
+  }
+ ],
+ "stairs": [
+  {
+   "level": 0,
+   "x": 1,
+   "y": 2,
+   "dir": "E"
+  }
+ ],
+ "rooms": {
+  "A": {
+   "use": "common room"
+  },
+  "B": {
+   "use": "kitchen"
+  },
+  "C": {
+   "use": "upper room"
+  }
+ }
+}

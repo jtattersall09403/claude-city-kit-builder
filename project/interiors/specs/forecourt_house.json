@@ -1,0 +1,71 @@
+{
+ "id": "forecourt_house",
+ "name": "Forecourt house",
+ "generated": true,
+ "exterior": {
+  "key": "-4.5,-5",
+  "w": 3,
+  "d": 2,
+  "storeys": 1,
+  "doors": [
+   [
+    "S",
+    1
+   ]
+  ],
+  "origin_cell": [
+   1,
+   1
+  ],
+  "level": 0
+ },
+ "levels": {
+  "0": [
+   ".....",
+   ".BAA.",
+   ".BAA.",
+   "....."
+  ],
+  "-1": [
+   ".....",
+   ".KKK.",
+   ".KKK.",
+   ".KKK."
+  ]
+ },
+ "doors": [
+  {
+   "level": 0,
+   "x": 2,
+   "y": 1,
+   "side": "S",
+   "type": "load"
+  },
+  {
+   "level": 0,
+   "x": 1,
+   "y": 2,
+   "side": "E",
+   "type": "inner"
+  }
+ ],
+ "stairs": [
+  {
+   "level": -1,
+   "x": 1,
+   "y": 0,
+   "dir": "N"
+  }
+ ],
+ "rooms": {
+  "A": {
+   "use": "hearth room"
+  },
+  "B": {
+   "use": "sleeping room"
+  },
+  "K": {
+   "use": "cellar store"
+  }
+ }
+}

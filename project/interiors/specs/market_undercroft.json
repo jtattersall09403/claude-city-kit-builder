@@ -1,0 +1,56 @@
+{
+ "id": "market_undercroft",
+ "name": "Market undercroft",
+ "generated": true,
+ "exterior": {
+  "key": "1.5,-3",
+  "w": 3,
+  "d": 2,
+  "storeys": 1,
+  "doors": [
+   [
+    "S",
+    1
+   ]
+  ],
+  "origin_cell": [
+   1,
+   1
+  ],
+  "level": 0,
+  "proposed": true
+ },
+ "levels": {
+  "0": [
+   ".....",
+   ".BAA.",
+   ".BAA.",
+   "....."
+  ]
+ },
+ "doors": [
+  {
+   "level": 0,
+   "x": 2,
+   "y": 1,
+   "side": "S",
+   "type": "load"
+  },
+  {
+   "level": 0,
+   "x": 1,
+   "y": 2,
+   "side": "E",
+   "type": "inner"
+  }
+ ],
+ "stairs": [],
+ "rooms": {
+  "A": {
+   "use": "traders' store"
+  },
+  "B": {
+   "use": "strong room"
+  }
+ }
+}

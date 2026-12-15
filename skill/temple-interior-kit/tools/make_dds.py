@@ -1,0 +1,55 @@
+"""PNG texture sets -> Skyrim SE DDS with full mip chains (needs only Pillow).
+
+  python3 make_dds.py <png dir> <dds dir> [prefix]
+
+<name>.png   -> <prefix><name>.dds    BC1 (DXT1) albedo
+<name>_n.png -> <prefix><name>_n.dds  BC3 (DXT5) normal map; the normals are flipped to DirectX
+                (-Y, what Skyrim expects) and the alpha channel carries a flat specular level.
+"""
+import sys, os, io, struct
+from PIL import Image
+
+SPEC = {"int_metal": 150, "int_floor": 70}      # specular alpha per set (default 36: matte)
+
+
+def dds_bytes(img, fmt):
+    levels, w, h = [], img.width, img.height
+    while True:
+        buf = io.BytesIO()
+        img.resize((max(w, 4), max(h, 4)), Image.LANCZOS).save(buf, "DDS", pixel_format=fmt)
+        data = buf.getvalue()
+        bpb = 8 if fmt == "DXT1" else 16
+        size = max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * bpb
+        levels.append(data[128:128 + size])
+        if not levels[0:1] or len(levels) == 1:
+            head = bytearray(data[:128])
+        if w == 1 and h == 1:
+            break
+        w, h = max(1, w // 2), max(1, h // 2)
+    struct.pack_into("<I", head, 8, struct.unpack_from("<I", head, 8)[0] | 0x20000 | 0x80000)  # MIPMAPCOUNT | LINEARSIZE
+    struct.pack_into("<I", head, 20, len(levels[0]))
+    struct.pack_into("<I", head, 28, len(levels))
+    struct.pack_into("<I", head, 108, struct.unpack_from("<I", head, 108)[0] | 0x8 | 0x400000)  # COMPLEX | MIPMAP
+    return bytes(head) + b"".join(levels)
+
+
+def main(src, dst, prefix=""):
+    os.makedirs(dst, exist_ok=True)
+    for fn in sorted(os.listdir(src)):
+        if not fn.endswith(".png"):
+            continue
+        name = fn[:-4]
+        im = Image.open(os.path.join(src, fn))
+        if name.endswith("_n"):
+            r, g, b = im.convert("RGB").split()
+            g = g.point(lambda v: 255 - v)
+            a = Image.new("L", im.size, SPEC.get(name[:-2], 36))
+            out = dds_bytes(Image.merge("RGBA", (r, g, b, a)), "DXT5")
+        else:
+            out = dds_bytes(im.convert("RGB"), "DXT1")
+        open(os.path.join(dst, prefix + name + ".dds"), "wb").write(out)
+        print(prefix + name + ".dds", len(out))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
