@@ -77,7 +77,7 @@
   "tris": 18545,
   "tris_lod": 236,
   "collision_hulls": 3,
-  "desc": "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, stop rebate. The leaf is the separate MK_Door (socket 'door'); steps via socket 'steps'."
+  "desc": "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, stop rebate. The leaf is a separate piece on socket 'door' (MK_DoorStone, or MK_Door); steps via socket 'steps'. Options with the same opening and sockets: MK_WallDoor_Carved, MK_WallDoor_Corbel."
  },
  "MK_Column": {
   "dims_units": [

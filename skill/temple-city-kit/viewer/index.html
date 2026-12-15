@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jungle city kit</title>
-<meta name="claude:search" content="An explorable 3D model of a terraced jungle temple city built only from eight modular stone kit pieces, meant for a Skyrim mod. Orbit or fly around the stepped pyramid, plaza, houses and colonnades, jump to four compass views, and inspect each kit piece with its size and how often it is used. Overcast daylight on grey limestone.">
+<meta name="claude:search" content="An explorable 3D model of a terraced jungle temple city built from a small modular stone kit for a Skyrim mod, with carved doorways, carved stone doors, town gates, weathering, moss and instanced jungle plants. Orbit or fly around the stepped pyramid, plaza, houses and colonnades, jump to four compass views, and inspect each kit piece with its size and how often it is used. Overcast daylight on grey limestone.">
 <style>
 :root{color-scheme:dark;--bg:#14130f;--ink:#efe8d8;--dim:#b4ab96;--acc:#e48a3a;--panel:rgba(20,19,15,.82)}
 *{box-sizing:border-box;min-width:0}
@@ -33,8 +33,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <body>
 <div id="load">Loading the kit…</div>
 <div id="ui">
-  <h1>Jungle city from 8 blocks</h1>
-  <p id="sum">Every stone surface here is one of eight modular pieces on a 256-unit (3.66 m) Skyrim grid.</p>
+  <h1>Jungle temple city kit</h1>
+  <p id="sum">Every stone surface here is a modular kit piece on a 256-unit (3.66 m) Skyrim grid.</p>
   <div class="row" id="views"></div>
   <div class="row">
     <button id="bKit" aria-pressed="false">Kit pieces</button>
@@ -202,7 +202,8 @@ async function loadPlants(){
   const refs = await (await fetch('plants/plants_layout.json')).json().catch(()=>[]);
   for (const name of Object.keys(idx.lib)) { PL_PIECES.push(name); INFO[name] = idx.lib[name].desc; }
   await Promise.all(Object.keys(idx.lib).map(async name=>{
-    const g = await loadGLTF(`plants/lib/${name}.gltf.json`); const parts = [];
+    let g; try { g = await loadGLTF(`plants/lib/${name}.gltf.json`); } catch(e){ return; }   // missing piece: skip it
+    const parts = [];
     g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false); const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
       parts.push({geometry: geo, material: MATS[o.material.name] || MATS.Leaves}); }});
     geoms[name] = parts;
@@ -405,7 +406,7 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
   buildKitView();
   const total = Object.values(counts).reduce((a,b)=>a+b,0);
   document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${Object.keys(counts).filter(k=>k===p||k.startsWith(p+'_')).reduce((a,k)=>a+counts[k],0)}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
-  document.getElementById('sum').textContent = `Every stone surface here is one of ${PIECES.length} modular pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references.`;
+  document.getElementById('sum').textContent = `Every stone surface here is one of ${PIECES.length} modular kit pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references, plus weathering, moss and instanced plants (no collision on plants).`;
   document.getElementById('load').remove();
   setView(Q.get('view') || 'South');
   if(Q.get('cam')){ const c=Q.get('cam').split(',').map(Number), t=Q.get('tgt').split(',').map(Number); camera.position.set(c[0]*CELL,c[1]*CELL,c[2]*CELL); controls.target.set(t[0]*CELL,t[1]*CELL,t[2]*CELL); controls.update(); }

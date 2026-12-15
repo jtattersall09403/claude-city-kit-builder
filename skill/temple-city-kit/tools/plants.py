@@ -1,16 +1,18 @@
 """Plant dressing layer: hand-authored, applied on top of the finished (and weathered) scene.
-Never edits kit pieces; plants get NO collision.
+Never edits kit pieces; plants get NO collision; everything is placed by reference (instanced).
 
     python3 plants.py --kit assets/kit --tex assets/textures --layout layout.json \
-        --spec dressing_spec.json --out <dir> [--lib-only] [--fbx]
+        --spec dressing_spec.json --out <dir> [--lib-only] [--fbx] [--ivy lib|lush|game] [--ground npz]
 
 Outputs in <dir>:
   lib/PL_*.gltf.json      reusable plant pieces (Skyrim: one STAT/FLOR each, placed by reference)
-  plants_layout.json      refs of library plants  [{p, x, y, z, r, s}]  (same format as the kit)
-  IV_<i>_<j>.gltf.json    procedurally grown ivy, clustered in 6x6-cell blocks (unique statics)
+  lib/PL_Ivy*.gltf.json   ivy library (--ivy lib, default): grown once on templates made of kit
+                          modules (ledge, wall, column, terrace top), origin at a measured anchor
+  plants_layout.json      refs of library plants and ivy  [{p, x, y, z, r, s}]  (same format as the kit)
+  IV_<i>_<j>.gltf.json    only with --ivy lush|game: unique ivy grown over the scene, clustered
   plants.json             index + stats
 
-Spec operations (all coordinates in cells, 1 cell = 256u; see reference/dressing.md):
+Spec operations (all coordinates in cells, 1 cell = 256u; see references/dressing.md):
   {"op": "drape",  "from": [x,y,z], "to": [x,y,z], "out": [dx,dy], "length": [min,max] cells,
                    "density": strands per cell, "seed": n}
       ivy rooted on a top surface near a ledge, creeping to the edge and falling as curtains.
@@ -698,6 +700,12 @@ def lib_climb(o):
 
 def lib_wrap(o):
     P = V3((o["at"][0], o["at"][1], zroot(o)))
+    cols = [r for r in LAYOUT if "Column" in r["p"] and abs(r["z"] - P.z) < 96]
+    c = min(cols, key=lambda r: (r["x"] - P.x) ** 2 + (r["y"] - P.y) ** 2, default=None)
+    if c is None or math.hypot(c["x"] - P.x, c["y"] - P.y) > 64:    # no column there: climb the face
+        bump("wrap_as_climb")
+        return lib_climb(dict(o, stems=5, spread=.3))
+    P = Vector((c["x"], c["y"], c["z"]))                            # snap to the column axis
     req = o.get("height", 1.0)
     k = min((k for k, m in IVY_LIB.items() if m["kind"] == "wrap"), key=lambda k: abs(IVY_LIB[k]["h"] - req) + rng.random() * .05)
     ref(k, P, rng.uniform(0, 360), max(.8, min(1.2, req / IVY_LIB[k]["h"])))

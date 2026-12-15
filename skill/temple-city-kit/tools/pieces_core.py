@@ -120,7 +120,8 @@ register("MK_Wall", lambda b: wall(b, False),
          weather=dict(chips=2.0, chip_r=(6, 15), chip_zmin=10, cracks=6, crack_mats=(MAS, TRIM), seed=14))
 register("MK_WallDoor", lambda b: wall(b, True),
          "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, "
-         "stop rebate. The leaf is the separate MK_Door (socket 'door'); steps via socket 'steps'.",
+         "stop rebate. The leaf is a separate piece on socket 'door' (MK_DoorStone, or MK_Door); steps via "
+         "socket 'steps'. Options with the same opening and sockets: MK_WallDoor_Carved, MK_WallDoor_Corbel.",
          weather=dict(chips=2.0, chip_r=(6, 15), chip_zmin=10, cracks=5, crack_mats=(MAS, TRIM), seed=15),
          sockets={"door": dict(pos=(-50, 20, 16), rot=0, piece="MK_DoorStone",
                                desc="hinge line of the leaf (MK_DoorStone, or MK_Door for a plank "

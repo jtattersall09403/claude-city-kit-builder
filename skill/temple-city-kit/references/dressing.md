@@ -21,15 +21,15 @@ Outputs:
 
 | Piece | What | Tris |
 |---|---|---|
-| `PL_Fern` | ground fern clump ~60 u, 12–17 arching fronds | ~1–2k |
-| `PL_GrassTuft` | crossed-card tuft 20–30 u: joints, wall feet | ~0.1k |
-| `PL_Palmetto` | fan palm clump ~110 u | ~2–3k |
-| `PL_PalmYoung` | young feather palm 1.5–2.5 m | ~2–3k |
-| `PL_Shrub` | broadleaf shrub ~1.5 m | ~2–3k |
-| `PL_IvyDrape_{XS,S,M,L}{A,B}` | ivy curtain over a ledge, 128 u of edge, very short to long fall | ~5–15k |
-| `PL_IvyClimb_{1,2,3}{A,B}` | ivy climbing a wall face from its foot, 1 / 1.6 / 2.4 cells high, 256 u wide | ~10–30k |
-| `PL_IvyWrap_{1,2}{A,B}` | vine spiralling up a column, .8 / 1 cell | ~3–6k |
-| `PL_IvyCover_{A,B,C}` | creeping patch on a terrace top, ~1.5 cells across | ~4–8k |
+| `PL_Fern` | ground fern clump ~60 u, 12–17 arching fronds | 0.5k |
+| `PL_GrassTuft` | crossed-card tuft 20–30 u: joints, wall feet | 0.02k |
+| `PL_Palmetto` | fan palm clump ~110 u | 0.4k |
+| `PL_PalmYoung` | young feather palm 1.5–2.5 m | 0.4k |
+| `PL_Shrub` | broadleaf shrub ~1.5 m | 0.6k |
+| `PL_IvyDrape_{XS,S,M,L}{A,B}` | ivy curtain over a ledge: 8 strands on 128 u of edge, falls ~70 / 150 / 235 / 330 u | 2.5–20k |
+| `PL_IvyClimb_{1,2,3}{A,B}` | ivy climbing a wall face from its foot, 1 / 1.6 / 2.4 cells high, 256 u wide | 7–44k |
+| `PL_IvyWrap_{1,2}{A,B}` | vine spiralling up a column, .8 / 1 cell | 0.6–2.7k |
+| `PL_IvyCover_{A,B,C}` | creeping patch on a terrace top, ~1.5 cells across | 8–10k |
 
 Actual counts are in `plants.json`.
 
@@ -71,9 +71,9 @@ instead, as `IV_i_j` cluster statics. Use it only for a hero vista where instanc
 
 | Op | Instanced behaviour |
 |---|---|
-| `drape` | Along the ledge `from`→`to` (z = the ledge's top level), facing `out`. Pieces are placed every ~`12/density` cells. At each one the tool measures the drop below the edge and picks only variants that fit it: a curtain never hangs into the tier below. `length` [min, max] chooses short, medium or long. |
+| `drape` | Along the ledge `from`→`to` (z = the ledge's top level), facing `out`. Pieces are stratified along the edge, enough to cover it and to give `density` strands per cell. At each one the tool measures the drop below the edge and picks only variants that fit it: a curtain never hangs into the tier below. `length` [min, max] chooses short, medium or long. |
 | `climb` | Finds the wall facing `face` from `at` (z a level, or `"ground"`), measures the clear height of that face, and places `stems/5` climbers spread over `spread`. Each is the variant nearest `height` that fits under the wall top, scaled ±15%. |
-| `wrap` | Column vine at `at` (the column axis), height-matched, random turn. |
+| `wrap` | Column vine, snapped to the axis of the column nearest `at` (within 64 u, same level), height-matched, random turn. With no column there it becomes a climb up the nearest face. |
 | `cover` | Patches on top surfaces in `box`, `density` seeds per cell², random turn. |
 | `scatter` | Library plants on surface points: `where` is `wall_foot` (inside corners against walls), `ground`, `top` or `any`. |
 | `place` | One plant; `[x, y]` drops it onto whatever surface is below. |
