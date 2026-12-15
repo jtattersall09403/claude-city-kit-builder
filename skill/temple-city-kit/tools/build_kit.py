@@ -7,7 +7,7 @@ Outputs per piece in <kitdir>: NAME.{glb,gltf.json,obj,fbx}, lod/NAME_LOD.*, col
 plus kit_stats.json and collision.json (merged with any existing entries, so building only the new
 pieces keeps the old ones) and kit.blend.
 """
-import argparse, importlib.util, json, os, sys
+import argparse, importlib.util, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import kitlib
@@ -31,12 +31,15 @@ for d in (out, os.path.join(out, "lod"), os.path.join(out, "col")):
 stats_p, col_p = os.path.join(out, "kit_stats.json"), os.path.join(out, "collision.json")
 stats = json.load(open(stats_p)) if os.path.exists(stats_p) else {}
 colj = json.load(open(col_p)) if os.path.exists(col_p) else {}
+sock_p = os.path.join(out, "sockets.json")
+sockj = json.load(open(sock_p)) if os.path.exists(sock_p) else {}
 only = set(x for x in a.only.split(",") if x)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mats = kitlib.make_materials(os.path.abspath(a.tex))
 jp = os.path.join(os.path.abspath(a.tex), "joints.json")
 JOINTS = json.load(open(jp)) if os.path.exists(jp) else None
+kitlib.load_relief(os.path.abspath(a.tex))
 for idx, (name, spec) in enumerate(kitlib.REGISTRY.items()):
     if only and name not in only:
         continue
@@ -59,9 +62,18 @@ for idx, (name, spec) in enumerate(kitlib.REGISTRY.items()):
     stats[name] = {"dims_units": dims, "dims_m": [round(v * 0.0142875, 2) for v in dims],
                    "tris": kitlib.tri_count(ob), "tris_lod": kitlib.tri_count(lod),
                    "collision_hulls": len(hulls), "desc": spec["desc"]}
+    sockj[name] = {k: {"pos": list(v["pos"]), "rot": v.get("rot", 0), "piece": v.get("piece"),
+                       "desc": v.get("desc", "")} for k, v in spec["sockets"].items()}
+    if not sockj[name]:
+        sockj.pop(name)
+    for k, v in spec["sockets"].items():          # visible in kit.blend for artists / agents
+        e = bpy.data.objects.new(f"SOCKET_{name}_{k}", None); e.empty_display_type = "ARROWS"
+        e.empty_display_size = 24; e.location = v["pos"]; e.rotation_euler[2] = math.radians(v.get("rot", 0))
+        bpy.context.scene.collection.objects.link(e); e.parent = ob
     ob.location.x = idx * 450; lod.location.x = idx * 450; lod.location.y = 600
     col.location.x = idx * 450; col.location.y = 1200
     print(f"{name}: {stats[name]['tris']} tris, LOD {stats[name]['tris_lod']}, {len(hulls)} hulls", flush=True)
 json.dump(stats, open(stats_p, "w"), indent=1)
 json.dump(colj, open(col_p, "w"), separators=(",", ":"))
+json.dump(sockj, open(sock_p, "w"), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "kit.blend"))

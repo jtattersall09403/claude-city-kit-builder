@@ -10,7 +10,7 @@
    3.86,
    3.66
   ],
-  "tris": 8640,
+  "tris": 14172,
   "tris_lod": 44,
   "collision_hulls": 1,
   "desc": "Ashlar cube 256^3, paved top, cap moulding 6u below the top (buried where blocks abut, a cornice where tiers step back). Terraces, plaza, pyramid tiers, plinths, stair fill; scaled 0.375 = gate posts/lintels."
@@ -26,7 +26,7 @@
    3.7,
    3.66
   ],
-  "tris": 18188,
+  "tris": 17920,
   "tris_lod": 260,
   "collision_hulls": 1,
   "desc": "16-step flight rising 256 over 256 run, ascends +Y, 3u nosings. Side by side for wide flights."
@@ -42,7 +42,7 @@
    3.66,
    4.22
   ],
-  "tris": 4510,
+  "tris": 4100,
   "tris_lod": 28,
   "collision_hulls": 1,
   "desc": "Sloped balustrade (alfarda) 40u wide + 48u capstone; place at +/-(half stair width + 20)."
@@ -58,7 +58,7 @@
    0.66,
    3.66
   ],
-  "tris": 5550,
+  "tris": 8438,
   "tris_lod": 80,
   "collision_hulls": 1,
   "desc": "Wall bay 256x256x32: plinth, end pilasters, moulding, carved frieze, 14u cornice, ochre glyph roundel. Outer face y=0 faces -Y."
@@ -74,10 +74,10 @@
    0.66,
    3.66
   ],
-  "tris": 7388,
-  "tris_lod": 144,
-  "collision_hulls": 4,
-  "desc": "Wall bay with framed 96x168 doorway (player is ~128u tall), iron-banded door leaf, threshold."
+  "tris": 8602,
+  "tris_lod": 236,
+  "collision_hulls": 3,
+  "desc": "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, stop rebate. The leaf is the separate MK_Door (socket 'door'); steps via socket 'steps'."
  },
  "MK_Column": {
   "dims_units": [
@@ -90,7 +90,7 @@
    1.2,
    3.66
   ],
-  "tris": 3324,
+  "tris": 16968,
   "tris_lod": 60,
   "collision_hulls": 2,
   "desc": "Square pier: base, shaft, mask-carved capital block (Accent on 4 sides), abacus."
@@ -106,7 +106,7 @@
    3.66,
    0.69
   ],
-  "tris": 3290,
+  "tris": 8282,
   "tris_lod": 28,
   "collision_hulls": 1,
   "desc": "Roof/floor slab 256x256x48, carved frieze edge, 12u joint between neighbouring slabs."
@@ -122,9 +122,41 @@
    7.32,
    0.57
   ],
-  "tris": 6478,
+  "tris": 6344,
   "tris_lod": 384,
   "collision_hulls": 16,
   "desc": "Round tier r256/r192, 40 tall. Nest at scales 1, .75, .5625 for a stepped dais; alone = kerb."
+ },
+ "MK_DoorSteps": {
+  "dims_units": [
+   184.0,
+   72.0,
+   59.2
+  ],
+  "dims_m": [
+   2.63,
+   1.03,
+   0.85
+  ],
+  "tris": 1740,
+  "tris_lod": 60,
+  "collision_hulls": 1,
+  "desc": "Entrance flight: 3 risers (17u) from ground to a 51u house plinth, with low cheeks. Origin on the plinth face below the door; place at base level with the wall's rotation."
+ },
+ "MK_Door": {
+  "dims_units": [
+   98.8,
+   21.4,
+   154.0
+  ],
+  "dims_m": [
+   1.41,
+   0.31,
+   2.2
+  ],
+  "tris": 10224,
+  "tris_lod": 1344,
+  "collision_hulls": 1,
+  "desc": "Separate door leaf (Skyrim DOOR/activator): 100x154 lashed plank door, origin at the hinge. Place with attach(<MK_WallDoor ref>, 'door'); opens by rotating about local Z."
  }
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jungle city kit</title>
-<meta name="claude:search" content="An explorable 3D model of a terraced jungle temple city built only from eight modular stone kit pieces, meant for a Skyrim mod. Orbit or fly around the stepped pyramid, plaza, houses and colonnades, jump to four compass views, and inspect each kit piece with its size and how often it is used. Looks like a warm golden-hour architectural model on bare ground.">
+<meta name="claude:search" content="An explorable 3D model of a terraced jungle temple city built only from eight modular stone kit pieces, meant for a Skyrim mod. Orbit or fly around the stepped pyramid, plaza, houses and colonnades, jump to four compass views, and inspect each kit piece with its size and how often it is used. Overcast daylight on grey limestone.">
 <style>
 :root{color-scheme:dark;--bg:#14130f;--ink:#efe8d8;--dim:#b4ab96;--acc:#e48a3a;--panel:rgba(20,19,15,.82)}
 *{box-sizing:border-box;min-width:0}
@@ -52,13 +52,15 @@ import {OrbitControls} from './lib/OrbitControls.js';
 {
 const Q = new URLSearchParams(location.search);
 const CELL = 256;
-const PIECES = ['MK_Platform','MK_Stair','MK_StairCheek','MK_Wall','MK_WallDoor','MK_Column','MK_Roof','MK_RingTier'];
+const PIECES = ['MK_Platform','MK_Stair','MK_StairCheek','MK_Wall','MK_WallDoor','MK_Door','MK_DoorSteps','MK_Column','MK_Roof','MK_RingTier'];
 const INFO = {
   MK_Platform:'Ashlar cube: terraces, plaza, pyramid tiers, stair fill; at 3/8 scale the gate posts',
   MK_Stair:'16-step flight, rises one cell over one cell',
   MK_StairCheek:'Sloped balustrade for either side of any flight',
   MK_Wall:'Wall bay with frieze and ochre roundel',
   MK_WallDoor:'Wall bay with framed doorway',
+  MK_Door:'Separate plank door leaf, hinged; placed on the doorway socket',
+  MK_DoorSteps:'Three entrance steps up onto a house plinth, with low cheeks',
   MK_Column:'Square pier with capital for open halls',
   MK_Roof:'Roof or floor slab with carved frieze edge',
   MK_RingTier:'Round tier; nested at 3 scales it is the tree dais, alone the fire-pit kerb'};
@@ -73,8 +75,8 @@ renderer.toneMappingExposure = 1.05;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fb3a3);
-scene.fog = new THREE.Fog(0x9fb3a3, 30000, 70000);
+scene.background = new THREE.Color(0xb9c4cc);
+scene.fog = new THREE.Fog(0xb9c4cc, 30000, 70000);
 const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 20, 200000);
 camera.up.set(0,0,1);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -84,8 +86,8 @@ controls.maxPolarAngle = Math.PI*0.495;
 // world is Z-up in Skyrim units
 const world = new THREE.Group(); scene.add(world);
 
-scene.add(new THREE.HemisphereLight(0xdde6f2, 0x56503e, 1.5));
-const sun = new THREE.DirectionalLight(0xffd6a0, 2.8);
+scene.add(new THREE.HemisphereLight(0xd6e0ee, 0x5a5e52, 1.6));
+const sun = new THREE.DirectionalLight(0xfff3e2, 2.5);
 sun.position.set(9000, -6000, 8000);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -105,9 +107,9 @@ function groundTexture(){
     g.fillStyle=`rgba(${30+Math.random()*60|0},${55+Math.random()*50|0},${20+Math.random()*25|0},.35)`;
     g.beginPath(); g.arc(x,y,r,0,7); g.fill();
   }
-  g.filter = 'blur(10px)'; g.globalAlpha = .85; g.strokeStyle = '#6e6047'; g.lineCap='round'; g.lineJoin='round';
+  g.filter = 'blur(10px)'; g.globalAlpha = .85; g.strokeStyle = '#6a665a'; g.lineCap='round'; g.lineJoin='round';
   const path = (pts,w)=>{ g.lineWidth = w*S/80; g.beginPath(); pts.forEach((p,i)=>{const [x,y]=P(...p); i?g.lineTo(x,y):g.moveTo(x,y)}); g.stroke(); };
-  g.fillStyle = '#6e6047';
+  g.fillStyle = '#6a665a';
   const rect = (x0,y0,x1,y1)=>{const [a,b]=P(x0,y1),[c2,d]=P(x1,y0); g.fillRect(a,b,c2-a,d-b)};
   rect(-14,-8.5,13,-4);          // south forecourt
   rect(5,-4,14,9);               // east quay
@@ -139,7 +141,7 @@ man.visible = false; world.add(man);
 // ---------- kit
 const texLoader = new THREE.TextureLoader();
 const TEX = {}, NRM = {};
-for (const n of ['masonry','paving','trim','accent','roofcap','wood']) {
+for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith']) {
   const t = texLoader.load(`textures/${n}.png`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   TEX[n] = t;
@@ -154,6 +156,7 @@ const MATS = {
   Accent:  new THREE.MeshStandardMaterial({map: TEX.accent, normalMap: NRM.accent, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
   Wood: new THREE.MeshStandardMaterial({map: TEX.wood, normalMap: NRM.wood, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
   RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+  Monolith: new THREE.MeshStandardMaterial({map: TEX.monolith, normalMap: NRM.monolith, normalScale: new THREE.Vector2(1.0,1.0), roughness: .92}),
 };
 const loader = new GLTFLoader();
 const geoms = {};  // piece -> [{geometry, material}]

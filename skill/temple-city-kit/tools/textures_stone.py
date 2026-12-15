@@ -60,9 +60,30 @@ def normal_map(h, strength):
     return ((n * .5 + .5) * 255).clip(0, 255).astype(np.uint8)
 
 
+# Limestone grade: the kit targets weathered grey limestone (see reference: cool grey with a faint
+# warm cast, light values). Applied to every stone material after generation.
+STONE_GRADE = {"sat": .5, "gain": 1.12, "tint": (0.99, 1.0, 1.02)}
+STONE = {"masonry", "paving", "trim", "roofcap", "monolith", "accent"}
+
+
+def grade(rgb, name):
+    if name not in STONE:
+        return rgb
+    lum = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
+    k = STONE_GRADE["sat"] if name != "accent" else .75     # keep a little of the glyph's paint
+    out = (lum + (rgb - lum) * k) * STONE_GRADE["gain"] * np.array(STONE_GRADE["tint"])
+    return out
+
+
 def save(name, rgb, h, strength):
+    rgb = grade(rgb, name)
     Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(os.path.join(OUT, name + ".png"))
     Image.fromarray(normal_map(h, strength)).save(os.path.join(OUT, name + "_n.png"))
+    if name in RELIEF:                                  # height map, displaced into geometry
+        Image.fromarray((norm01(h) * 255).astype(np.uint8)).save(os.path.join(OUT, name + "_h.png"))
+
+
+RELIEF = {"accent"}
 
 
 def bond(n, rows, minw, maxw, seed):
@@ -119,7 +140,8 @@ def stone_field(ids, table, warp, joint, bevel, seed):
     surf = noise(n, 16, seed + 5) * .3 + noise(n, 128, seed + 6, oct=3) * .2
     h = prof * (0.7 + (t[..., 0] - .5) * .2 + surf)
     pits = (noise(n, 96, seed + 7, oct=2) > .8) * .2
-    crack = np.abs(noise(n, 10, seed + 8, oct=5) - .5) < .006
+    # short, sparse fissures: thin noise isolines gated by a patchy mask so they never close into loops
+    crack = (np.abs(noise(n, 10, seed + 8, oct=5) - .5) < .005) & (noise(n, 14, seed + 9, oct=2) > .62)
     h = h - pits * prof * .6 - crack * .2 * prof
     return h, wid, prof
 
@@ -192,20 +214,21 @@ def roofcap():
     return col, h, 4.0
 
 
+# stepped fret (greca), in one motif's (u,v) space; v = image row (0 = top). Applied in order.
+FRET_OPS = [(1, -1, 2, -1, .1), (1, -1, 2, .9, 2),
+            (1, .06, .94, .2, .8), (0, .17, .83, .32, .68), (0, .83, .94, .44, .56),
+            (1, .17, .62, .44, .52), (1, .52, .62, .44, .62), (0, .30, .62, .56, .62), (0, .30, .40, .52, .62)]
+
+
 def trim():
     """Carved frieze: stepped fret (greca) between two rails; 4 motifs per tile, fitted to band."""
     n = N
     yy, xx = np.mgrid[0:n, 0:n] / n
     u = (xx % .25) / .25; v = yy
-    R = lambda u0, u1, v0, v1: (u > u0) & (u < u1) & (v > v0) & (v < v1)
     m = np.zeros((n, n))
-    m[(v < .1) | (v > .9)] = 1
-    m[R(.06, .94, .2, .8) & ~R(.17, .83, .32, .68)] = 1
-    m[R(.83, .94, .44, .56)] = 0
-    m[R(.17, .62, .44, .52)] = 1
-    m[R(.52, .62, .44, .62)] = 1
-    m[R(.30, .62, .56, .62)] = 0
-    m[R(.30, .40, .52, .62)] = 0
+    for val, a0, a1, b0, b1 in FRET_OPS:          # same ops are carved into the geometry
+        m[(u > a0) & (u < a1) & (v > b0) & (v < b1)] = val
+    JOINTS["trim"] = {"period": .25, "ops": FRET_OPS}
     relief = blur(m, 2.5)
     chips = (noise(n, 64, 63, oct=3) > .7) * relief * .35
     h = relief * .8 + noise(n, 32, 61) * .12 + noise(n, 128, 62, oct=2) * .08 - chips
@@ -216,7 +239,7 @@ def trim():
     col = mix(col, np.clip((1 - relief) * .5 + (noise(n, 6, 65) - .5) * .3, 0, 1) * .5, (64, 60, 48))
     col = mix(col, np.clip((noise(n, 5, 66) - .6) * 4, 0, 1) * (1 - relief) * .7, (72, 90, 42))
     col *= np.clip(blur(h, 3) * 1.4 + .45, .4, 1.05)[..., None]
-    return col, h, 7.0
+    return col, h, 3.0
 
 
 def accent():
@@ -277,43 +300,60 @@ def accent():
     paint = np.array([176, 98, 40]) * (0.85 + .2 * noise(n, 32, 72))[..., None]
     teal = np.array([70, 120, 112]) * (0.85 + .2 * noise(n, 32, 76))[..., None]
     rec = np.clip(.75 - hh, 0, 1) * 1.6
-    keep = np.clip((noise(n, 48, 73, oct=3) - .45) * 3, 0, 1) * np.clip(rec, 0, 1) * .8
+    keep = np.clip((noise(n, 48, 73, oct=3) - .5) * 3, 0, 1) * np.clip(rec, 0, 1) * .45
     col = stone * (1 - keep[..., None]) + paint * keep[..., None]
     ik = np.zeros((n, n), bool); ik[int(.15 * n):int(.39 * n), int(.63 * n):int(.85 * n)] = True
     tk = ik & (hh > .5) & (hh < .65)
     col[tk] = (teal * .7 + col * .3)[tk]
-    col *= (0.78 + .3 * hh)[..., None]
-    grime = np.clip(1 - blur(h, 6) * 1.3, 0, 1) * .5
-    col = mix(col, grime, (60, 56, 46))
-    col *= np.clip(blur(h, 3) * .7 + .55, .45, 1.1)[..., None]
-    return col, h, 9.0
-
-
-def wood():
-    n = 512
-    yy, xx = np.mgrid[0:n, 0:n].astype(float)
-    pl = xx // 128
-    grain = np.sin((xx % 128) / 0.9 + noise(n, 4, 80) * 12 + pl * 3) * .5 + .5
-    h = .6 + grain * .15 + noise(n, 64, 81, oct=3) * .1
-    gap = (xx % 128) < 3
-    h[gap] = 0
-    band = ((yy > 70) & (yy < 96)) | ((yy > 410) & (yy < 436))
-    h[band] = .95
-    cx = (xx % 128) - 64
-    rivet = band & ((cx ** 2 + (yy - 83) ** 2 < 40) | (cx ** 2 + (yy - 423) ** 2 < 40))
-    h[rivet] = 1.2
-    h = blur(h, 1)
-    col = np.array([84, 58, 38], float) * (0.7 + .35 * grain[..., None] + .1 * (pl[..., None] % 2))
-    col[gap] = [30, 20, 12]
-    iron = np.array([56, 52, 50]) * (0.8 + .4 * noise(n, 32, 82))[..., None]
-    rust = np.clip((noise(n, 24, 83) - .5) * 3, 0, 1)[..., None]
-    iron = iron * (1 - rust * .6) + np.array([110, 60, 30]) * rust * .6
-    col[band] = iron[band]
+    col *= (0.9 + .14 * hh)[..., None]          # geometry carries the relief now: light baked AO only
+    grime = np.clip(1 - blur(h, 6) * 1.3, 0, 1) * .18
+    col = mix(col, grime, (70, 66, 56))
     return col, h, 4.0
 
 
+def wood():
+    """Weathered tropical hardwood, grain along V (vertical on box-UV faces). No gaps or
+    bands: plank gaps, battens and lashings are geometry."""
+    n = 512
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    warp = noise(n, 3, 80) * 9 + noise(n, 24, 84, oct=2) * 2.5
+    ring = (np.sin((xx + warp) / n * 2 * np.pi * 90) * .5 + .5) ** 2
+    fine = noise(n, 128, 85, oct=2)
+    streak = ndimage.uniform_filter1d(noise(n, 96, 86, oct=2), 60, axis=0, mode="wrap")
+    knots = np.zeros((n, n))
+    rr = np.random.default_rng(87)
+    for _ in range(5):
+        cx, cy, r = rr.uniform(0, n), rr.uniform(0, n), rr.uniform(6, 12)
+        dx = (xx - cx + n / 2) % n - n / 2; dy = ((yy - cy + n / 2) % n - n / 2) / 2.4
+        knots = np.maximum(knots, np.clip(1 - np.sqrt(dx ** 2 + dy ** 2) / r, 0, 1))
+    h = .55 + ring * .12 + (fine - .5) * .12 + (streak - .5) * .2 - knots * .25
+    grey = np.clip((noise(n, 6, 88) - .35) * 1.6, 0, 1)           # silvered, sun-bleached areas
+    col = np.array([88, 70, 52], float)[None, None] * (0.82 + .22 * ring[..., None] + .25 * (streak[..., None] - .5))
+    col = mix(col, .25 + grey * .5, (112, 106, 96))
+    col = mix(col, knots * .8, (46, 30, 20))
+    col = mix(col, np.clip(1 - h * 1.4, 0, 1) * .5, (40, 30, 22))
+    return col, h, 3.0
+
+
+def monolith():
+    """Single dressed stone (jambs, lintels, thresholds): no joints, pecked tooling, a few
+    hairline fissures; matches the masonry colour family."""
+    n = N
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    surf = noise(n, 12, 90) * .3 + noise(n, 96, 91, oct=3) * .2
+    peck = (noise(n, 300, 92, oct=1) > .62) * .08
+    crack = (np.abs(noise(n, 6, 93, oct=5) - .5) < .004) * .25
+    pits = (noise(n, 80, 94, oct=2) > .82) * .15
+    h = .7 + surf - peck - crack - pits
+    lum = 0.86 + .18 * norm01(noise(n, 10, 95)) + .1 * (h - .7)
+    col = np.array([140, 134, 116], float)[None, None] * lum[..., None]
+    col = mix(col, streaks(n, 96) * .2, (72, 68, 54))
+    col = mix(col, crack * 3, (50, 48, 40))
+    return col, h, 5.0
+
+
 for name, fn in [("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
-                 ("accent", accent), ("wood", wood)]:
+                 ("accent", accent), ("wood", wood), ("monolith", monolith)]:
     col, h, s = fn()
     save(name, col, h, s)
     print(name, "ok")

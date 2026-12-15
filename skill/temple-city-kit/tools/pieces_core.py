@@ -6,7 +6,7 @@ spec (see kitlib.register). To add a piece for a new scene, copy this pattern in
 (e.g. scenes/<scene>/pieces_extra.py) and pass it to build_kit.py with --pieces.
 """
 import math
-from kitlib import (register, C, H, MAS, PAV, TRIM, ACC, ROOF, WOOD)
+from kitlib import (register, C, H, MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO)
 
 
 def platform_block(b):
@@ -60,19 +60,24 @@ def wall(b, door=False):
         b.box(-28, 28, -3, 0, 76, 132, top=MAS, sides={"-y": ACC})
         b.col_box(-H, H, -14, t, 0, C)
     else:
-        dw, dh = 48, 168
-        b.box(-H + 18, -dw - 16, 0, t, 14, 186, top=MAS)
-        b.box(dw + 16, H - 18, 0, t, 14, 186, top=MAS)
-        b.box(-dw - 16, -dw, -7, t, 14, dh, top=MAS)
-        b.box(dw, dw + 16, -7, t, 14, dh, top=MAS)
-        b.box(-dw - 16, dw + 16, -9, t, dh, 186, top=MAS, sides={"-y": TRIM})
-        b.box(-dw, dw, 20, 26, 14, dh, top=MAS, side=WOOD)
-        b.box(-dw, dw, -6, 20, 0, 14, top=PAV)
-        # frame + lintel + (removable) leaf; drop the leaf hull when a load door replaces it
+        # Maya-style doorway: monolithic jambs proud of the face, a heavy carved lintel,
+        # raised threshold, and a stop rebate inside the reveal for the separate MK_Door leaf.
+        dw, dh, jw = 52, 172, 22
+        b.box(-H + 18, -dw - jw, 0, t, 14, 186, top=MAS)                  # infill either side
+        b.box(dw + jw, H - 18, 0, t, 14, 186, top=MAS)
+        for sx in (-1, 1):
+            xa, xb = sorted((sx * dw, sx * (dw + jw)))
+            b.box(xa, xb, -7, t, 16, dh, top=MONO, side=MONO)                # jamb stones (monoliths)
+            b.box(xa - 3 * (sx < 0), xb + 3 * (sx > 0), -9, t, 14, 26, top=MAS)  # jamb bases
+            sa, sb = sorted((sx * (dw - 6), sx * dw))
+            b.box(sa, sb, 20, 26, 16, dh, top=MAS)                         # door stop
+        b.box(-dw - jw - 14, dw + jw + 14, -11, t, dh, 198, top=MONO, side=MONO, bottom=MONO,
+              sides={"-y": TRIM})                                    # lintel (one stone)
+        b.box(-dw + 6, dw - 6, 20, 26, dh - 6, dh, top=MAS)                # head stop
+        b.box(-dw, dw, -9, t, 0, 16, top=MONO, side=MONO)                  # threshold slab
         b.col_box(-H, -dw, -14, t, 0, C)
         b.col_box(dw, H, -14, t, 0, C)
         b.col_box(-dw, dw, -14, t, dh, C)
-        b.col_box(-dw, dw, 20, 26, 0, dh)
     for sx in (-1, 1):
         x0, x1 = (-H, -H + 18) if sx < 0 else (H - 18, H)
         b.box(x0, x1, -4, t, 14, 186, top=MAS)
@@ -86,8 +91,36 @@ register("MK_Wall", lambda b: wall(b, False),
          "glyph roundel. Outer face y=0 faces -Y.",
          weather=dict(chips=2.0, chip_r=(6, 15), chip_zmin=10, cracks=6, crack_mats=(MAS, TRIM), seed=14))
 register("MK_WallDoor", lambda b: wall(b, True),
-         "Wall bay with framed 96x168 doorway (player is ~128u tall), iron-banded door leaf, threshold.",
-         weather=dict(chips=2.0, chip_r=(6, 15), chip_zmin=10, cracks=5, crack_mats=(MAS, TRIM), seed=15))
+         "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, "
+         "stop rebate. The leaf is the separate MK_Door (socket 'door'); steps via socket 'steps'.",
+         weather=dict(chips=2.0, chip_r=(6, 15), chip_zmin=10, cracks=5, crack_mats=(MAS, TRIM), seed=15),
+         sockets={"door": dict(pos=(-50, 20, 16), rot=0, piece="MK_Door",
+                               desc="hinge line of the leaf; leaf swings inward (+Y) about local Z"),
+                  "steps": dict(pos=(0, 0, -51.2), rot=0, piece="MK_DoorSteps",
+                                desc="foot of the entrance steps when the building sits on a 51u plinth")})
+
+
+def door_leaf(b):
+    """Plank leaf, origin = bottom of the hinge edge; closes along +X, outer face at y=-6."""
+    w, h = 100, 154
+    xs = [0, 21, 40, 61, 80, 100]
+    for i in range(5):                                     # planks, slightly uneven tops
+        b.box(xs[i] + .6, xs[i + 1] - .6, -6, 0, 0, h - (i % 3) * 1.5, top=WOOD, side=WOOD, bottom=WOOD)
+    for z0 in (20, 116):                                   # battens on both faces
+        b.box(4, 96, 0, 4, z0, z0 + 14, top=WOOD, side=WOOD, bottom=WOOD)
+        b.box(3, 97, -11, -6, z0 - 1, z0 + 15, top=WOOD, side=WOOD, bottom=WOOD)
+        for xc in (10, 50, 90):                            # rope lashings: 4 turns round the batten
+            for k in range(4):
+                zc = z0 - 2.5 + k * 5.2
+                b.box(xc - 5, xc + 5, -12.6, 5.4, zc, zc + 3.6, top=WOOD, side=WOOD, bottom=WOOD)
+    b.box(84, 90, -16, -11, 66, 92, top=WOOD, side=WOOD, bottom=WOOD)  # pull handle block
+    b.col_box(0, w, -12, 5, 0, h)
+
+
+register("MK_Door", door_leaf,
+         "Separate door leaf (Skyrim DOOR/activator): 100x154 lashed plank door, origin at the hinge. "
+         "Place with attach(<MK_WallDoor ref>, 'door'); opens by rotating about local Z.",
+         weather=dict(chips=0, cracks=0, joints=False, fret=False, seed=20))
 
 
 def column(b):
@@ -142,3 +175,24 @@ def ring(b):
 register("MK_RingTier", ring,
          "Round tier r256/r192, 40 tall. Nest at scales 1, .75, .5625 for a stepped dais; alone = kerb.",
          weather=dict(chips=1.4, chip_r=(6, 14), chip_zmin=20, cracks=6, crack_mats=(PAV, MAS), seed=18))
+
+
+def door_steps(b):
+    """Three risers from ground up to a building plinth (PLINTH = 0.2 cells = 51.2u)."""
+    rise = 51.2 / 3
+    run = 30
+    hw = 74
+    for k in (1, 2):
+        b.box(-hw, hw, -6 - (3 - k) * run, 2, 0, k * rise, top=PAV, side=MAS)
+    # low sloped cheeks (alfardas) either side
+    prof = [(-6 - 2 * run - 4, 0), (2, 0), (2, 51.2 + 8), (-12, 51.2 + 8), (-6 - 2 * run - 4, 22)]
+    for x0, x1 in ((-hw - 18, -hw), (hw, hw + 18)):
+        b.prism_x(x0, x1, prof, [MAS, MAS, PAV, PAV, MAS])
+    b.col_hull([(x, y, z) for x in (-hw - 18, hw + 18)
+                for (y, z) in ((-6 - 2 * run - 4, 0), (-6 - 2 * run - 4, rise), (2, 51.2), (2, 0))])
+
+
+register("MK_DoorSteps", door_steps,
+         "Entrance flight: 3 risers (17u) from ground to a 51u house plinth, with low cheeks. "
+         "Origin on the plinth face below the door; place at base level with the wall's rotation.",
+         weather=dict(chips=2.0, chip_r=(4, 9), chip_zmin=6, cracks=2, crack_mats=(PAV, MAS), seed=19))

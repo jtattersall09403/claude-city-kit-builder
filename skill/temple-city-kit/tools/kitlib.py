@@ -18,17 +18,20 @@ from mathutils import Vector, Matrix
 
 C = 256.0
 H = C / 2
-MAS, PAV, TRIM, ACC, ROOF, WOOD = 0, 1, 2, 3, 4, 5
-MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood"]
-TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood"]
+MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO = 0, 1, 2, 3, 4, 5, 6
+MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith"]
+TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith"]
 
 REGISTRY = {}
 
 
-def register(name, fn, desc="", weather=None, tags=()):
+def register(name, fn, desc="", weather=None, tags=(), sockets=None):
     """weather: dict(chips=per-100u-of-edge density, chip_r=(rmin,rmax), chip_zmin, chip_zmax,
-    cracks=count, crack_mats=(...), grooves=[z,...] course joints on side faces, seed)"""
-    REGISTRY[name] = dict(fn=fn, desc=desc, weather=weather or {}, tags=tags)
+    cracks=count, crack_mats=(...), seed, joints=True, fret=True)
+    sockets: named attachment points {name: dict(pos=(x,y,z), rot=deg, piece="MK_...", desc="")}
+    in the piece's local frame. build_kit writes them to sockets.json and as SOCKET_<name> empties;
+    layout code places children with attach(parent_ref, name) so nobody hand-computes offsets."""
+    REGISTRY[name] = dict(fn=fn, desc=desc, weather=weather or {}, tags=tags, sockets=sockets or {})
     return fn
 
 
@@ -213,24 +216,43 @@ def chip_cutters(base, w, mats, rng):
         n0, n1 = e.link_faces[0].normal, e.link_faces[1].normal
         if n0.angle(n1, 0) < math.radians(55):
             continue
-        cand.append((e.verts[0].co.copy(), e.verts[1].co.copy(), (n0 + n1).normalized(), e.calc_length()))
+        cand.append((e.verts[0].co.copy(), e.verts[1].co.copy(), n0.copy(), n1.copy(), e.calc_length()))
     bm.free()
     out = []
-    for a, b, nrm, L in cand:
+    for a, b, n0, n1, L in cand:
         k = L / 100 * dens
         cnt = int(k) + (1 if rng.random() < k - int(k) else 0)
+        t = (b - a).normalized()
+        nrm = (n0 + n1).normalized()
+        # in-face directions pointing away from the edge
+        u0 = -(n1 - n1.dot(n0) * n0).normalized()
+        u1 = -(n0 - n0.dot(n1) * n1).normalized()
         for _ in range(cnt):
-            p = a.lerp(b, rng.uniform(.05, .95))
+            r = rng.uniform(rmin, rmax)
+            half = r * rng.uniform(1.0, 2.2)                 # spall length along the arris
+            s0 = rng.uniform(.05, .95) * L
+            if s0 - half < 0 or s0 + half > L:
+                half = min(s0, L - s0) * .95
+                if half < rmin * .6:
+                    continue
+            p = a + t * s0
             if not (zmin <= p.z <= zmax) or (keep and not keep(p)):
                 continue
-            r = rng.uniform(rmin, rmax)
-            cen = p + nrm * r * rng.uniform(0.0, .3)
-            R = _rand_rot(rng)
+            # asymmetric: one face loses more stone than the other
+            d0 = r * rng.uniform(.35, 1.0); d1 = r * rng.uniform(.2, .6)
+            if rng.random() < .5:
+                d0, d1 = d1, d0
+            scoop = r * rng.uniform(.08, .22)               # conchoidal hollow of the fracture
             pts = []
-            for _ in range(11):
-                v = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
-                v = Vector((v.x * r, v.y * r * rng.uniform(.5, .9), v.z * r * rng.uniform(.4, .8)))
-                pts.append(cen + R @ v)
+            st = 7
+            for i in range(st):
+                sv = -1 + 2 * i / (st - 1)
+                f = max(0.0, 1 - sv * sv) ** .55 * rng.uniform(.75, 1.1)
+                c = p + t * (sv * half * rng.uniform(.92, 1.0))
+                pts.append(c + u0 * d0 * f + n0 * .02)
+                pts.append(c + u1 * d1 * f + n1 * .02)
+                pts.append(c - nrm * scoop * f)              # pushes the fracture surface inwards
+                pts.append(c + nrm * 4)
             out.append(hull_object(pts, "chip", mats))
     return out
 
@@ -394,6 +416,94 @@ def joint_cutters(base, joints, mats, width=2.4, depth=2.6, step=2.0):
     return out
 
 
+def _fret_recess_rects(ops):
+    """Decompose the fret's recessed (value 0) area into rectangles in motif (u, v_img) space."""
+    us = sorted({min(max(x, 0), 1) for o in ops for x in o[1:3]} | {0, 1})
+    vs = sorted({min(max(x, 0), 1) for o in ops for x in o[3:5]} | {0, 1})
+    val = lambda u, v: ([o[0] for o in ops if o[1] < u < o[2] and o[3] < v < o[4]] or [0])[-1]
+    rects = []
+    for j in range(len(vs) - 1):
+        run = None
+        for i in range(len(us) - 1):
+            rec = val((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2) == 0
+            if rec and run is None:
+                run = us[i]
+            if run is not None and (not rec or i == len(us) - 2):
+                rects.append((run, us[i + 1] if rec else us[i], vs[j], vs[j + 1]))
+                run = None
+    merged = True                                   # merge vertically stacked equal-width runs
+    while merged:
+        merged = False
+        for i, a in enumerate(rects):
+            for j, b in enumerate(rects):
+                if i != j and a[0] == b[0] and a[1] == b[1] and abs(a[3] - b[2]) < 1e-9:
+                    rects[i] = (a[0], a[1], a[2], b[3]); rects.pop(j); merged = True; break
+            if merged:
+                break
+    return rects
+
+
+def fret_cutters(base, joints, mats, depth=3.5, chamfer=1.2):
+    """Carve the trim texture's fret into the geometry: every vertical TRIM face gets its
+    recessed areas cut as shallow, slightly tapered pockets; the pocket faces carry TRIM UVs
+    from the same face mapping, so paint and relief line up."""
+    if not joints or "trim" not in joints:
+        return []
+    P = joints["trim"]["period"]; rects = _fret_recess_rects(joints["trim"]["ops"])
+    me = base.data; uvl = me.uv_layers.active.data
+    out = []
+    for poly in me.polygons:
+        if poly.material_index != TRIM or poly.area < 150 or abs(poly.normal.z) > .01:
+            continue
+        nrm = Vector(poly.normal)
+        t = Vector((0, 0, 1)).cross(nrm).normalized() * -1      # horizontal along-face axis
+        o = Vector(me.vertices[poly.vertices[0]].co)
+        # fit uv = A*[s, z, 1] from the face's loops (affine, exact for our trim mapping)
+        rows, U, V = [], [], []
+        for li in poly.loop_indices:
+            q = Vector(me.vertices[me.loops[li].vertex_index].co)
+            rows.append(((q - o).dot(t), q.z)); U.append(uvl[li].uv[0]); V.append(uvl[li].uv[1])
+        (s0, z0), (s1, z1) = min(rows), max(rows)
+        zlo, zhi = min(r[1] for r in rows), max(r[1] for r in rows)
+        slo, shi = min(r[0] for r in rows), max(r[0] for r in rows)
+        import numpy as _np
+        A = _np.array([[r[0], r[1], 1] for r in rows])
+        cu = _np.linalg.lstsq(A, _np.array(U), rcond=None)[0]
+        cv = _np.linalg.lstsq(A, _np.array(V), rcond=None)[0]
+        if abs(cu[0]) < 1e-6 or abs(cv[1]) < 1e-6:
+            continue
+        # inverse: s from u, z from v (mapping is separable for axis-aligned trim)
+        s_of = lambda u: (u - cu[2] - cu[1] * 0) / cu[0]
+        z_of = lambda v: (v - cv[2]) / cv[1]
+        ua, ub = sorted((cu[0] * slo + cu[2], cu[0] * shi + cu[2]))
+        for k in range(math.floor(ua / P) - 1, math.ceil(ub / P) + 1):
+            for (a0, a1, b0, b1) in rects:
+                # motif v_img -> blender v = 1 - v_img
+                sa, sb = sorted((s_of((k + a0) * P), s_of((k + a1) * P)))
+                za, zb = sorted((z_of(1 - b0), z_of(1 - b1)))
+                sa, sb = max(sa, slo + .3), min(sb, shi - .3)
+                za, zb = max(za, zlo + .3), min(zb, zhi - .3)
+                chamfer = .9
+                if sb - sa < 1.0 or zb - za < 1.0:
+                    continue
+                # pockets overlap slightly so adjoining rectangles form one recess; walls taper
+                pts = []
+                for (ss, zz) in ((sa, za), (sb, za), (sb, zb), (sa, zb)):
+                    es = -1 if ss == sa else 1; ez = -1 if zz == za else 1
+                    base_p = o + t * ss + Vector((0, 0, zz - o.z))
+                    pts.append(base_p + nrm * 1.0 + t * es * chamfer + Vector((0, 0, ez * chamfer)))
+                    pts.append(base_p - nrm * depth + t * es * .35 + Vector((0, 0, ez * .35)))
+                ob = hull_object(pts, "fret", mats, TRIM)
+                # trim UVs on the pocket faces from the face's affine map
+                for l in ob.data.loops:
+                    q = ob.data.vertices[l.vertex_index].co
+                    sv, zv = (q - o).dot(t), q.z
+                    ob.data.uv_layers.active.data[l.index].uv = (cu[0] * sv + cu[1] * zv + cu[2],
+                                                                cv[0] * sv + cv[1] * zv + cv[2])
+                out.append(ob)
+    return out
+
+
 def groove_cutters(base, w, mats):
     """V-grooves along course joints at the given heights on all four side faces of a block
     (only meaningful for MK_Platform-like cubes centred on the origin)."""
@@ -416,6 +526,90 @@ def groove_cutters(base, w, mats):
 
 
 # ------------------------------------------------------------------ finishing / export
+def _surface_ref(ob):
+    """BVH + per-face material of the surface before cutting."""
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table()
+    mats = [f.material_index for f in bm.faces]
+    tree = BVHTree.FromBMesh(bm)
+    bm.free()
+    return tree, mats
+
+
+def _fix_cut_faces(ob, ref):
+    """Faces created by weathering cutters inherit the material of the surface they were cut
+    into, and get world-scale box UVs so texture scale/colour matches the surrounding stone."""
+    tree, mats = ref
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    uv = bm.loops.layers.uv.active
+    for f in bm.faces:
+        c = f.calc_center_median()
+        loc, nrm, idx, d = tree.find_nearest(c)
+        if idx is None or d < 0.05 or f.material_index == TRIM:
+            continue                      # original surface / carved fret pocket: keep authored UVs
+        m = mats[idx]
+        if m in (TRIM, ACC):
+            m = MAS                       # banded/fitted UVs can't be box-projected
+        f.material_index = m
+        for l in f.loops:
+            l[uv].uv = box_uv(l.vert.co, f.normal)
+    bm.to_mesh(ob.data); bm.free()
+
+
+RELIEF = {}   # material index -> (height array 0..1, depth units); set by build_kit from *_h.png
+
+
+def load_relief(texdir):
+    import numpy as _np
+    from PIL import Image as _Im
+    p = os.path.join(texdir, "accent_h.png")
+    if os.path.exists(p):
+        RELIEF[ACC] = (_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 7.0)
+
+
+def _relief_faces(ob, cell=1.9):
+    """Real carved relief: subdivide every relief-material face into a fine grid and push the
+    vertices in by (1 - height) * depth, sampling the texture's own height map through the
+    face UVs, so painted design and geometry coincide. Face borders stay put (watertight)."""
+    if not RELIEF:
+        return
+    import numpy as _np
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    uvl = bm.loops.layers.uv.active
+    for mi, (hm, depth) in RELIEF.items():
+        faces = [f for f in bm.faces if f.material_index == mi and len(f.verts) == 4 and f.calc_area() > 200]
+        for f in faces:
+            if not f.is_valid:
+                continue
+            nrm = f.normal.copy()
+            e = f.edges
+            la, lb = e[0].calc_length(), e[1].calc_length()
+            boundary = set(v.index for v in f.verts)
+            # cut counts per edge direction (opposite edges get the same count)
+            res = bmesh.ops.subdivide_edges(bm, edges=[e[0], e[2]], cuts=max(1, int(la / cell)), use_grid_fill=True)
+            new_faces = [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace)] or [f]
+            inner = [g for g in res["geom_inner"] if isinstance(g, bmesh.types.BMEdge)]
+            if inner:
+                bmesh.ops.subdivide_edges(bm, edges=inner, cuts=max(1, int(lb / cell)), use_grid_fill=True)
+        bm.faces.ensure_lookup_table()
+        H_, W_ = hm.shape
+        moved = {}
+        for f in bm.faces:
+            if f.material_index != mi:
+                continue
+            for l in f.loops:
+                v = l.vert
+                if v.index in moved or any(g.material_index != mi for g in v.link_faces):
+                    continue
+                u, w = l[uvl].uv
+                col = int((u % 1) * (W_ - 1)); row = int((1 - (w % 1)) * (H_ - 1))
+                moved[v.index] = (v, f.normal.copy(), (1 - hm[row, col]) * depth)
+        for v, n_, d in moved.values():
+            v.co -= n_ * d
+    bm.normal_update()
+    bm.to_mesh(ob.data); bm.free()
+
+
 def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=None):
     objs = []
     for i, bm in enumerate(b.parts):
@@ -439,8 +633,13 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
             bpy.context.view_layer.objects.active = base
             bpy.ops.object.modifier_apply(modifier="B")
         cut = chips + crack_cutters(base, w, mats, rng) + (joint_cutters(base, joints, mats) if w.get("joints", True) else [])
+        cut += fret_cutters(base, joints, mats) if w.get("fret", True) else []
+        ref = _surface_ref(base)
         apply_boolean(base, cut, "DIFFERENCE")
         remove_islands(base, w.get("min_island", 14))
+        _fix_cut_faces(base, ref)
+    if not lod:
+        _relief_faces(base)
     bpy.context.view_layer.objects.active = base
     t = base.modifiers.new("T", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="T")
