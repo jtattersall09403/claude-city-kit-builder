@@ -291,30 +291,48 @@ def accent():
 
 
 def wood():
+    """Weathered tropical hardwood, grain along V (vertical on box-UV faces). No gaps or
+    bands: plank gaps, battens and lashings are geometry."""
     n = 512
     yy, xx = np.mgrid[0:n, 0:n].astype(float)
-    pl = xx // 128
-    grain = np.sin((xx % 128) / 0.9 + noise(n, 4, 80) * 12 + pl * 3) * .5 + .5
-    h = .6 + grain * .15 + noise(n, 64, 81, oct=3) * .1
-    gap = (xx % 128) < 3
-    h[gap] = 0
-    band = ((yy > 70) & (yy < 96)) | ((yy > 410) & (yy < 436))
-    h[band] = .95
-    cx = (xx % 128) - 64
-    rivet = band & ((cx ** 2 + (yy - 83) ** 2 < 40) | (cx ** 2 + (yy - 423) ** 2 < 40))
-    h[rivet] = 1.2
-    h = blur(h, 1)
-    col = np.array([84, 58, 38], float) * (0.7 + .35 * grain[..., None] + .1 * (pl[..., None] % 2))
-    col[gap] = [30, 20, 12]
-    iron = np.array([56, 52, 50]) * (0.8 + .4 * noise(n, 32, 82))[..., None]
-    rust = np.clip((noise(n, 24, 83) - .5) * 3, 0, 1)[..., None]
-    iron = iron * (1 - rust * .6) + np.array([110, 60, 30]) * rust * .6
-    col[band] = iron[band]
-    return col, h, 4.0
+    warp = noise(n, 3, 80) * 9 + noise(n, 24, 84, oct=2) * 2.5
+    ring = (np.sin((xx + warp) / n * 2 * np.pi * 90) * .5 + .5) ** 2
+    fine = noise(n, 128, 85, oct=2)
+    streak = ndimage.uniform_filter1d(noise(n, 96, 86, oct=2), 60, axis=0, mode="wrap")
+    knots = np.zeros((n, n))
+    rr = np.random.default_rng(87)
+    for _ in range(5):
+        cx, cy, r = rr.uniform(0, n), rr.uniform(0, n), rr.uniform(6, 12)
+        dx = (xx - cx + n / 2) % n - n / 2; dy = ((yy - cy + n / 2) % n - n / 2) / 2.4
+        knots = np.maximum(knots, np.clip(1 - np.sqrt(dx ** 2 + dy ** 2) / r, 0, 1))
+    h = .55 + ring * .12 + (fine - .5) * .12 + (streak - .5) * .2 - knots * .25
+    grey = np.clip((noise(n, 6, 88) - .35) * 1.6, 0, 1)           # silvered, sun-bleached areas
+    col = np.array([88, 70, 52], float)[None, None] * (0.82 + .22 * ring[..., None] + .25 * (streak[..., None] - .5))
+    col = mix(col, .25 + grey * .5, (112, 106, 96))
+    col = mix(col, knots * .8, (46, 30, 20))
+    col = mix(col, np.clip(1 - h * 1.4, 0, 1) * .5, (40, 30, 22))
+    return col, h, 3.0
+
+
+def monolith():
+    """Single dressed stone (jambs, lintels, thresholds): no joints, pecked tooling, a few
+    hairline fissures; matches the masonry colour family."""
+    n = N
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    surf = noise(n, 12, 90) * .3 + noise(n, 96, 91, oct=3) * .2
+    peck = (noise(n, 300, 92, oct=1) > .62) * .08
+    crack = (np.abs(noise(n, 6, 93, oct=5) - .5) < .004) * .25
+    pits = (noise(n, 80, 94, oct=2) > .82) * .15
+    h = .7 + surf - peck - crack - pits
+    lum = 0.86 + .18 * norm01(noise(n, 10, 95)) + .1 * (h - .7)
+    col = np.array([140, 134, 116], float)[None, None] * lum[..., None]
+    col = mix(col, streaks(n, 96) * .2, (72, 68, 54))
+    col = mix(col, crack * 3, (50, 48, 40))
+    return col, h, 5.0
 
 
 for name, fn in [("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
-                 ("accent", accent), ("wood", wood)]:
+                 ("accent", accent), ("wood", wood), ("monolith", monolith)]:
     col, h, s = fn()
     save(name, col, h, s)
     print(name, "ok")

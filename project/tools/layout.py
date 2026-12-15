@@ -2,7 +2,7 @@
 Coordinates here are in grid cells (1 cell = 256 units = 3.66 m); +X east, +Y north, Z up.
 Writes viewer/layout.json  [{p: piece, x, y, z (units), r: deg about Z, s: uniform scale}].
 """
-import json, sys, math
+import json, os, sys, math
 from collections import Counter
 
 CELL = 256
@@ -13,6 +13,25 @@ blocks = {}  # occupancy of MK_Platform (key on 0.5-cell lattice) -> ref
 def put(p, x, y, z, r=0, s=1.0):
     refs.append({"p": p, "x": round(x * CELL, 2), "y": round(y * CELL, 2), "z": round(z * CELL, 2),
                  "r": r % 360, "s": s})
+    return refs[-1]
+
+
+_SOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skill", "temple-city-kit",
+                     "assets", "kit", "sockets.json")
+SOCKETS = json.load(open(_SOCK)) if os.path.exists(_SOCK) else {}
+
+
+def attach(parent, socket, piece=None):
+    """Place a child piece on a parent's named socket (see sockets.json), e.g.
+    attach(door_wall_ref, "door") -> MK_Door exactly in the doorway, hinged correctly."""
+    sk = SOCKETS[parent["p"]][socket]
+    a = math.radians(parent["r"]); s = parent["s"]
+    px, py, pz = (v * s for v in sk["pos"])
+    x = parent["x"] + px * math.cos(a) - py * math.sin(a)
+    y = parent["y"] + px * math.sin(a) + py * math.cos(a)
+    refs.append({"p": piece or sk["piece"], "x": round(x, 2), "y": round(y, 2), "z": round(parent["z"] + pz, 2),
+                 "r": (parent["r"] + sk["rot"]) % 360, "s": s})
+    return refs[-1]
 
 
 def blk(x, y, z):
@@ -77,6 +96,7 @@ def plinth(x0, y0, w, d, z):
 def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True):
     """Rectangular building on cell rectangle [x0,x0+w]x[y0,y0+d] at level z (cells).
     doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades."""
+    z_ground = z
     if base:
         z = plinth(x0, y0, w, d, z)
     zz = z
@@ -96,7 +116,11 @@ def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, pie
                 if side in open_sides and st == 0:
                     continue
                 pc = "MK_WallDoor" if (side, i) in dset else "MK_Wall"
-                put(pc, px, py, zz, WROT[side])
+                ref = put(pc, px, py, zz, WROT[side])
+                if pc == "MK_WallDoor":
+                    attach(ref, "door")                       # separate, openable leaf
+                    if base and st == 0:
+                        attach(ref, "steps")                  # steps down to the ground
         # colonnades: columns on every grid point of the open side
         if st == 0:
             for side in open_sides:

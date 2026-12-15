@@ -18,17 +18,20 @@ from mathutils import Vector, Matrix
 
 C = 256.0
 H = C / 2
-MAS, PAV, TRIM, ACC, ROOF, WOOD = 0, 1, 2, 3, 4, 5
-MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood"]
-TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood"]
+MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO = 0, 1, 2, 3, 4, 5, 6
+MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith"]
+TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith"]
 
 REGISTRY = {}
 
 
-def register(name, fn, desc="", weather=None, tags=()):
+def register(name, fn, desc="", weather=None, tags=(), sockets=None):
     """weather: dict(chips=per-100u-of-edge density, chip_r=(rmin,rmax), chip_zmin, chip_zmax,
-    cracks=count, crack_mats=(...), grooves=[z,...] course joints on side faces, seed)"""
-    REGISTRY[name] = dict(fn=fn, desc=desc, weather=weather or {}, tags=tags)
+    cracks=count, crack_mats=(...), seed, joints=True, fret=True)
+    sockets: named attachment points {name: dict(pos=(x,y,z), rot=deg, piece="MK_...", desc="")}
+    in the piece's local frame. build_kit writes them to sockets.json and as SOCKET_<name> empties;
+    layout code places children with attach(parent_ref, name) so nobody hand-computes offsets."""
+    REGISTRY[name] = dict(fn=fn, desc=desc, weather=weather or {}, tags=tags, sockets=sockets or {})
     return fn
 
 

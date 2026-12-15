@@ -52,13 +52,15 @@ import {OrbitControls} from './lib/OrbitControls.js';
 {
 const Q = new URLSearchParams(location.search);
 const CELL = 256;
-const PIECES = ['MK_Platform','MK_Stair','MK_StairCheek','MK_Wall','MK_WallDoor','MK_Column','MK_Roof','MK_RingTier'];
+const PIECES = ['MK_Platform','MK_Stair','MK_StairCheek','MK_Wall','MK_WallDoor','MK_Door','MK_DoorSteps','MK_Column','MK_Roof','MK_RingTier'];
 const INFO = {
   MK_Platform:'Ashlar cube: terraces, plaza, pyramid tiers, stair fill; at 3/8 scale the gate posts',
   MK_Stair:'16-step flight, rises one cell over one cell',
   MK_StairCheek:'Sloped balustrade for either side of any flight',
   MK_Wall:'Wall bay with frieze and ochre roundel',
   MK_WallDoor:'Wall bay with framed doorway',
+  MK_Door:'Separate plank door leaf, hinged; placed on the doorway socket',
+  MK_DoorSteps:'Three entrance steps up onto a house plinth, with low cheeks',
   MK_Column:'Square pier with capital for open halls',
   MK_Roof:'Roof or floor slab with carved frieze edge',
   MK_RingTier:'Round tier; nested at 3 scales it is the tree dais, alone the fire-pit kerb'};
@@ -139,7 +141,7 @@ man.visible = false; world.add(man);
 // ---------- kit
 const texLoader = new THREE.TextureLoader();
 const TEX = {}, NRM = {};
-for (const n of ['masonry','paving','trim','accent','roofcap','wood']) {
+for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith']) {
   const t = texLoader.load(`textures/${n}.png`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   TEX[n] = t;
@@ -154,6 +156,7 @@ const MATS = {
   Accent:  new THREE.MeshStandardMaterial({map: TEX.accent, normalMap: NRM.accent, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
   Wood: new THREE.MeshStandardMaterial({map: TEX.wood, normalMap: NRM.wood, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
   RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+  Monolith: new THREE.MeshStandardMaterial({map: TEX.monolith, normalMap: NRM.monolith, normalScale: new THREE.Vector2(1.0,1.0), roughness: .92}),
 };
 const loader = new GLTFLoader();
 const geoms = {};  // piece -> [{geometry, material}]

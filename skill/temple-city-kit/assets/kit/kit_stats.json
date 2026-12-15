@@ -74,10 +74,10 @@
    0.66,
    3.66
   ],
-  "tris": 8879,
-  "tris_lod": 144,
-  "collision_hulls": 4,
-  "desc": "Wall bay with framed 96x168 doorway (player is ~128u tall), iron-banded door leaf, threshold."
+  "tris": 8602,
+  "tris_lod": 236,
+  "collision_hulls": 3,
+  "desc": "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, stop rebate. The leaf is the separate MK_Door (socket 'door'); steps via socket 'steps'."
  },
  "MK_Column": {
   "dims_units": [
@@ -126,5 +126,37 @@
   "tris_lod": 384,
   "collision_hulls": 16,
   "desc": "Round tier r256/r192, 40 tall. Nest at scales 1, .75, .5625 for a stepped dais; alone = kerb."
+ },
+ "MK_DoorSteps": {
+  "dims_units": [
+   184.0,
+   72.0,
+   59.2
+  ],
+  "dims_m": [
+   2.63,
+   1.03,
+   0.85
+  ],
+  "tris": 1740,
+  "tris_lod": 60,
+  "collision_hulls": 1,
+  "desc": "Entrance flight: 3 risers (17u) from ground to a 51u house plinth, with low cheeks. Origin on the plinth face below the door; place at base level with the wall's rotation."
+ },
+ "MK_Door": {
+  "dims_units": [
+   98.8,
+   21.4,
+   154.0
+  ],
+  "dims_m": [
+   1.41,
+   0.31,
+   2.2
+  ],
+  "tris": 10224,
+  "tris_lod": 1344,
+  "collision_hulls": 1,
+  "desc": "Separate door leaf (Skyrim DOOR/activator): 100x154 lashed plank door, origin at the hinge. Place with attach(<MK_WallDoor ref>, 'door'); opens by rotating about local Z."
  }
 }

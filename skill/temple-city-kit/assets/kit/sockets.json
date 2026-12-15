@@ -1,0 +1,24 @@
+{
+ "MK_WallDoor": {
+  "door": {
+   "pos": [
+    -50,
+    20,
+    16
+   ],
+   "rot": 0,
+   "piece": "MK_Door",
+   "desc": "hinge line of the leaf; leaf swings inward (+Y) about local Z"
+  },
+  "steps": {
+   "pos": [
+    0,
+    0,
+    -51.2
+   ],
+   "rot": 0,
+   "piece": "MK_DoorSteps",
+   "desc": "foot of the entrance steps when the building sits on a 51u plinth"
+  }
+ }
+}
