@@ -4,7 +4,7 @@
  "generated": true,
  "exterior": {
   "key": "-11.5,-2.5",
-  "w": 2,
+  "w": 1,
   "d": 1,
   "storeys": 1,
   "doors": [
@@ -17,14 +17,13 @@
    1,
    1
   ],
-  "level": 0,
-  "proposed": true
+  "level": 0
  },
  "levels": {
   "0": [
-   "....",
-   ".AA.",
-   "...."
+   "...",
+   ".A.",
+   "..."
   ]
  },
  "doors": [

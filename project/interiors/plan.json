@@ -1,23 +1,88 @@
 {
  "about": "Scene plan for the jungle city interiors. buildings: options per exterior building, keyed by its footprint corner 'x0,y0' (cells). manual: spec ids in specs/ written by hand (never overwritten by `plan`). proposed_buildings: rooms the exterior does not have yet (see HANDOFF_EXTERIOR.md); dropped automatically once the exterior declares a building at the same key.",
- "manual": ["temple_pyramid", "shrine"],
+ "manual": [
+  "temple_pyramid",
+  "shrine"
+ ],
  "buildings": {
-  "-3.5,4": {"id": "shrine"},
-  "-1.5,9": {"id": "temple_pyramid"},
-  "-11.5,-1.5": {"id": "smith_house", "name": "Smith's house", "cellar": true, "use": "hearth room"},
-  "-8.5,-1.5": {"id": "west_terrace_house", "name": "West terrace house", "use": "hearth room", "use_b": "sleeping room"},
-  "-11.5,4": {"id": "back_terrace_house_w", "name": "Back terrace house (west)", "use": "one-room home"},
-  "-9,4.5": {"id": "back_terrace_house_e", "name": "Back terrace house (east)", "cellar": true, "use": "one-room home"},
-  "6.5,5": {"id": "east_terrace_hall", "name": "East terrace hall (two storeys)", "use": "common room", "use_b": "kitchen"},
-  "7,2": {"id": "east_terrace_house", "name": "East terrace house", "use": "hearth room", "use_b": "sleeping room"},
-  "-4.5,-5": {"id": "forecourt_house", "name": "Forecourt house", "use": "hearth room", "use_b": "sleeping room", "cellar": true},
-  "-11.5,-2.5": {"id": "forge_store", "name": "Forge back room", "use": "smith's store", "partition": false},
-  "1.5,-3": {"id": "market_undercroft", "name": "Market undercroft", "use": "traders' store", "use_b": "strong room"}
+  "-3.5,4": {
+   "id": "shrine"
+  },
+  "-1.5,9": {
+   "id": "temple_pyramid"
+  },
+  "-11.5,-1.5": {
+   "id": "smith_house",
+   "name": "Smith's house",
+   "cellar": true,
+   "use": "hearth room"
+  },
+  "-8.5,-1.5": {
+   "id": "west_terrace_house",
+   "name": "West terrace house",
+   "use": "hearth room",
+   "use_b": "sleeping room"
+  },
+  "-11.5,4": {
+   "id": "back_terrace_house_w",
+   "name": "Back terrace house (west)",
+   "use": "one-room home"
+  },
+  "-9,4.5": {
+   "id": "back_terrace_house_e",
+   "name": "Back terrace house (east)",
+   "cellar": true,
+   "use": "one-room home"
+  },
+  "6.5,5": {
+   "id": "east_terrace_hall",
+   "name": "East terrace hall (two storeys)",
+   "use": "common room",
+   "use_b": "kitchen"
+  },
+  "7,2": {
+   "id": "east_terrace_house",
+   "name": "East terrace house",
+   "use": "hearth room",
+   "use_b": "sleeping room"
+  },
+  "-4.5,-5": {
+   "id": "forecourt_house",
+   "name": "Forecourt house",
+   "use": "hearth room",
+   "use_b": "sleeping room",
+   "cellar": true
+  },
+  "-11.5,-2.5": {
+   "id": "forge_store",
+   "name": "Forge back room",
+   "use": "smith's store",
+   "partition": false
+  },
+  "1.5,-3": {
+   "id": "market_undercroft",
+   "name": "Market undercroft",
+   "use": "traders' store",
+   "use_b": "strong room"
+  }
  },
  "proposed_buildings": [
-  {"kind": "building", "x0": -11.5, "y0": -2.5, "w": 2, "d": 1, "z": 0.75, "storeys": 1, "doors": [["S", 0]], "plinth": true,
-   "note": "lean-to back room on the forge's walled north side; its S wall is the forge's N wall, door in bay 0 facing into the forge"},
-  {"kind": "building", "x0": 1.5, "y0": -3, "w": 3, "d": 2, "z": 0, "storeys": 1, "doors": [["S", 1]], "plinth": true,
-   "note": "undercroft inside the plaza terrace behind the market hall; door in the market's N wall bay 1 facing into the hall"}
+  {
+   "kind": "building",
+   "x0": 1.5,
+   "y0": -3,
+   "w": 3,
+   "d": 2,
+   "z": 0,
+   "storeys": 1,
+   "doors": [
+    [
+     "S",
+     1
+    ]
+   ],
+   "plinth": true,
+   "note": "interior only: undercroft inside the plaza terrace behind the market hall, entered by the door bay in the market's N wall (bay 1), which the exterior layout now has; no massing outside"
+  }
  ]
 }

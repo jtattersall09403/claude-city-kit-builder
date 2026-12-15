@@ -31,25 +31,28 @@ plinth, `doors` = `[side, bay index]` counted from the west (S, N) or south (W, 
 - Door teleport positions are computed as the bay centre on the grid line, at
   `(z + plinth) * 256`. If a door leaf moves off that point, `doors.csv` will be wrong.
 
-## 3. Two doors to add (the back rooms the owner asked for)
+## 3. Two door bays added to `project/tools/layout.py` on the interiors branch
 
-Both are listed in `project/interiors/plan.json` under `proposed_buildings`; once the exterior has
-a building at the same `x0,y0` the proposal is dropped and yours is used.
+The owner wanted the forge and market back rooms finished, so these are applied on
+`claude/gallant-dirac-bh2okp` rather than left as a request. Take them, change them or redo them
+your way; the interiors only need a door bay at the same place.
 
-| Interior | Proposal | What to change outside |
-|---|---|---|
-| `forge_store` | `building(-11.5, -2.5, 2, 1, TIER, doors=[("S", 0)])` | A 2 x 1 lean-to that fills the one-cell gap between the forge's north wall and the house at (-11.5, -1.5). Its south wall is the forge's north wall: bay 0 of that wall becomes a door bay whose door faces south, into the forge. |
-| `market_undercroft` | `building(1.5, -3, 3, 2, 0, doors=[("S", 1)])` | No new massing: the room is inside the plaza terrace behind the market hall. Bay 1 of the market's north wall (x 2.5 to 3.5) becomes a door bay facing south, into the hall. |
+- `pavilion(..., doors=[(side, bay)])`: a bay of a walled side becomes `MK_WallDoor` with its leaf,
+  turned to face into the hall and set back 32 units so it sits in the wall's own thickness.
+- `building(..., shared="S")`: sides whose wall is a neighbour's are not built (the door listed on
+  that side is the neighbour's door bay).
+- Forge: `pavilion(-11.5, -4.5, 3, 2, TIER, walled="N", doors=[("N", 0)])` and a one-cell lean-to
+  `building(-11.5, -2.5, 1, 1, TIER, doors=[("S", 0)], shared="S")`. One cell, not two: a second
+  cell would stand in front of the smith's house door at (-10.5..-9.5, -1.5).
+- Market: `pavilion(1.5, -5, 6, 2, 0, walled="N", doors=[("N", 1)])`. No massing: the undercroft
+  is inside the plaza terrace.
+- The `sockets.json` path: `layout.py` looked one folder too shallow and failed at the first door
+  with `KeyError: 'MK_WallDoor'`; it now tries both depths.
+- `project/viewer/layout.json` was regenerated (1100 refs). It is a generated file: if our
+  branches conflict on it, keep either side and run `layout.py` again.
 
-`MK_WallDoor` has its door on its outer face, so on a pavilion's walled side it must be turned to
-face into the pavilion.
-
-## 3b. `layout.py` does not run on its own at the moment
-
-`project/tools/layout.py` looks for `sockets.json` at `project/skill/temple-city-kit/...` (one
-`..` too few), finds nothing, and then fails with `KeyError: 'MK_WallDoor'` at the first door.
-The path should climb two levels: `os.path.join(here, "..", "..", "skill", ...)`. The interior
-tool works round it by loading the kit's `sockets.json` itself, so nothing here is blocked.
+Not checked closely: how the turned door piece's outer trim reads against the plain wall bays
+beside it. It stands 14 units proud of them inside the hall.
 
 ## 4. Optional: a door into the pyramid
 
@@ -58,8 +61,7 @@ the shrine's north wall (the shrine stands against the pyramid's south face). No
 outside for that. If you would rather have a visible entrance, a door bay in the pyramid's south
 face at x -2.5 to -1.5 would take the same pairing.
 
-## What I will not change
+## What I changed of yours
 
-Nothing under `project/kit`, `project/tools`, `project/viewer`, `project/textures` or
-`skill/temple-city-kit`. The interior work is in `skill/temple-interior-kit`, `project/interiors`
-and `docs/renders/interiors` only, so our branches should merge without conflicts.
+Only `project/tools/layout.py` (section 3) and the regenerated `project/viewer/layout.json`.
+Nothing under `project/kit`, `project/textures` or `skill/temple-city-kit`.

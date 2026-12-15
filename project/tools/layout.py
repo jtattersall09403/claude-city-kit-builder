@@ -16,9 +16,10 @@ def put(p, x, y, z, r=0, s=1.0):
     return refs[-1]
 
 
-_SOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skill", "temple-city-kit",
-                     "assets", "kit", "sockets.json")
-SOCKETS = json.load(open(_SOCK)) if os.path.exists(_SOCK) else {}
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_SOCK = next((f for f in (os.path.join(_HERE, *up, "skill", "temple-city-kit", "assets", "kit", "sockets.json")
+                          for up in (("..",), ("..", ".."))) if os.path.exists(f)), None)
+SOCKETS = json.load(open(_SOCK)) if _SOCK else {}
 
 
 def attach(parent, socket, piece=None):
@@ -93,9 +94,11 @@ def plinth(x0, y0, w, d, z):
     return z + PLINTH
 
 
-def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True):
+def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True,
+             shared=""):
     """Rectangular building on cell rectangle [x0,x0+w]x[y0,y0+d] at level z (cells).
-    doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades."""
+    doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades.
+    shared: sides whose wall (and any door listed on it) is a neighbour's and is not built here."""
     z_ground = z
     if base:
         z = plinth(x0, y0, w, d, z)
@@ -113,7 +116,7 @@ def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, pie
                     px, py = x0, y0 + i + .5
                 else:
                     px, py = x0 + w, y0 + i + .5
-                if side in open_sides and st == 0:
+                if (side in open_sides and st == 0) or side in shared:
                     continue
                 pc = "MK_WallDoor" if (side, i) in dset else "MK_Wall"
                 ref = put(pc, px, py, zz, WROT[side])
@@ -145,8 +148,13 @@ def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, pie
         zz += 1 + 48 / CELL
 
 
-def pavilion(x0, y0, w, d, z, walled=""):
-    """Open hall: columns on all grid points of the perimeter, optional walled sides."""
+def pavilion(x0, y0, w, d, z, walled="", doors=()):
+    """Open hall: columns on all grid points of the perimeter, optional walled sides.
+    doors: (side, index) bays of a walled side that are door bays; the door faces into the hall
+    (it leads to a back room), so the piece is turned round and set back by the wall's depth."""
+    dset = set(tuple(t) for t in doors)
+    back = {"S": "N", "N": "S", "W": "E", "E": "W"}
+    inw = {"S": (0, 1), "N": (0, -1), "W": (1, 0), "E": (-1, 0)}
     z = plinth(x0, y0, w, d, z)
     inset = 38 / CELL
     pts = set()
@@ -169,7 +177,12 @@ def pavilion(x0, y0, w, d, z, walled=""):
         for i in range(n):
             px, py = {"S": (x0 + i + .5, y0), "N": (x0 + i + .5, y0 + d),
                       "W": (x0, y0 + i + .5), "E": (x0 + w, y0 + i + .5)}[side]
-            put("MK_Wall", px, py, z, WROT[side])
+            if (side, i) in dset:
+                ix, iy = inw[side]
+                ref = put("MK_WallDoor", px + ix * 32 / CELL, py + iy * 32 / CELL, z, WROT[back[side]])
+                attach(ref, "door")
+            else:
+                put("MK_Wall", px, py, z, WROT[side])
     for i in range(w):
         for j in range(d):
             put("MK_Roof", x0 + i + .5, y0 + j + .5, z + 1)
@@ -224,7 +237,8 @@ fill(-12, -7, 3, 7, 2 * TIER)
 stairway(-6.5, -6, TIER - 1, 1, 1, "N")             # ground -> west terrace
 stairway(-6, 1, 2 * TIER - 1, 1, 1, "E")            # west terrace -> plaza
 stairway(-9.5, 2, 2 * TIER - 1, 1, 1, "N")          # west terrace -> back terrace
-pavilion(-11.5, -4.5, 3, 2, TIER, walled="N")       # forge
+pavilion(-11.5, -4.5, 3, 2, TIER, walled="N", doors=[("N", 0)])       # forge; door to its store
+building(-11.5, -2.5, 1, 1, TIER, doors=[("S", 0)], shared="S")           # forge store (lean-to behind the wall)
 building(-11.5, -1.5, 2, 2, TIER, doors=[("S", 1)])
 building(-8.5, -1.5, 3, 2, TIER, doors=[("S", 1), ("E", 0)])
 building(-11.5, 4, 2, 2, 2 * TIER, doors=[("S", 0)])
@@ -240,7 +254,7 @@ pavilion(7.5, -2.5, 3, 2, TIER, walled="E")        # workshop
 
 # --- Ground level, south --------------------------------------------------------
 building(-4.5, -5, 3, 2, 0, doors=[("S", 1)])       # front-left house
-pavilion(1.5, -5, 6, 2, 0, walled="N")              # market hall
+pavilion(1.5, -5, 6, 2, 0, walled="N", doors=[("N", 1)])   # market hall; door to the undercroft in the terrace
 put("MK_RingTier", 0, -9, 0, 0, 0.8)                # fire-pit kerb
 
 # --- Gates north of the pyramid -------------------------------------------------

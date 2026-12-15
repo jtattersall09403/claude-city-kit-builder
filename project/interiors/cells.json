@@ -97,14 +97,14 @@
   "levels": [
    0
   ],
-  "refs": 17,
-  "markers": 6,
+  "refs": 11,
+  "markers": 4,
   "counts": {
-   "MKI_Slab": 4,
+   "MKI_Slab": 2,
    "MKI_WallDoor": 1,
    "MKI_Door": 1,
-   "MKI_Wall": 5,
-   "MKI_Pier": 6
+   "MKI_Wall": 3,
+   "MKI_Pier": 4
   }
  },
  {

@@ -17,7 +17,7 @@ The kit, its tools and the recipe for new interiors are the skill
 | `east_terrace_hall` | 6.5,5 | 0, 1 | common room, kitchen, upper room | 2 | 65 | 103k |
 | `east_terrace_house` | 7,2 | 0 | hearth room, sleeping room | 2 | 39 | 61k |
 | `forecourt_house` | -4.5,-5 | -1, 0 | hearth room, sleeping room, cellar store | 1 | 74 | 115k |
-| `forge_store` | -11.5,-2.5 | 0 | smith's store | 1 | 17 | 25k |
+| `forge_store` | -11.5,-2.5 | 0 | smith's store (one cell) | 1 | 11 | 17k |
 | `market_undercroft` | 1.5,-3 | 0 | traders' store, strong room | 1 | 38 | 59k |
 | `shrine` | -3.5,4 | 0 | shrine | 3 | 19 | 29k |
 | `smith_house` | -11.5,-1.5 | -1, 0 | hearth room, cellar store | 1 | 53 | 81k |
@@ -34,8 +34,12 @@ The kit, its tools and the recipe for new interiors are the skill
   with its four doors), a priests' landing, the hall of records round a light well, and the pool
   hall with sanctum, store and vault. The shrine at the pyramid's foot has a third door into the
   pool hall.
-- **`forge_store`** and **`market_undercroft`** belong to buildings the exterior does not have
-  yet: see [HANDOFF_EXTERIOR.md](HANDOFF_EXTERIOR.md).
+- **`forge_store`** and **`market_undercroft`** are the back rooms. Their doors are now in the
+  exterior layout on this branch: bay 0 of the forge's north wall and bay 1 of the market hall's
+  north wall are door bays facing into the halls. The forge store is a one-cell lean-to behind the
+  forge wall (one cell only, so the alley to the smith's house door stays open). The undercroft is
+  inside the plaza terrace and has no massing outside; it stays listed in `plan.json` as an
+  interior-only room. See `HANDOFF_EXTERIOR.md` for what was changed in the exterior's files.
 
 Renders: [`docs/renders/interiors/`](../../docs/renders/interiors). Viewer:
 `python3 -m http.server 8766 -d viewer`, then open `http://localhost:8766` (cell list, level cutaway,
