@@ -663,5 +663,85 @@
   "tris_lod": 260,
   "collision_hulls": 15,
   "desc": "Town gate option (standalone portal, 528x120x422): Labna-style corbel arch - piers with glyph panels, six 24u corbel steps closing at 344u, fret frieze with a mask boss, stepped cornice. 288u passage along Y; origin at the passage's bottom centre. citylib gate(style='corbel')."
+ },
+ "MK_Parapet": {
+  "dims_units": [
+   256.0,
+   42.0,
+   64.0
+  ],
+  "dims_m": [
+   3.66,
+   0.6,
+   0.91
+  ],
+  "tris": 4742,
+  "tris_lod": 28,
+  "collision_hulls": 1,
+  "desc": "Terrace-edge parapet 256 long, 64 high: jointed body and a 4u-overhang cap. Outer face y=0 flush with the terrace face below, faces -Y like a wall. Placed by citylib on every exposed terrace edge (gaps at stair heads and buildings)."
+ },
+ "MK_ParapetPost": {
+  "dims_units": [
+   64.0,
+   64.0,
+   90.0
+  ],
+  "dims_m": [
+   0.91,
+   0.91,
+   1.29
+  ],
+  "tris": 3569,
+  "tris_lod": 44,
+  "collision_hulls": 1,
+  "desc": "Square parapet post 64 wide, 90 high, origin at its centre: corners, run ends and stair heads."
+ },
+ "MK_Riprap_A": {
+  "dims_units": [
+   338.8,
+   118.2,
+   76.8
+  ],
+  "dims_m": [
+   4.84,
+   1.69,
+   1.1
+  ],
+  "tris": 4178,
+  "tris_lod": 2060,
+  "collision_hulls": 7,
+  "desc": "Rubble boulders along 256u of retaining-wall foot (wall face y=0, stones toward -Y, sunk into the ground). Two variants; placed by citylib under exposed terrace edges at ground."
+ },
+ "MK_Riprap_B": {
+  "dims_units": [
+   300.7,
+   114.0,
+   92.1
+  ],
+  "dims_m": [
+   4.3,
+   1.63,
+   1.32
+  ],
+  "tris": 3954,
+  "tris_lod": 1741,
+  "collision_hulls": 6,
+  "desc": "Rubble boulders along 256u of retaining-wall foot (wall face y=0, stones toward -Y, sunk into the ground). Two variants; placed by citylib under exposed terrace edges at ground."
+ },
+ "MK_RoofRim": {
+  "dims_units": [
+   256.0,
+   43.0,
+   40.0
+  ],
+  "dims_m": [
+   3.66,
+   0.61,
+   0.57
+  ],
+  "tris": 3472,
+  "tris_lod": 20,
+  "collision_hulls": 1,
+  "desc": "Roof-edge rim 256 long: a low jointed kerb with a cap around a flat roof, 28u above the roof top. Outer face y=0 flush with the MK_Roof edge (faces -Y like a wall); building() puts one on every edge cell of the top roof."
  }
 }

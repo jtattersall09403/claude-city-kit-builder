@@ -45,9 +45,17 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <button id="bPl" aria-pressed="true">Plants</button>
     <button id="bCol" aria-pressed="false">Collision</button>
   </div>
+  <label class="row" style="gap:8px;align-items:center">Plants <input id="plAmt" type="range" min="0" max="100" value="100" style="flex:1"> <span id="plPct">100%</span></label>
   <div id="kit"></div>
 </div>
 <div id="help">Drag to orbit · right-drag to pan · wheel to zoom · Walk: WASD + drag to look, Shift run (on the collision mesh; free flight with Q/E if none)</div>
+<div id="status" style="position:fixed;right:12px;bottom:10px;font:12px system-ui;color:var(--dim)"></div>
+<script>
+// any failure before or during loading replaces the "Loading" text with the reason
+const showErr = m => { const l = document.getElementById('load'); if (l) l.textContent = 'Could not load the scene: ' + m; };
+addEventListener('error', e => showErr(e.message || 'a file failed to load'));
+addEventListener('unhandledrejection', e => showErr((e.reason && e.reason.message) || String(e.reason)));
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
@@ -60,7 +68,11 @@ const CELL = 256;
 let PIECES = [];
 const INFO = {};
 
-const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); }
+catch(e){ document.getElementById('load').textContent = 'This browser could not start WebGL (3D graphics). Turn on hardware acceleration, or try another browser.'; throw e; }
+let nLoaded = 0;
+const status = m => { const l = document.getElementById('load'); if (l) l.textContent = m; else document.getElementById('status').textContent = m; };
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -136,7 +148,7 @@ man.visible = false; world.add(man);
 // ---------- kit
 const texLoader = new THREE.TextureLoader();
 const TEX = {}, NRM = {};
-for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','mortar','carved','weather_atlas','moss','moss_fringe','plants_atlas','bark']) {
+for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','mortar','carved','rubble','weather_atlas','moss','moss_fringe','plants_atlas','bark']) {
   const t = texLoader.load(`textures/${n}.png`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   TEX[n] = t;
@@ -152,6 +164,7 @@ const MATS = {
   Wood: new THREE.MeshStandardMaterial({map: TEX.wood, normalMap: NRM.wood, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
   RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
   Monolith: new THREE.MeshStandardMaterial({map: TEX.monolith, normalMap: NRM.monolith, normalScale: new THREE.Vector2(1.0,1.0), roughness: .92}),
+  Rubble: new THREE.MeshStandardMaterial({map: TEX.rubble, normalMap: NRM.rubble, normalScale: new THREE.Vector2(1.2,1.2), roughness: .96}),
   Mortar: new THREE.MeshStandardMaterial({map: TEX.mortar, normalMap: NRM.mortar, normalScale: new THREE.Vector2(1.2,1.2), roughness: 1}),
   Carved: new THREE.MeshStandardMaterial({map: TEX.carved, normalMap: NRM.carved, normalScale: new THREE.Vector2(1.0,1.0), roughness: .85}),
 };
@@ -173,7 +186,10 @@ const geoms = {};  // piece -> [{geometry, material}]
 // glTF with an embedded base64 buffer -> in-memory GLB, so nothing is fetched from a data: URI
 // (the artifact viewer's security policy blocks fetch() of data: URIs)
 async function loadGLTF(url){
-  const j = await (await fetch(url)).json();
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const j = await res.json();
+  nLoaded++;
   const bin = Uint8Array.from(atob(j.buffers[0].uri.split(',')[1]), c=>c.charCodeAt(0));
   delete j.buffers[0].uri; j.buffers[0].byteLength = bin.length;
   const js = new TextEncoder().encode(JSON.stringify(j)); const js2 = new Uint8Array(js.length + (4-js.length%4)%4).fill(32); js2.set(js);
@@ -197,6 +213,7 @@ const cityGroup = new THREE.Group(); world.add(cityGroup);
 const wxGroup = new THREE.Group(); world.add(wxGroup);
 const plGroup = new THREE.Group(); world.add(plGroup);
 const PL_PIECES = [];
+const PL_INST = [];   // instanced plant meshes: the Plants slider shows a fraction of each
 async function loadPlants(){
   let idx; try { idx = await (await fetch('plants/plants.json')).json(); } catch(e){ return; }
   const refs = await (await fetch('plants/plants_layout.json')).json().catch(()=>[]);
@@ -210,8 +227,11 @@ async function loadPlants(){
   }));
   const by = {}; for (const r of refs) (by[r.p] ||= []).push(r);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0,0,1), s = new THREE.Vector3(), v = new THREE.Vector3();
-  for (const [p, list] of Object.entries(by)) { counts[p] = list.length;
+  let seed = 7; const rnd = ()=>((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const [p, list0] of Object.entries(by)) { counts[p] = list0.length;
+    const list = list0.map(r=>[rnd(), r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);   // random order: the slider thins evenly
     for (const part of geoms[p] || []) { const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+      im.userData.full = list.length; PL_INST.push(im);
       list.forEach((r,i)=>{ q.setFromAxisAngle(z, r.r*Math.PI/180); s.setScalar(r.s); v.set(r.x,r.y,r.z); m.compose(v,q,s); im.setMatrixAt(i,m); });
       im.castShadow = im.receiveShadow = true; plGroup.add(im); } }
   await Promise.all(idx.ivy.map(async f=>{ const g = await loadGLTF('plants/' + f.file);
@@ -278,6 +298,34 @@ function buildCity(layout){
       cityGroup.add(im);
     }
   }
+}
+// Timelapse (?tl=1, driven by tools/timelapse.js): the city rebuilt one reference per frame in a
+// construction order (ground up, foundations before walls before roofs, row by row), the camera
+// orbiting slowly; then moss and weathering appear and the plants grow in.
+function setupTimelapse(layout){
+  const cat = p => /Platform|Riprap|Stair|Ring/.test(p) ? 0 : /Roof$/.test(p) ? 2 : /RoofRim/.test(p) ? 3 : /DoorStone|^MK_Door$/.test(p) ? 4 : 1;
+  const order = layout.map((r,i)=>i).sort((a,b)=>{ const A = layout[a], B = layout[b];
+    return Math.floor(A.z/64) - Math.floor(B.z/64) || cat(A.p) - cat(B.p) || Math.round(A.y/128) - Math.round(B.y/128) || A.x - B.x; });
+  const sorted = order.map(i=>layout[i]);
+  cityGroup.clear(); buildCity(sorted);
+  const ims = cityGroup.children, seen = {}, cnt = {};
+  const pos = sorted.map(r=>(seen[r.p] = (seen[r.p]||0) + 1));     // r is the n-th ref of its piece
+  for (const im of ims) { im.userData.full = im.count; im.count = 0; }
+  const byPiece = {}; let k = 0;
+  for (const [p] of Object.entries(sorted.reduce((o,r)=>(o[r.p]=1,o),{}))) byPiece[p] = ims.slice(k, k += geoms[p].length);
+  const N = sorted.length, TAIL = 75, cx = 0, cy = 5*CELL;
+  wxGroup.visible = false; for (const im of PL_INST) im.count = 0;
+  let done = 0;
+  window.__tl = { frames: N + TAIL, frame(f){
+    while (done < Math.min(f, N)) { const r = sorted[done]; for (const im of byPiece[r.p]) im.count = pos[done]; done++; }
+    if (f > N) { wxGroup.visible = true; const g = Math.min(1, (f - N) / (TAIL * .6));
+      for (const im of PL_INST) im.count = Math.round(im.userData.full * g); }
+    const t = f / (N + TAIL), a = THREE.MathUtils.degToRad(-120 + 75 * t);
+    camera.position.set(cx + Math.cos(a) * 30*CELL, cy + Math.sin(a) * 30*CELL, 17*CELL);
+    camera.lookAt(cx, cy - 1.5*CELL, 0.5*CELL);
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/jpeg', .88);
+  }};
 }
 const labels = [];
 function buildKitView(){
@@ -358,6 +406,9 @@ bCol.onclick = ()=>{ const on = bCol.getAttribute('aria-pressed') !== 'true'; to
 const bPl = document.getElementById('bPl');
 bPl.onclick = ()=>{ const on = bPl.getAttribute('aria-pressed') !== 'true'; toggle(bPl, on); plGroup.visible = on; };
 if (Q.get('pl') === '0') { toggle(bPl, false); plGroup.visible = false; }
+const plAmt = document.getElementById('plAmt');
+plAmt.oninput = ()=>{ const f = plAmt.value / 100; document.getElementById('plPct').textContent = plAmt.value + '%';
+  for (const im of PL_INST) im.count = Math.round(im.userData.full * f); };
 addEventListener('keydown', e=>{ keys[e.code] = true; });
 addEventListener('keyup', e=>{ keys[e.code] = false; });
 let drag = null;
@@ -395,28 +446,36 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
   const layout = await (await fetch('layout.json')).json();
   // cull variants (MK_Platform_TNE etc.) are separate meshes of a base piece: load whatever the layout uses
   const VARIANTS = [...new Set(layout.map(r => r.p))].filter(p => !PIECES.includes(p));
+  const kitN = PIECES.length + VARIANTS.length;
+  const tick = setInterval(()=>status(`Loading the kit… ${Math.min(nLoaded, kitN)} of ${kitN} pieces`), 250);
   await Promise.all([...PIECES, ...VARIANTS].map(loadPiece));
+  clearInterval(tick);
   buildCity(layout);
-  await loadWeathering();
-  await loadPlants();
-  await loadCollision();
   await loadTerrain();
+  // show the city now; the layers stream in behind it
+  status('Preparing the scene…');
+  await new Promise(r => setTimeout(r, 30));
+  document.getElementById('load').remove();
+  setView(Q.get('view') || 'South');
+  if(Q.get('cam')){ const c=Q.get('cam').split(',').map(Number), t=Q.get('tgt').split(',').map(Number); camera.position.set(c[0]*CELL,c[1]*CELL,c[2]*CELL); controls.target.set(t[0]*CELL,t[1]*CELL,t[2]*CELL); controls.update(); }
+  if(Q.get('hideui')) { document.getElementById('ui').style.display='none'; document.getElementById('help').style.display='none'; }
+  if (!Q.get('tl')) frame();
+  status('Adding weathering and moss…'); await loadWeathering();
+  status('Adding plants…'); await loadPlants();
+  status('Adding collision…'); await loadCollision();
+  status('');
   if (Q.get('col') === '1') { toggle(bCol, true); colGroup.visible = true; }
   if (Q.get('walk') === '1') fly(true);
   buildKitView();
   const total = Object.values(counts).reduce((a,b)=>a+b,0);
   document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${Object.keys(counts).filter(k=>k===p||k.startsWith(p+'_')).reduce((a,k)=>a+counts[k],0)}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
   document.getElementById('sum').textContent = `Every stone surface here is one of ${PIECES.length} modular kit pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references, plus weathering, moss and instanced plants (no collision on plants).`;
-  document.getElementById('load').remove();
-  setView(Q.get('view') || 'South');
-  if(Q.get('cam')){ const c=Q.get('cam').split(',').map(Number), t=Q.get('tgt').split(',').map(Number); camera.position.set(c[0]*CELL,c[1]*CELL,c[2]*CELL); controls.target.set(t[0]*CELL,t[1]*CELL,t[2]*CELL); controls.update(); }
   if(Q.get('kit')) showKit(true);
   if(Q.get('grid')) bGrid.click();
   if(Q.get('man')) bMan.click();
-  if(Q.get('hideui')) { document.getElementById('ui').style.display='none'; document.getElementById('help').style.display='none'; }
-  frame();
+  if (Q.get('tl')) setupTimelapse(layout);
   setTimeout(()=>window.__ready = true, 1500);
-} catch(e){ const l=document.getElementById('load'); if(l) l.textContent = 'Could not load the scene: ' + e.message; console.error(e); } })();
+} catch(e){ const l=document.getElementById('load'); if(l) l.textContent = 'Could not load the scene: ' + e.message; else status('Could not load: ' + e.message); console.error(e); } })();
 }
 </script>
 </body>

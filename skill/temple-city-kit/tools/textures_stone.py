@@ -63,7 +63,7 @@ def normal_map(h, strength):
 # Limestone grade: the kit targets weathered grey limestone (see reference: cool grey with a faint
 # warm cast, light values). Applied to every stone material after generation.
 STONE_GRADE = {"sat": .6, "gain": 1.12, "tint": (1.03, 1.0, 0.94)}
-STONE = {"mortar", "masonry", "paving", "trim", "roofcap", "monolith", "accent", "carved"}
+STONE = {"mortar", "masonry", "paving", "trim", "roofcap", "monolith", "accent", "carved", "rubble"}
 
 
 def grade(rgb, name):
@@ -80,7 +80,7 @@ def grade(rgb, name):
 # upsampled and a genuine 2K micro layer is added on top: limestone grain, pores (vugs), pecked tool
 # striations and dark/light micro-speckle. Joints (height ~0) and carved recesses get grit instead.
 HI = 2048
-MICRO = {"masonry": 1.0, "paving": .8, "roofcap": .9, "trim": .7, "accent": .55, "monolith": .6, "carved": .5,
+MICRO = {"masonry": 1.0, "paving": .8, "roofcap": .9, "trim": .7, "accent": .55, "monolith": .6, "carved": .5, "rubble": 1.1,
          "mortar": 0, "wood": 0}
 
 
@@ -122,7 +122,7 @@ def save(name, rgb, h, strength):
     Image.fromarray(normal_map(h, strength)).save(os.path.join(OUT, name + "_n.png"))
 
 
-RELIEF = {"accent", "masonry", "paving", "roofcap", "monolith", "carved"}
+RELIEF = {"accent", "masonry", "paving", "roofcap", "monolith", "carved", "rubble"}
 
 
 def bond(n, rows, minw, maxw, seed):
@@ -391,6 +391,26 @@ def monolith():
     return col, h, 3.2
 
 
+def rubble():
+    """Undressed field stone (boulders, riprap): rough, darker and more mottled than the dressed
+    masonry, with lichen rosettes, dark weathering pits and fracture lines; no joints."""
+    n = N
+    big = noise(n, 6, 120); mid = noise(n, 24, 121, oct=4); fine = noise(n, 160, 122, oct=3)
+    frac = np.abs(noise(n, 14, 123, oct=3) - .5) < .012                       # fracture lines
+    frac = blur(frac.astype(float), 1.2)
+    pits = np.clip((noise(n, 120, 124, oct=2) - .72) * 6, 0, 1)
+    h = .55 + mid * .35 + fine * .18 + big * .15 - pits * .25 - frac * .5
+    lum = .78 + .34 * norm01(big) + .22 * (mid - .5) + .2 * (fine - .5) - pits * .25
+    col = np.array([118, 116, 106], float)[None, None] * lum[..., None]
+    lich = np.clip((noise(n, 40, 125, oct=2) - .66) * 7, 0, 1)                 # pale lichen rosettes
+    col = mix(col, lich * .55, (172, 174, 160))
+    green = np.clip((noise(n, 9, 126) - .55) * 3, 0, 1)                        # algae film
+    col = mix(col, green * .35, (84, 94, 60))
+    col = mix(col, frac * 2, (46, 44, 38))
+    col = mix(col, streaks(n, 127) * .25, (70, 68, 58))
+    return col, h, 5.0
+
+
 def mortar():
     """Lime mortar / joint packing seen inside the geometric joints: gritty, darker than the stone,
     with sand grains, small pebbles, voids and organic staining."""
@@ -410,7 +430,7 @@ def mortar():
 
 def main(only=()):
   for name, fn in [("mortar", mortar), ("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
-                 ("accent", accent), ("wood", wood), ("monolith", monolith)]:
+                 ("accent", accent), ("wood", wood), ("monolith", monolith), ("rubble", rubble)]:
     if only and name not in only:
         continue
     col, h, s = fn()

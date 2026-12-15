@@ -1,12 +1,12 @@
-"""The 8 core pieces of the temple-city kit. Import registers them.
+"""The core pieces of the temple-city kit. Import registers them.
 
 Conventions: origin bottom-centre of a 256 cell, Z up. Walls: outer face on y=0 facing -Y.
 Each piece declares render geometry, collision hulls (b.col_box / b.col_hull) and a weathering
 spec (see kitlib.register). To add a piece for a new scene, copy this pattern into a new module
 (e.g. scenes/<scene>/pieces_extra.py) and pass it to build_kit.py with --pieces.
 """
-import math
-from kitlib import (register, C, H, MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, CARV)
+import math, random
+from kitlib import (register, C, H, MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, CARV, RUB)
 
 
 def platform_block(b):
@@ -309,3 +309,118 @@ register("MK_Gate_Corbel", lambda b: gate(b, "corbel"),
          "panels, six 24u corbel steps closing at 344u, fret frieze with a mask boss, stepped cornice. "
          "288u passage along Y; origin at the passage's bottom centre. citylib gate(style='corbel').",
          weather=dict(chips=1.4, chip_r=(5, 12), chip_zmin=24, cracks=3, crack_mats=(MONO,), seed=32))
+
+
+def parapet(b):
+    """Terrace-edge parapet: 50u jointed body + 14u cap, outer face on y=0 flush with the terrace
+    face below, body inward (+Y). Barrier height 64u (waist) - players cannot step over it."""
+    b.box(-H, H, 0, 34, 0, 50, top=MAS, side=MAS)
+    b.box(-H, H, -4, 38, 50, 64, top=PAV, side=MAS)
+    b.col_box(-H, H, -4, 38, 0, 64)
+
+
+register("MK_Parapet", parapet,
+         "Terrace-edge parapet 256 long, 64 high: jointed body and a 4u-overhang cap. Outer face y=0 "
+         "flush with the terrace face below, faces -Y like a wall. Placed by citylib on every exposed "
+         "terrace edge (gaps at stair heads and buildings).",
+         weather=dict(chips=2.2, chip_r=(5, 11), chip_zmin=20, cracks=2, crack_mats=(MAS,), seed=21))
+
+
+def parapet_post(b):
+    b.box(-31, 31, -31, 31, 0, 10, top=MAS)
+    b.box(-27, 27, -27, 27, 10, 76, top=MAS)
+    b.box(-32, 32, -32, 32, 76, 90, top=PAV, side=MAS)
+    b.col_box(-32, 32, -32, 32, 0, 90)
+
+
+register("MK_ParapetPost", parapet_post,
+         "Square parapet post 64 wide, 90 high, origin at its centre: corners, run ends and stair heads.",
+         weather=dict(chips=2.4, chip_r=(5, 10), chip_zmin=12, cracks=1, crack_mats=(MAS,), seed=22))
+
+
+def roof_rim(b):
+    """Raised roof-edge rim: sits on the MK_Roof slab's ledge (origin 36u above the slab base),
+    outer face flush with the slab edge at y=0, 40 deep, rising 28u above the roof surface."""
+    b.box(-H, H, 0, 40, 0, 32, top=MAS, side=MAS)
+    b.box(-H, H, -3, 40, 32, 40, top=PAV, side=MAS)
+    b.col_box(-H, H, -3, 40, 0, 40)
+
+
+register("MK_RoofRim", roof_rim,
+         "Roof-edge rim 256 long: a low jointed kerb with a cap around a flat roof, 28u above the roof "
+         "top. Outer face y=0 flush with the MK_Roof edge (faces -Y like a wall); building() puts one on "
+         "every edge cell of the top roof.",
+         weather=dict(chips=2.0, chip_r=(4, 9), chip_zmin=14, cracks=1, crack_mats=(MAS,), seed=23))
+
+
+def boulder(rng, cx, cy, rx, ry, rz, sink, n=6, e=2.4):
+    """Rough rubble boulder: noisy superellipsoid on a cube-sphere grid, cut by a few fracture
+    planes (flat broken faces), flat buried bottom."""
+    waves = [(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(2, 6),
+              rng.uniform(0, 6.3), rng.uniform(.04, .1)) for _ in range(7)]
+    planes = []
+    for _ in range(rng.randint(2, 4)):
+        v = [rng.gauss(0, 1) for _ in range(3)]; v[2] = abs(v[2]) * .7
+        l = math.sqrt(sum(c * c for c in v)); planes.append(([c / l for c in v], rng.uniform(.72, .9)))
+    V, F, idx = [], [], {}
+    def vid(p):
+        k = tuple(round(c, 6) for c in p)
+        if k not in idx:
+            x, y, z = p
+            l = math.sqrt(x * x + y * y + z * z)
+            dx, dy, dz = x / l, y / l, z / l
+            r = (abs(dx) ** e + abs(dy) ** e + abs(dz) ** e) ** (-1 / e)
+            r *= 1 + sum(a * math.sin(f * (u * dx + v * dy + w * dz) + ph) for u, v, w, f, ph, a in waves)
+            q = [dx * r, dy * r, dz * r]
+            for pn, d in planes:                       # fracture planes flatten what lies beyond them
+                t = sum(q[i] * pn[i] for i in range(3)) - d
+                if t > 0:
+                    q = [q[i] - pn[i] * t for i in range(3)]
+            idx[k] = len(V)
+            V.append((cx + q[0] * rx, cy + q[1] * ry, max(q[2] * rz + rz - sink, -4)))
+        return idx[k]
+    g = [-1 + 2 * i / n for i in range(n + 1)]
+    for ax in range(3):
+        for sg in (-1, 1):
+            for i in range(n):
+                for j in range(n):
+                    q = []
+                    for (a, c) in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                        p = [0, 0, 0]; p[ax] = sg; p[(ax + 1) % 3] = g[a]; p[(ax + 2) % 3] = g[c]
+                        q.append(vid(tuple(p)))
+                    F.append(q if sg > 0 else q[::-1])
+    return V, F
+
+
+def riprap(b, seed):
+    """Rubble boulders along the foot of a retaining wall (wall face y=0, stones toward -Y):
+    mixed sizes, uneven spacing with the odd gap, small stones wedged in front or stacked behind."""
+    rng = random.Random(seed)
+    def stone(x, y, rx, ry, rz, sink, n=6):
+        V, F = boulder(rng, x, y, rx, ry, rz, sink, n)
+        b.mesh(V, F, RUB)
+        b.col_hull([v for v in V if v[2] > 0] + [(v[0], v[1], 0) for v in V if v[2] > 0][::4])
+    x, gap_ok = -H - 10, False
+    while x < H:
+        big = rng.random() < .35
+        rx = rng.uniform(56, 84) if big else rng.uniform(26, 52)
+        ry, rz = rx * rng.uniform(.65, 1.0), rx * rng.uniform(.55, .95)
+        x += rx * rng.uniform(.7, .95)
+        if gap_ok and rng.random() < .15:              # a gap: ground and plants show through
+            x += rx * 1.2; gap_ok = False
+            continue
+        gap_ok = True
+        cy = -ry * rng.uniform(.5, 1.0)
+        stone(x, cy, rx, ry, rz, rz * rng.uniform(.45, .75), 6 if rx > 40 else 5)
+        if big and rng.random() < .5:                   # a smaller stone leaning on it from behind
+            stone(x + rx * rng.uniform(-.4, .4), -ry * .2, rx * .5, ry * .5, rz * .5, -rz * .35, 5)
+        if rng.random() < .5:                          # pebbles wedged in front
+            stone(x + rx * rng.uniform(-.7, .7), cy - ry * rng.uniform(.8, 1.2), rx * .35, ry * .35, rz * .3, rz * .1, 4)
+        x += rx * rng.uniform(.7, .95)
+
+
+for _v, _seed in (("A", 31), ("B", 32)):
+    register(f"MK_Riprap_{_v}", (lambda sd: (lambda b: riprap(b, sd)))(_seed),
+             "Rubble boulders along 256u of retaining-wall foot (wall face y=0, stones toward -Y, sunk "
+             "into the ground). Two variants; placed by citylib under exposed terrace edges at ground.",
+             weather=dict(chips=0, cracks=0, joints=False, fret=False, setback=0, union=False, seed=_seed))

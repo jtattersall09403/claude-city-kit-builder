@@ -62,6 +62,10 @@ The other keys:
 - `layers` multiplies the amount of each effect (0 turns it off): `drip, damp, blotch,
   lichen, calcite, soot, moss_film, wash, moss_corner, moss_joint, moss_crack, moss_mat,
   moss_chip`.
+- `gain` holds the two master knobs, `{"wear": 1, "moss": 1}`: 0 none, 1 as authored, 2 double.
+  `wear` scales every discolouration layer, `moss` every moss layer. The command-line
+  `--wear` / `--moss` (also on `build.py`) override them, so a rebuild at another amount
+  needs no spec edit: `build.py <place> --steps weather --moss 1.5`.
 
 ## What it makes
 

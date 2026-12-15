@@ -24,9 +24,9 @@ from mathutils import Vector, Matrix
 
 C = 256.0
 H = C / 2
-MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, MORT, CARV = 0, 1, 2, 3, 4, 5, 6, 7, 8
-MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith", "Mortar", "Carved"]
-TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar", "carved"]
+MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, MORT, CARV, RUB = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith", "Mortar", "Carved", "Rubble"]
+TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar", "carved", "rubble"]
 # Carved atlas regions (u0, v0, u1, v1): read from <tex>/carved_atlas.json (written by
 # textures_carved.py) in load_relief(); a CARV face is UV-fitted to ATLAS[panel] and displaced
 # by carved_h.png (real relief)
@@ -138,6 +138,17 @@ class Builder:
         self.panel_dens.append((density, sharp))             # tris per u^2 (None: by panel size); sharp:
         # figural carving -> fine 1.5u grid over a lightly softened map
         self.new_part()
+
+    def mesh(self, verts, faces, mat, uvmode=None):
+        """Closed free-form mesh (shared vertices), e.g. a boulder; box-projected UVs by default."""
+        self.new_part()
+        vs = [self.bm.verts.new(v) for v in verts]
+        for fi in faces:
+            f = self.bm.faces.new([vs[i] for i in fi])
+            f.material_index = mat
+            f.normal_update()
+            for l in f.loops:
+                l[self.uv].uv = uvmode(l.vert.co, f.normal) if uvmode else box_uv(l.vert.co, f.normal)
 
     def prism_x(self, x0, x1, profile, mats, cap=MAS):
         """Extrude a convex (y,z) polygon (CCW seen from +x) along x."""
@@ -816,7 +827,7 @@ FEATURES = {}  # piece -> {"cracks": [{pts, n}], "chips": [[x,y,z,nx,ny,nz]]}; d
 RELIEF = {}   # material index -> (height array 0..1, depth units, grid cell units); set by build_kit from *_h.png
 
 
-PILLOW = {MAS: ("masonry", 2.4), PAV: ("paving", 2.2), ROOF: ("roofcap", 1.6), MONO: ("monolith", 1.4)}
+PILLOW = {MAS: ("masonry", 2.4), PAV: ("paving", 2.2), ROOF: ("roofcap", 1.6), MONO: ("monolith", 1.4), RUB: ("rubble", 3.0)}
 
 
 def load_relief(texdir):
@@ -1143,6 +1154,18 @@ def _relief_faces(ob, cell=1.9, fixed=False, sharp=False, only=None):
     bm.to_mesh(ob.data); bm.free()
 
 
+def _join(base, others):
+    """Merge other objects' meshes into base (same material slots), without operators."""
+    if not others:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(base.data)
+    for o in others:
+        bm.from_mesh(o.data)                   # appends
+        bpy.data.objects.remove(o, do_unlink=True)
+    bm.to_mesh(base.data); bm.free()
+
+
 def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=None):
     objs = []
     for i, bm in enumerate(b.parts):
@@ -1155,7 +1178,22 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
         objs.append(bm_to_object(bmesh.new(), f"{name}_p0", mats))
     base = objs[0]
     base.name = name; base.data.name = name
-    apply_boolean(base, objs[1:], "UNION")
+    if (weather or {}).get("union", True) and len(objs) > 1:
+        before = sum(len(o.data.polygons) for o in objs)
+        keep = [o.copy() for o in objs[1:]]
+        for o in keep:
+            o.data = o.data.copy(); bpy.context.scene.collection.objects.link(o)
+        base0 = base.data.copy()
+        apply_boolean(base, objs[1:], "UNION")
+        if before and not base.data.polygons:      # exact solver gave up: join the parts instead
+            print(f"WARNING {name}: union failed, parts joined")
+            base.data = base0
+            _join(base, keep)
+        else:
+            for o in keep:
+                bpy.data.objects.remove(o, do_unlink=True)
+    else:
+        _join(base, objs[1:])                  # free-form parts (boulders) are joined, not fused
     cleanup(base)
     if not lod:
         w = weather or {}

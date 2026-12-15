@@ -1,6 +1,7 @@
 """Build a place end to end into <place>/viewer/ (ready to serve and review).
 
     python3 build.py <place_dir> [--steps layout,kit,weather,plants,collision,viewer] [--copy]
+                     [--wear 0..2] [--moss 0..2] [--amount all=1,drape=1,climb=1,wrap=1,cover=1,scatter=1]
 
 <place_dir> holds layout.py, weather_spec.json, dressing_spec.json and optionally
 pieces_*.py (new pieces for this place). Steps (default: all, in order):
@@ -21,6 +22,9 @@ KIT, TEX = os.path.join(SK, "assets", "kit"), os.path.join(SK, "assets", "textur
 ap = argparse.ArgumentParser()
 ap.add_argument("place"); ap.add_argument("--steps", default="layout,kit,weather,plants,collision,viewer")
 ap.add_argument("--copy", action="store_true")
+ap.add_argument("--wear", help="weathering: gain on wear/discolouration (1 = as in weather_spec)")
+ap.add_argument("--moss", help="weathering: gain on moss")
+ap.add_argument("--amount", default="", help="plants: e.g. 'all=1.2,drape=.5' (1 = as in dressing_spec)")
 a = ap.parse_args()
 P = os.path.abspath(a.place); V = os.path.join(P, "viewer"); os.makedirs(V, exist_ok=True)
 LAY = os.path.join(V, "layout.json")
@@ -54,10 +58,12 @@ if "kit" in steps:
     run(py, os.path.join(T, "catalog.py"))
 if "weather" in steps and os.path.exists(os.path.join(P, "weather_spec.json")):
     run(py, os.path.join(T, "weathering.py"), "--kit", KIT, "--tex", TEX, "--layout", LAY,
-        "--spec", os.path.join(P, "weather_spec.json"), "--out", os.path.join(V, "weather"), *GROUND)
+        "--spec", os.path.join(P, "weather_spec.json"), "--out", os.path.join(V, "weather"), *GROUND,
+        *(["--wear", a.wear] if a.wear else []), *(["--moss", a.moss] if a.moss else []))
 if "plants" in steps and os.path.exists(os.path.join(P, "dressing_spec.json")):
     run(py, os.path.join(T, "plants.py"), "--kit", KIT, "--tex", TEX, "--layout", LAY,
-        "--spec", os.path.join(P, "dressing_spec.json"), "--out", os.path.join(V, "plants"), *GROUND)
+        "--spec", os.path.join(P, "dressing_spec.json"), "--out", os.path.join(V, "plants"), *GROUND,
+        *(["--amount", a.amount] if a.amount else []))
 if "collision" in steps:
     run(py, os.path.join(T, "collision.py"), "--kit", KIT, "--layout", LAY, "--out", os.path.join(V, "collision"), *GROUND)
 if "viewer" in steps:

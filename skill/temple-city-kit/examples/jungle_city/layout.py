@@ -16,7 +16,7 @@ building(-3.5, 4, 2, 1, 2 * TIER, doors=[("S", 0), ("S", 1)], door_style="corbel
 # --- Pyramid: 6 tiers of 192u, 10x10 base, 128u set-back per tier -------------
 for k in range(6):
     a = 0.5 * k
-    fill(-5 + a, 5 - a, 5 + a, 15 - a, TIER * (k + 1))
+    fill(-5 + a, 5 - a, 5 + a, 15 - a, TIER * (k + 1), edge=False)   # stepped tiers: no parapets
 stairway(0, 4.5, 2 * TIER, 3, 1, "N")              # south, from the plaza
 stairway(0, 17.5, -0.5, 5, 1, "S")                 # north, from the ground
 stairway(7.5, 10, -0.5, 5, 1, "W")                 # east

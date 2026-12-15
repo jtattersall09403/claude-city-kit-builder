@@ -39,6 +39,8 @@ ap.add_argument("--cluster", type=float, default=6.0)
 ap.add_argument("--ivy", choices=("lib", "lush", "game"), default="lib",
                 help="lib: ivy grown once on kit templates, placed as instanced refs (Skyrim practice); "
                      "lush / game: unique ivy grown over the whole scene (hero shots; game = ~half the leaves)")
+ap.add_argument("--amount", default="",
+                help="density gains, e.g. 'all=1.2,drape=.5,climb=1,wrap=1,cover=1,scatter=1' (overrides spec 'amount')")
 ap.add_argument("--ground", default="", help="terrain_local.npz from terrain_export.py (default: flat z=0)")
 a = ap.parse_args()
 
@@ -731,9 +733,25 @@ if a.ivy == "lib":
 
 OPS = {"drape": op_drape, "climb": op_climb, "wrap": op_wrap, "cover": op_cover, "scatter": op_scatter,
        "place": op_place}
+# master knobs: spec "amount": {"all": 1, "drape": 1, ...} or --amount; 0 none, 1 as authored
+AMOUNT = dict(SPEC.get("amount", {}))
+for kv in filter(None, a.amount.split(",")):
+    k, v = kv.split("="); AMOUNT[k.strip()] = float(v)
 for o in SPEC["ops"]:
     if o.get("seed") is not None:
         rng.seed(o["seed"])
+    g = AMOUNT.get("all", 1.0) * AMOUNT.get(o["op"], 1.0)
+    if g <= 0:
+        continue
+    if g != 1.0:
+        o = dict(o)
+        if "density" in o:
+            o["density"] = o["density"] * g
+        if o["op"] == "drape" and "length" in o:      # fuller curtains also hang lower (and vice versa)
+            f = min(max(g ** .5, .5), 1.6)
+            o["length"] = [v * f for v in o["length"]] if isinstance(o["length"], list) else o["length"] * f
+        if o["op"] == "drape" and g < 1 and rng.random() > g:
+            continue                                  # fewer curtains, not just thinner ones
     OPS[o["op"]](o)
 print("dressing:", json.dumps(cnt), flush=True)
 if a.ivy == "lib" and NOROOM:

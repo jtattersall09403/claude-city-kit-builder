@@ -37,6 +37,8 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--cluster", type=float, default=6.0, help="cluster size in cells")
 ap.add_argument("--spacing", type=float, default=22.0, help="surface sampling spacing (units)")
 ap.add_argument("--fbx", action="store_true")
+ap.add_argument("--wear", type=float, help="gain on wear and discolouration (decals); overrides spec gain.wear")
+ap.add_argument("--moss", type=float, help="gain on every moss layer; overrides spec gain.moss")
 ap.add_argument("--ground", default="", help="terrain_local.npz from terrain_export.py (default: flat z=0)")
 a = ap.parse_args()
 
@@ -52,6 +54,12 @@ LAYOUT = json.load(open(a.layout))
 LAY = dict(drip=1, damp=1, blotch=1, lichen=1, calcite=1, soot=1, moss_film=1, wash=1,
            moss_corner=1, moss_joint=1, moss_crack=1, moss_mat=1, moss_chip=1)
 LAY.update(SPEC.get("layers", {}))
+# two master knobs (spec "gain": {"wear": 1, "moss": 1}, or --wear / --moss): 0 none, 1 as authored, 2 double
+GAIN = dict(wear=1.0, moss=1.0, **SPEC.get("gain", {}))
+if a.wear is not None: GAIN["wear"] = a.wear
+if a.moss is not None: GAIN["moss"] = a.moss
+for k in LAY:
+    LAY[k] *= GAIN["moss"] if k.startswith("moss") else GAIN["wear"]
 
 print("loading scene", flush=True)
 SC = Scene(a.kit, LAYOUT, ground=a.ground or True)

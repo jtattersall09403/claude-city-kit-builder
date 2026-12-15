@@ -33,6 +33,11 @@ yours before writing.
 | MONO 6 | monolith | single dressed stones | box |
 | MORT 7 | mortar | joint interiors (set by the cutters) | box |
 | CARV 8 | carved | figural and glyph relief panels | fitted to `ATLAS[panel]` |
+| RUB 9 | rubble | undressed field stone: boulders, riprap | box |
+
+Free-form shapes (boulders) use `b.mesh(verts, faces, mat)` with a closed mesh; give such a
+piece `weather=dict(union=False, joints=False, fret=False, setback=0)` so its parts are joined,
+not fused, and nothing tries to cut joints into it (`MK_Riprap_*` is the model).
 
 Keep to these materials. Each one costs a draw call per reference.
 

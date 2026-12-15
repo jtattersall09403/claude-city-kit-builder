@@ -80,7 +80,13 @@ shared library. `examples/jungle_city/` is a complete worked place (layout + spe
      (planks).
    - **Town gates:** `MK_Gate_Carved` (warden piers, mask lintel), `MK_Gate_Corbel` (corbel
      arch), or `blocks` (an MK_Platform trilithon at 3/8 scale).
-   - **Zoom in.** Crop the reference on each portal and frieze to pick the matching option.
+   - **Edges, automatic:** `save()` puts `MK_Parapet` runs (with `MK_ParapetPost` at corners,
+     run ends and stair heads) on every exposed terrace edge, and `MK_Riprap_A/B` boulders at
+     the foot of terrace walls that face open ground. `building()` rims its top roof with
+     `MK_RoofRim`. Check the reference shows these; turn them off with `fill(..., edge=False)`,
+     `save(edge=False)` or `building(..., rim=False)`.
+   - **Zoom in.** Crop the reference on each portal, frieze, terrace edge and roof to pick the
+     matching options.
 
 ## 3. Terrain (when a Skyrim area is given)
 
@@ -96,11 +102,11 @@ example uses every primitive.
 ```python
 from citylib import *            # put, attach, fill, stairway, building, pavilion, gate, dais, use_terrain, save
 # use_terrain("terrain.json", bbox=(x0, x1, y0, y1))   # first, when building on Skyrim terrain
-fill(-5, 5, -3, 5, 1.5)          # platform mass: cell rectangle, top level (cells)
+fill(-5, 5, -3, 5, 1.5)          # terrace: cell rectangle, top level (cells); edge=False for stepped tiers
 stairway(0, -5, -0.5, 2, 2, "N") # flight: bottom-edge centre, start level, segments, width, ascend dir
 building(-3.5, 4, 2, 1, 1.5, doors=[("S", 0)], door_style="carved")   # walls, doorways (+ leaf + steps on sockets), roof
 gate(-7, 20, style="corbel")     # town gate: "blocks" | "carved" | "corbel"
-save()                           # emits platform blocks (buried ones dropped, buried faces culled)
+save()                           # terrace edges (parapets, posts, riprap), then platform blocks (buried ones dropped)
 ```
 
 - `attach(parent_ref, "socket", piece)` places children (door leaves, door steps) on named
@@ -138,7 +144,7 @@ New pieces join the shared library.
 ## 6. Textures and kit (whole library, when anything shared changed)
 
 ```bash
-python3 tools/textures_stone.py assets/textures [names...]   # masonry, paving, trim, accent, roofcap, wood, monolith, mortar (+_n, _h, joints.json)
+python3 tools/textures_stone.py assets/textures [names...]   # masonry, paving, trim, accent, roofcap, wood, monolith, mortar, rubble (+_n, _h, joints.json)
 python3 tools/textures_carved.py assets/textures     # carved relief atlas (doors, jambs, lintels, piers, tympana) + carved_atlas.json
 python3 tools/textures_weather.py assets/textures    # weather_atlas, moss, moss_fringe
 python3 tools/textures_plants.py assets/textures     # plants_atlas, bark
@@ -184,6 +190,11 @@ Ivy comes from a library grown once on kit templates (`PL_Ivy*`). Each op places
 refs that fit the spot: a curtain never hangs into the tier below, and a climber never passes a
 wall top. Plants get no collision.
 
+**Amounts are knobs, not hand edits.** Weathering: `gain.wear` and `gain.moss` in the spec, or
+`build.py <place> --steps weather --wear 0.6 --moss 1.5` (0 none, 1 as authored, 2 double).
+Plants: `amount` in the spec, or `--steps plants --amount all=1.2,drape=.5`. The viewer's
+Plants slider previews thinner dressing live.
+
 **Collision** comes last, after dressing. Read `collision_report.json`: mismatches > 0 mean a
 gap (fall-through), a floating blocker or a missing hull. Fix the piece's hulls, rebuild and
 re-run.
@@ -219,6 +230,17 @@ Query flags:
 | `hideui=1` | clean shots |
 
 Software GL is slow with 2K maps (about 1.5 min per shot): batch shots, don't poll.
+
+The viewer shows the city as soon as the kit is loaded, then adds weathering, plants and
+collision behind it, with progress and any error in place of the loading text.
+
+Timelapse of the place being built, one reference per frame (ground up, foundations before
+walls before roofs, the camera orbiting; moss and plants grow in at the end). One page renders
+every frame, about 1 s each in software GL:
+```bash
+PORT=8765 node tools/timelapse.js <place>/renders/tl 1280 720
+ffmpeg -framerate 30 -i <place>/renders/tl/f%05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 20 <place>/renders/timelapse.mp4
+```
 
 Open every image:
 1. **Massing first.** Compare the massing in the 4 views.
@@ -265,12 +287,13 @@ Budgets (full-detail mesh per piece):
 | stair flight | ~35k |
 | culled platform variants | 10–30k |
 | carved door leaf | ~14k |
+| parapet, post, roof rim, riprap strip | 3.5–5k |
 | town gate | ~55k |
 | plants | 0.02–0.6k per instance |
 | ivy library pieces | 1–45k per instance |
 
-Distant LOD uses the `_LOD` meshes. Up to 8 materials per piece means up to 8 draw calls per
-ref, so keep materials shared.
+Distant LOD uses the `_LOD` meshes. Each material a piece uses is one draw call per ref, so a
+new piece uses the kit's shared materials, as few as it needs.
 
 ## Files
 
@@ -288,6 +311,7 @@ ref, so keep materials shared.
 | `tools/scenekit.py` | shared scene loading, ray queries, compact glTF writer |
 | `tools/build.py` | one-command place build into a viewer folder |
 | `tools/shots.js`, `tools/shoot.js`, `tools/compare.py` | review renders |
+| `tools/timelapse.js` | build-up timelapse frames (one reference per frame) |
 | `tools/publish_copy.py` | slim, shareable copy of a place viewer |
 | `tools/assemble.py`, `tools/make_dds.py`, `tools/catalog.py` | Blender scene + world placements, DDS, catalogue |
 | `viewer/index.html` | three.js viewer template |

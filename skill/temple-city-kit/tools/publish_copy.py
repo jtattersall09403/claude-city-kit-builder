@@ -23,7 +23,7 @@ if os.path.exists(O):
     shutil.rmtree(O)
 os.makedirs(O)
 ALPHA = {"plants_atlas", "moss_fringe", "weather_atlas"}
-TEXS = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar", "carved",
+TEXS = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar", "carved", "rubble",
         "weather_atlas", "moss", "moss_fringe", "plants_atlas", "bark"]
 
 

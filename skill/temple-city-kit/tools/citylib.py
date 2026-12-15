@@ -126,6 +126,10 @@ def landing(steps, s=.375):
 
 ZK = 20             # z key resolution: blocks only hide each other's faces at exactly equal levels
 tops = {}          # (i, j) cell -> highest terrace top a fill() gave it
+EDGE_CELLS = set() # terrace cells whose exposed edges get parapets / riprap (fill(..., edge=True))
+STAIR_HEADS = []   # (x0, x1, y0, y1) strips at the top of each flight: parapet openings
+STAIR_RECTS = []   # flight footprints (+ cheeks): no riprap there
+FOOTPRINTS = []    # (x0, x1, y0, y1, z) buildings and pavilions
 
 
 def blk(x, y, z):
@@ -134,15 +138,19 @@ def blk(x, y, z):
         blocks[k] = (x, y, z)
 
 
-def fill(x0, x1, y0, y1, top):
+def fill(x0, x1, y0, y1, top, edge=True):
     """Platform blocks covering [x0,x1]x[y0,y1] (cell edges) with their tops at `top` (cells).
-    Blocks are stacked downward until they reach the ground; sinking blocks gives any height."""
+    Blocks are stacked downward until they reach the ground; sinking blocks gives any height.
+    edge: the terrace's exposed edges get parapets and its ground-facing walls riprap at save()
+    (False for pyramid tiers and other masses that read as stepped tiers, not walkable terraces)."""
     nx, ny = int(round(x1 - x0)), int(round(y1 - y0))
     for i in range(nx):
         for j in range(ny):
             column(x0 + i + .5, y0 + j + .5, top)
             k = (int(math.floor(x0 + i)), int(math.floor(y0 + j)))
             tops[k] = max(tops.get(k, -99), top)
+            if edge:
+                EDGE_CELLS.add(k)
 
 
 # ascend direction -> rotation of MK_Stair (default ascends +Y)
@@ -168,6 +176,15 @@ def stairway(cx, cy, z0, n, width, d, cheeks=True, support=True):
                                  "segments": [n, k], "foot_ground": round(foot_g(k), 3),
                                  "foot_level": round(top - k, 3)})
         n, z0, cx, cy = k, top - k, tx - dx * k, ty - dy * k
+    hw = width / 2 + 44 / CELL                          # half width incl. cheeks
+    tx, ty = cx + dx * n, cy + dy * n
+    rect = lambda a0, a1, b0, b1: (min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1))
+    if dx:
+        STAIR_HEADS.append(rect(tx - .05 * dx, tx + .3 * dx, ty - hw, ty + hw))
+        STAIR_RECTS.append(rect(cx - .3 * dx, tx, cy - hw, cy + hw))
+    else:
+        STAIR_HEADS.append(rect(tx - hw, tx + hw, ty - .05 * dy, ty + .3 * dy))
+        STAIR_RECTS.append(rect(cx - hw, cx + hw, cy - .3 * dy, ty))
     for i in range(n):
         ax, ay = cx + dx * (i + .5), cy + dy * (i + .5)
         for w in range(width):
@@ -212,14 +229,16 @@ def site_level(x0, y0, w, d, z):
 
 
 def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True,
-             door_style="", leaf="MK_DoorStone"):
+             door_style="", leaf="MK_DoorStone", rim=True):
     """Rectangular building on cell rectangle [x0,x0+w]x[y0,y0+d] at level z (cells).
     doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades.
     door_style: "" (plain jambs and lintel) | "carved" | "corbel" -> MK_WallDoor[_Carved|_Corbel];
-    leaf: the door leaf on each doorway's socket (MK_DoorStone carved slab, or MK_Door planks)."""
+    leaf: the door leaf on each doorway's socket (MK_DoorStone carved slab, or MK_Door planks).
+    rim: MK_RoofRim around the top roof (E/W rims 1/4u higher so the corner overlaps never flicker)."""
     on_ground = TERRAIN is not None and z == 0
     z = site_level(x0, y0, w, d, z)
     z_ground = z
+    FOOTPRINTS.append((x0, x0 + w, y0, y0 + d, z))
     if base:
         z = plinth(x0, y0, w, d, z, on_ground)
     zz = z
@@ -272,6 +291,14 @@ def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, pie
             for i in range(w):
                 for j in range(d):
                     put("MK_Roof", x0 + i + .5, y0 + j + .5, zz + 1)
+            if rim and st == storeys - 1:
+                rz = zz + 1 + 36 / CELL
+                for i in range(w):
+                    put("MK_RoofRim", x0 + i + .5, y0, rz, WROT["S"])
+                    put("MK_RoofRim", x0 + i + .5, y0 + d, rz, WROT["N"])
+                for j in range(d):
+                    put("MK_RoofRim", x0, y0 + j + .5, rz + .25 / CELL, WROT["W"])
+                    put("MK_RoofRim", x0 + w, y0 + j + .5, rz + .25 / CELL, WROT["E"])
         zz += 1 + 48 / CELL
 
 
@@ -279,6 +306,7 @@ def pavilion(x0, y0, w, d, z, walled=""):
     """Open hall: columns on all grid points of the perimeter, optional walled sides."""
     on_ground = TERRAIN is not None and z == 0
     z = site_level(x0, y0, w, d, z)
+    FOOTPRINTS.append((x0, x0 + w, y0, y0 + d, z))
     z = plinth(x0, y0, w, d, z, on_ground)
     inset = 38 / CELL
     pts = set()
@@ -373,10 +401,74 @@ def step_out_of_ground():
         REPORT.setdefault("raised", []).append([cx, cy, top, up])
 
 
-def save(out=None):
-    """Emit platform blocks (skipping fully buried ones) and write layout.json."""
+# ---------------------------------------------------------------- terrace edges
+_SIDES = {"S": ((0, -1), (0, 1)), "N": ((0, 1), (0, -1)), "W": ((-1, 0), (1, 0)), "E": ((1, 0), (-1, 0))}
+
+
+def _hits(r, rects):
+    return any(r[0] < q[1] - 1e-6 and q[0] < r[1] - 1e-6 and r[2] < q[3] - 1e-6 and q[2] < r[3] - 1e-6
+               for q in rects)
+
+
+def _strip(i, j, side, d0, d1):
+    """Rectangle along cell (i, j)'s `side` edge, from d0 to d1 cells inward (negative = outside)."""
+    return {"S": (i, i + 1, j + d0, j + d1), "N": (i, i + 1, j + 1 - d1, j + 1 - d0),
+            "W": (i + d0, i + d1, j, j + 1), "E": (i + 1 - d1, i + 1 - d0, j, j + 1)}[side]
+
+
+def edges(min_drop=.4):
+    """Parapets along every exposed terrace edge (drop >= min_drop cells to the neighbour or the
+    ground), MK_ParapetPost at corners and run ends, MK_Riprap boulders at the foot of edges that
+    face open ground. Openings: stair heads, and buildings on the terrace standing at the edge.
+    Called by save(); terraces made with fill(..., edge=False) are skipped."""
+    segs = {}
+    for (i, j) in sorted(EDGE_CELLS):
+        t = tops[(i, j)]
+        for side, ((ox, oy), _) in _SIDES.items():
+            nb = (i + ox, j + oy)
+            nt = tops[nb] if nb in tops else (gstat(nb[0], nb[0] + 1, nb[1], nb[1] + 1)[2] if TERRAIN else 0.0)
+            if t - nt < min_drop:
+                continue
+            if nb not in tops and t - nt >= .5:
+                out = _strip(i, j, side, -.45, 0)
+                if not _hits(out, STAIR_RECTS) and not _hits(out, [f[:4] for f in FOOTPRINTS]):
+                    mx, my = (out[0] + out[1]) / 2, (out[2] + out[3]) / 2
+                    gz = gstat(*out)[2] if TERRAIN else 0.0
+                    ex, ey = {"S": (i + .5, j), "N": (i + .5, j + 1), "W": (i, j + .5), "E": (i + 1, j + .5)}[side]
+                    put("MK_Riprap_" + "AB"[(i * 7 + j * 13 + ord(side)) % 2], ex, ey, gz, WROT[side])
+            inner = _strip(i, j, side, 0, 40 / CELL)
+            if _hits(inner, STAIR_HEADS) or _hits(inner, [f[:4] for f in FOOTPRINTS if abs(f[4] - t) < .5]):
+                continue
+            segs[(i, j, side)] = t
+    o = 32 / CELL
+    posts = {}
+    for (i, j, side), t in segs.items():
+        n = _SIDES[side][1]
+        ex, ey = {"S": (i + .5, j), "N": (i + .5, j + 1), "W": (i, j + .5), "E": (i + 1, j + .5)}[side]
+        put("MK_Parapet", ex, ey, t, WROT[side])
+        a = (abs(n[1]), abs(n[0]))                        # along the edge
+        for sg in (-1, 1):
+            ax, ay = a[0] * sg, a[1] * sg
+            if (i + ax, j + ay, side) in segs:
+                continue                                  # the run goes straight on
+            px, py = ex + ax * .5, ey + ay * .5           # segment end point
+            c1, c2 = (i + ax, j + ay), (i + ax - n[0], j + ay - n[1])
+            concave = all(c in tops and abs(tops[c] - t) < .05 for c in (c1, c2))
+            k = 1 if concave else -1
+            q = (round(px + n[0] * o + ax * o * k, 4), round(py + n[1] * o + ay * o * k, 4), t)
+            posts[q] = 1
+    for (x, y, t) in posts:
+        put("MK_ParapetPost", x, y, t)
+    return len(segs), len(posts)
+
+
+def save(out=None, edge=True):
+    """Emit terrace edges (see edges()) and platform blocks (skipping fully buried ones), write
+    layout.json."""
     if TERRAIN is not None:
         step_out_of_ground()
+    if edge:
+        print("edges: %d parapets, %d posts" % edges())
     for k, (x, y, z) in blocks.items():
         if neighbours_full(k):
             continue  # fully buried: no reference needed
