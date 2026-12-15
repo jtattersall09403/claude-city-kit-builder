@@ -8,7 +8,7 @@
    0
   ],
   "refs": 53,
-  "markers": 11,
+  "markers": 14,
   "counts": {
    "MKI_Slab": 15,
    "MKI_Wall": 17,
@@ -26,7 +26,7 @@
    0
   ],
   "refs": 25,
-  "markers": 7,
+  "markers": 8,
   "counts": {
    "MKI_Slab": 8,
    "MKI_WallDoor": 1,
@@ -44,7 +44,7 @@
    1
   ],
   "refs": 65,
-  "markers": 17,
+  "markers": 22,
   "counts": {
    "MKI_Slab": 17,
    "MKI_Wall": 20,
@@ -62,7 +62,7 @@
    0
   ],
   "refs": 39,
-  "markers": 13,
+  "markers": 16,
   "counts": {
    "MKI_Slab": 12,
    "MKI_WallDoor": 4,
@@ -80,7 +80,7 @@
    0
   ],
   "refs": 74,
-  "markers": 18,
+  "markers": 23,
   "counts": {
    "MKI_Slab": 23,
    "MKI_Wall": 23,
@@ -98,7 +98,7 @@
    0
   ],
   "refs": 17,
-  "markers": 5,
+  "markers": 6,
   "counts": {
    "MKI_Slab": 4,
    "MKI_WallDoor": 1,
@@ -115,7 +115,7 @@
    0
   ],
   "refs": 38,
-  "markers": 12,
+  "markers": 15,
   "counts": {
    "MKI_Slab": 12,
    "MKI_Wall": 11,
@@ -132,7 +132,7 @@
    0
   ],
   "refs": 19,
-  "markers": 7,
+  "markers": 8,
   "counts": {
    "MKI_Slab": 4,
    "MKI_WallDoor": 3,
@@ -150,7 +150,7 @@
    0
   ],
   "refs": 53,
-  "markers": 11,
+  "markers": 14,
   "counts": {
    "MKI_Slab": 15,
    "MKI_Wall": 17,
@@ -171,7 +171,7 @@
    3
   ],
   "refs": 328,
-  "markers": 116,
+  "markers": 135,
   "counts": {
    "MKI_Slab": 117,
    "MKI_Wall": 99,
@@ -189,7 +189,7 @@
    0
   ],
   "refs": 39,
-  "markers": 13,
+  "markers": 16,
   "counts": {
    "MKI_Slab": 12,
    "MKI_Wall": 10,

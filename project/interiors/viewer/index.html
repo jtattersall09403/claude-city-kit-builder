@@ -115,6 +115,7 @@ function build(){
   }
   lights = [];
   for (const k of cell.markers) {
+    if (k.type==='room_bound' || k.type==='portal') continue;
     if (cut !== null && k.z > zmax + 260) continue;
     const g = new THREE.Mesh(k.type==='water' ? new THREE.PlaneGeometry(CELL, CELL) : new THREE.SphereGeometry(k.type==='room'?5:8, 10, 8),
       new THREE.MeshBasicMaterial({color:MCOL[k.type], transparent:k.type==='water', opacity:k.type==='water'?.55:1}));

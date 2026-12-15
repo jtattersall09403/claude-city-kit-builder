@@ -350,6 +350,34 @@ def compile_spec(sp, buildings=None):
                     continue
                 M("sconce", vx * CELL + nx * 40, vy * CELL + ny * 40, k * PITCH + 150, FACE[f], level=k, room=ra,
                   note="wall light on the pier face")
+    # room bounds and portals (the engine's occlusion: one box per rectangle of a room, a portal
+    # in every opening between two rooms, level to level through each stair hole)
+    for (k, r), cs in sorted(room_cells.items()):
+        left = set(cs)
+        while left:
+            x0, y0 = min(left, key=lambda c: (c[1], c[0]))
+            x1 = x0
+            while (x1 + 1, y0) in left:
+                x1 += 1
+            y1 = y0
+            while all((x, y1 + 1) in left for x in range(x0, x1 + 1)):
+                y1 += 1
+            left -= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
+            M("room_bound", (x0 + x1 + 1) / 2 * CELL, (y0 + y1 + 1) / 2 * CELL, k * PITCH + 128, None, level=k, room=r,
+              size=[(x1 - x0 + 1) * CELL, (y1 - y0 + 1) * CELL, PITCH], min=[x0 * CELL, y0 * CELL, k * PITCH - 48],
+              max=[(x1 + 1) * CELL, (y1 + 1) * CELL, k * PITCH + 256])
+    for m in [m for m in marks if m["type"] == "inner_door"]:
+        M("portal", m["x"], m["y"], m["z"] + 84, m["facing"], level=m["level"], rooms=m["rooms"], size=[96, 168])
+    for (k, x, y, side) in sorted(sp.open):
+        if side in ("S", "W"):
+            ex, ey = edge_pos(x, y, side)
+            dx, dy = DV[side]
+            M("portal", ex, ey, k * PITCH + 128, FACE[OPP[side]], level=k,
+              rooms=[sp.room(k, x, y), sp.room(k, x + dx, y + dy)], size=[CELL, 256])
+    for s in sp.stairs:
+        k = s["level"]
+        M("portal", cx(s["c2"][0]), cx(s["c2"][1]), (k + 1) * PITCH - 24, None, level=k, horizontal=True,
+          rooms=[sp.room(k, *s["c2"]), sp.room(k + 1, *s["c2"])], levels=[k, k + 1], size=[CELL, CELL])
     for (k, r), cs in sorted(room_cells.items()):
         mx = sum(c[0] for c in cs) / len(cs); my = sum(c[1] for c in cs) / len(cs)
         ok = [c for c in cs if (k,) + c not in sp.holes and (k,) + c not in sp.sky

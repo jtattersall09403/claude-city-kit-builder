@@ -105,8 +105,9 @@ Read from that repository's own documents, not tried there:
 - No NIF files and no plugin records: this container has no NIF writer. Meshes are GLB, FBX and OBJ.
 - Not tried in the game. Stair pitch is 38 degrees with a ramp as collision; walkability is by
   design, not by test.
-- `temple_pyramid` is about 506,000 triangles in one cell. If that is too heavy, split it by level
-  into separate cells with load doors at the stairs, or add room bounds and portals at the doorways.
+- `temple_pyramid` is about 506,000 triangles in one cell. `interior_markers.csv` carries a
+  `room_bound` box for every room and a `portal` for every opening and stair hole, so the engine
+  draws only the rooms in view once those are placed as room markers and portals.
 - The light wells are closed boxes with a marker; the sun-beam effect and the bright pane are for
   the furnishing agent.
 - No navmesh.

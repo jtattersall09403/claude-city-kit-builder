@@ -116,7 +116,8 @@ Written to `interior_markers.csv` and each cell JSON, in the cell's own frame:
 a door), `sconce` (wall light point on a pier face, 150 above the floor), `ceiling_light` (under the
 slab's bronze boss), `skylight` (inside a light well: sun-beam effect and key light), `water`
 (plane 14 below the floor over a pool), `stair` (foot and head to keep clear), `room` (centre, cell
-count, `use`). Each piece's own anchor points are in `kit.json` (`wall_hang` on the panel of
+count, `use`), `room_bound` (one box per rectangle of a room, `min`/`max`) and `portal` (one per
+opening between rooms and per stair hole) for the engine's room-bound occlusion. Each piece's own anchor points are in `kit.json` (`wall_hang` on the panel of
 `MKI_Wall`, `ceiling_hang` on `MKI_Slab`, `sconce` x4 on `MKI_Pier`).
 
 ## Adding a piece or a material
@@ -130,7 +131,8 @@ A new material is a new slot in `kitlib.py` (`MATNAMES`, `TEXFILES`) and a gener
 
 ## Into the game
 
-See `project/interiors/README.md` in the repository this skill came with for the NIF, record and
-door-pair steps. In short: meshes are exported at scale 1 in Skyrim units, Z up, one material slot
+This skill stops at engine-neutral files: it does not write NIF files or plugin records. The steps
+from here to the game are listed in `project/interiors/README.md` of the repository this skill came
+with. In short: meshes are exported at scale 1 in Skyrim units, Z up, one material slot
 per texture set; `kit.json` gives each piece's collision as boxes (one convex ramp for the stair);
 the CSV gives both counter-clockwise and Skyrim (clockwise) Z rotations.
