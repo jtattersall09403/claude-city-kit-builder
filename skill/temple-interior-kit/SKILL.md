@@ -13,8 +13,9 @@ game-ready meshes and textures.
 
 You never place interior pieces by hand. Each cell is a small **spec** (a map of rooms on the
 grid). `tools/interior.py` writes the specs from the settlement, derives every wall, pier, slab,
-stair and door from them, and refuses a cell that leaks, cannot be walked, or disagrees with its
-exterior. You change a spec only where a building deserves more than the default.
+stair, door, vault and parapet from them, and refuses a cell that leaks, cannot be walked, or
+disagrees with its exterior. Your part is the choices: what each room is for, how its walls look,
+which rooms are halls, and the shape of the few buildings that deserve more than the default.
 
 Everything below runs from this skill's folder. Planning and compiling need only Python; the
 viewer and textures need `numpy`, `scipy` and `pillow`; rebuilding the pieces needs `bpy`.
@@ -58,7 +59,7 @@ per extra storey. Then make the choices only you can make, in `plan.json`, and r
 | `buildings.<key>.id`, `name` | The cell's file name and display name |
 | `use`, `use_b` | What the main and side rooms are for; the furnishing agent reads these |
 | `style`, `style_b`, `style_up`, `style_cellar` | Wall style of the main room, side room, upper floors and cellar (table below). Unset rooms are `carved`; cellars are `plain` |
-| `hall: {"vault": .., "columns": ..}` | Make the main room a hall. In a two-storey building it rises through both storeys, with an open stair to a gallery along the upper floor; in a one-storey building it only takes the columns |
+| `hall: {"vault": .., "columns": ..}` | Make the main room a hall (step 3 explains the two options). In a two-storey building it rises through both storeys, with an open stair to a gallery along the upper floor; in a one-storey building it only takes the columns |
 | `cellar: true` | Add a cellar and its stair |
 | `partition: false`, `skip: true` | No side room; no interior at all |
 | `manual: [ids]` | Specs you write yourself; `plan` never touches them |
@@ -83,13 +84,13 @@ partition, a pier or a doorway.
 ### 3. Shape the cells that need it
 
 Edit a spec in `<work>/specs/`, or write a new one, and add its id to `manual`. Do this for the
-buildings that carry the place: a temple, a hall, rooms inside a mass the exterior only shows from
-outside (a pyramid's chambers, reached from the building on top by a stair and bounded by
-`envelope`). Format:
+buildings that carry the place: a temple, a great hall, rooms inside a mass the exterior only
+shows from outside (a pyramid's chambers, reached from the building on top by a stair and bounded
+by `envelope`). Format:
 
 ```json
 {
- "id": "east_terrace_hall", "name": "East terrace hall",
+ "id": "river_house", "name": "River house",
  "exterior": {"key": "6.5,5", "w": 3, "d": 2, "storeys": 2, "doors": [["S", 1], ["W", 0]],
               "origin_cell": [1, 1], "level": 0},
  "levels": {"0": [".....", ".AAB.", ".AAB.", "....."],
@@ -97,7 +98,8 @@ outside (a pyramid's chambers, reached from the building on top by a stair and b
  "doors":  [{"level": 0, "x": 2, "y": 1, "side": "S", "type": "load"},
             {"level": 0, "x": 3, "y": 1, "side": "W", "type": "inner"}],
  "stairs": [{"level": 0, "x": 1, "y": 2, "dir": "E"}],
- "rooms":  {"A": {"use": "common room"}, "B": {"use": "kitchen"}, "C": {"use": "upper room"}}
+ "rooms":  {"A": {"use": "common room", "style": "timber"}, "B": {"use": "kitchen", "style": "plain"},
+            "C": {"use": "upper room", "style": "stucco"}}
 }
 ```
 
@@ -108,16 +110,17 @@ outside (a pyramid's chambers, reached from the building on top by a stair and b
   List an edge under `doors` to make it a doorway, or under `open` to leave it out.
 - `doors`: `type: "load"` faces solid and is a teleport door, to the exterior unless it has `id`
   and `to_cell: "<cell>#<door id>"` (a door between two interior cells; give the other cell the
-  matching door). `type: "inner"` joins two rooms; list it once.
+  matching door). `type: "inner"` joins two rooms; list it once. List the main way in first: it is
+  marked `main`, and it is where a visitor arrives.
 - `stairs`: `x, y` is the first cell, `dir` the way it climbs. The flight fills that cell and the
-  next; the landing is the cell after that, one level up. The second cell must also be a room cell
-  on the upper level (it becomes the hole). The foot is reached through the flat first half of the
-  first cell.
+  next; the landing is the cell after that, one level up. Above the second cell there must be a
+  room cell (it becomes the hole in that floor) or a hall's air. The foot is reached through the
+  flat first half of the first cell.
 - `pools`: cells whose floor is sunk 48 (a `water` marker is written). `skylights`: cells with
   solid above that get a light well in place of a ceiling. `columns`: free-standing piers, given
   as grid corners.
-- `rooms.<letter>`: `use` and `note` for the furnishing agent, `style` for the walls (the spec's
-  own `"style"` sets the default), and `overlooks` (below).
+- `rooms.<letter>`: `use` and `note` for the furnishing agent, `style` for the walls (a `"style"`
+  at the top of the spec sets the default for its rooms), and `overlooks` for a gallery (below).
 - `exterior`: the building this cell belongs to. `origin_cell` is the grid cell of its
   south-west corner and `level` the spec level its ground floor is. Those storeys must equal the
   footprint, and every exterior door bay must have its load door. Levels the exterior cannot show
@@ -158,11 +161,14 @@ python3 tools/interior.py compile <work>/specs <work> --buildings <work>/buildin
 ```
 
 Fix every `ERROR` (each names its cell) until it prints `0 spec(s) failed`. A cell that compiles
-is guaranteed: every room walkable from the first load door (list the main way in first; it is
-marked `main` and is where a visitor arrives); load doors face solid and never open onto a stair,
-a hole, a pool or a hall's air; every stair has its foot, hole and landing; every hall stands on
-its own floor; the storeys the exterior shows match its footprint and door bays; every piece on
-its lattice, none doubled.
+is guaranteed:
+
+- every room can be walked to from the main door;
+- load doors face solid and never open onto a stair, a hole, a pool or a hall's air;
+- every stair has its foot, its head and a landing;
+- every hall stands on its own floor;
+- the storeys the exterior shows match its footprint and door bays;
+- every piece is on its lattice and none is doubled.
 
 Written to `<work>`:
 
@@ -188,9 +194,10 @@ python3 tools/make_viewer.py <work> <work>/walk
 python3 -m http.server 8766 -d <work>/walk
 ```
 
-A first-person viewer: WASD and mouse, stairs and walls are solid, `E` at a door between two cells
-takes you through it, and Overview shows each level cut open. The folder is static (`.html .js
-.json .webp`), so it can be published as it is for someone else to review.
+A first-person viewer, for a desk or a phone: you start at a cell's main door, stairs, walls and
+parapets are solid, a door between two cells takes you through it, and Overview shows each level
+cut open. The folder is static (`.html .js .json .webp`), so it can be published as it is for
+someone else to review.
 
 Take pictures and **look at them** before calling a cell done:
 
@@ -200,8 +207,10 @@ tools/render_shots.sh <work>/walk <work>/shots.txt <out dir>
 
 `shots.txt` has one `name|query` per line: `cell=<id>&cut=<level>` for a cutaway, or
 `cell=<id>&cut=all&nomark=1&cam=x,y,z&tgt=x,y,z` for a view from inside (cell units, eye 112
-above the floor). One cutaway per level and one eye-level view per cell is the least. Look for a
-door that opens onto a wall or a stair, a room with no reason to exist, a hall too dark to read.
+above the floor). One cutaway per level and one eye-level view per cell is the least; a hall also
+needs a view from its floor and one from each gallery. Look for a door that opens onto a wall or
+a stair, a room with no reason to exist, a hall that reads as a tall room and nothing more, the
+same walls in every house.
 
 ### 6. Hand over
 
@@ -223,12 +232,12 @@ door that opens onto a wall or a stair, a room with no reason to exist, a hall t
 | `MKI_Slab` | Floor and ceiling, 256 x 256 x 48: inlaid flags on top; girders, joists, stucco and a bronze lamp boss underneath | cell centre, top at floor level |
 | `MKI_Wall` + style | Inner wall skin, 256 wide, 32 deep. `MKI_Wall` is `carved`; `MKI_WallPlain`, `MKI_WallStucco`, `MKI_WallTimber`, `MKI_WallNiche` are the other styles | middle of a cell edge, face into the room |
 | `MKI_WallDoor` + style | The same skin with a 96 x 168 doorway, one per style | as the wall |
+| `MKI_WallHigh` | Upper wall of a hall: string course, glyph band, gilt lamp niche between painted fields | as the wall, on a hall's upper levels |
+| `MKI_Vault` | Corbel course: the upper wall stepping 98 into the hall under the ceiling | as the wall, on a hall's top level, its two long sides |
+| `MKI_Rail` | Gallery parapet, 54 high, a post at one end | middle of a cell edge, on the grid line |
 | `MKI_Pier` | 88 x 88 pier with bronze band and glyph capital | grid corner |
 | `MKI_Stair` | 16 steps climbing one storey inside two cells; collision is a 38-degree ramp | centre of its first cell |
 | `MKI_Door` | Plank door leaf with bronze straps; a DOOR record in game | in its doorway |
-| `MKI_WallHigh` | Upper wall of a hall: string course, glyph band, gilt lamp niche between painted fields | as the wall, on a hall's upper levels |
-| `MKI_Vault` | Corbel course: the same skin stepping 98 into the hall under the ceiling | as the wall, top level, the two long sides |
-| `MKI_Rail` | Gallery parapet, 54 high, a post at one end | middle of a cell edge, on the grid line |
 
 Cell 256, storey pitch 304 (the exterior's 256 wall and 48 roof slab), clear height 256. A wall
 skin takes 32 inside the grid line, so a `w x d` building has `(256w - 64) x (256d - 64)` of clear
@@ -242,14 +251,19 @@ wall style only when a kind of room has no look of its own.
 
 ## Changing the kit
 
-A new piece is a function in `tools/pieces_interior.py`: origin on the lattice, closed boxes
-(none of zero width, none whose face lies in another's), collision as `col_box` / `col_hull`,
-anchors, nothing coplanar with a neighbour's visible face. Teach `interior.py` where to place it.
-A new wall style is an entry in `STYLES` there and in `interior.py`, with its bands in `_lower`,
-`_field` and `_upper`; it must keep the shared outline, plinth and collision. Wall heads stop at
-278 and pier heads at 268, inside the slab above and under the top steps of a flight that lands
-over them: keep new pieces below that line too. A new material is a slot in `tools/kitlib.py` and a
-generator in `tools/textures_interior.py`; never repaint an existing slot for one settlement.
+- **A new piece** is a function in `tools/pieces_interior.py`: origin on the lattice; closed
+  boxes, none of zero width and none with a face lying in another's; collision as `col_box` /
+  `col_hull`; anchors; nothing coplanar with a neighbour's visible face. Wall heads stop at 278
+  and pier heads at 268, inside the slab above and under the top steps of a flight that lands
+  over them: keep a new piece below that line. Teach `interior.py` where to place it, and give it
+  a line in `WHAT` (`tools/to_argonia.py`) and `SNAP` (`tools/make_manifest.py`). The viewer
+  loads whatever the kit holds.
+- **A new wall style** is an entry in `STYLES` in `tools/pieces_interior.py` and in
+  `tools/interior.py`, drawn in `_lower`, `_field` and `_upper`. It keeps the shared outline,
+  plinth and collision, so it backs every other style. Add its row to the style table in step 2.
+- **A new material** is a slot in `tools/kitlib.py` and a generator in
+  `tools/textures_interior.py`. Never repaint an existing slot for one settlement.
+
 Then rebuild, in this order:
 
 ```
@@ -261,6 +275,7 @@ python3 tools/make_manifest.py assets/kit
 ```
 
 `make_nif.py` writes the NIFs without a NIF library and reads each one back to check it against
-the format (`assets/kit/nif/nif_report.json`). After changing a piece, open its NIF in NifSkope
-once; if the game disagrees with a file, look first at its shader flags and its collision shape
-radius (`CONVEX_RADIUS`).
+the format (`assets/kit/nif/nif_report.json`). Then recompile a settlement, run its sealed-room
+test and walk it: a wall piece whose mesh lost a part shows up there as a leak. After changing a
+piece, open its NIF in NifSkope once; if the game disagrees with a file, look first at its shader
+flags and its collision shape radius (`CONVEX_RADIUS`).
