@@ -41,6 +41,9 @@ The kit, its tools and the recipe for new interiors are the skill
   inside the plaza terrace and has no massing outside; it stays listed in `plan.json` as an
   interior-only room. See `HANDOFF_EXTERIOR.md` for what was changed in the exterior's files.
 
+The two exterior door bays: `docs/renders/interiors/exterior_forge_store_door.jpg` and
+`exterior_market_undercroft_door.jpg`.
+
 Renders: [`docs/renders/interiors/`](../../docs/renders/interiors). Viewer:
 `python3 -m http.server 8766 -d viewer`, then open `http://localhost:8766` (cell list, level cutaway,
 markers, walk mode, kit view).
@@ -123,7 +126,11 @@ Read from that repository's own documents, not tried there:
   cell as such rows (`space`, `pos`, `rot_z` in radians clockwise, `base`, `kind`, `why`), with the
   door pairs and light places beside them, and `argonia/bases.json` lists the six bases to register
   first. `base` is the piece's editor id until that project gives each a form id. The row shape
-  was read from that project's documents and one of its place files; it has not been run there.
+  was read from that project's documents and one of its place files. Checked with that project's
+  own room code (`tools/check_with_argonia.py`): every row laid by its `kit.world_tris`, then its
+  sealed-room test `kit.leaks` from every floor cell of every level; no cell leaks
+  (`argonia/sealed_check.json`; the pyramid on LOD meshes). The full `draft add` and plugin build
+  were not run: they need that project's source bundles, which are not in its repository.
 - Not walked in the game. The stair is a 37.9-degree ramp in collision (16 steps of 19 drawn over
   it), inside the 45-degree walkable angle.
 - `temple_pyramid` is about 506,000 triangles in one cell, kept whole so its three stairs stay

@@ -51,8 +51,8 @@ your way; the interiors only need a door bay at the same place.
 - `project/viewer/layout.json` was regenerated (1100 refs). It is a generated file: if our
   branches conflict on it, keep either side and run `layout.py` again.
 
-Not checked closely: how the turned door piece's outer trim reads against the plain wall bays
-beside it. It stands 14 units proud of them inside the hall.
+Looked at in close renders (`docs/renders/interiors/exterior_*_door.jpg`): leaf, frame and
+frieze read as a doorway facing into the hall; the frame stands 14 units proud of the plain bays.
 
 ## 4. Optional: a door into the pyramid
 
