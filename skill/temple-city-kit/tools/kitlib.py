@@ -556,6 +556,60 @@ def _fix_cut_faces(ob, ref):
     bm.to_mesh(ob.data); bm.free()
 
 
+RELIEF = {}   # material index -> (height array 0..1, depth units); set by build_kit from *_h.png
+
+
+def load_relief(texdir):
+    import numpy as _np
+    from PIL import Image as _Im
+    p = os.path.join(texdir, "accent_h.png")
+    if os.path.exists(p):
+        RELIEF[ACC] = (_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 7.0)
+
+
+def _relief_faces(ob, cell=1.9):
+    """Real carved relief: subdivide every relief-material face into a fine grid and push the
+    vertices in by (1 - height) * depth, sampling the texture's own height map through the
+    face UVs, so painted design and geometry coincide. Face borders stay put (watertight)."""
+    if not RELIEF:
+        return
+    import numpy as _np
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    uvl = bm.loops.layers.uv.active
+    for mi, (hm, depth) in RELIEF.items():
+        faces = [f for f in bm.faces if f.material_index == mi and len(f.verts) == 4 and f.calc_area() > 200]
+        for f in faces:
+            if not f.is_valid:
+                continue
+            nrm = f.normal.copy()
+            e = f.edges
+            la, lb = e[0].calc_length(), e[1].calc_length()
+            boundary = set(v.index for v in f.verts)
+            # cut counts per edge direction (opposite edges get the same count)
+            res = bmesh.ops.subdivide_edges(bm, edges=[e[0], e[2]], cuts=max(1, int(la / cell)), use_grid_fill=True)
+            new_faces = [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace)] or [f]
+            inner = [g for g in res["geom_inner"] if isinstance(g, bmesh.types.BMEdge)]
+            if inner:
+                bmesh.ops.subdivide_edges(bm, edges=inner, cuts=max(1, int(lb / cell)), use_grid_fill=True)
+        bm.faces.ensure_lookup_table()
+        H_, W_ = hm.shape
+        moved = {}
+        for f in bm.faces:
+            if f.material_index != mi:
+                continue
+            for l in f.loops:
+                v = l.vert
+                if v.index in moved or any(g.material_index != mi for g in v.link_faces):
+                    continue
+                u, w = l[uvl].uv
+                col = int((u % 1) * (W_ - 1)); row = int((1 - (w % 1)) * (H_ - 1))
+                moved[v.index] = (v, f.normal.copy(), (1 - hm[row, col]) * depth)
+        for v, n_, d in moved.values():
+            v.co -= n_ * d
+    bm.normal_update()
+    bm.to_mesh(ob.data); bm.free()
+
+
 def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=None):
     objs = []
     for i, bm in enumerate(b.parts):
@@ -584,6 +638,8 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
         apply_boolean(base, cut, "DIFFERENCE")
         remove_islands(base, w.get("min_island", 14))
         _fix_cut_faces(base, ref)
+    if not lod:
+        _relief_faces(base)
     bpy.context.view_layer.objects.active = base
     t = base.modifiers.new("T", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="T")

@@ -39,6 +39,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 mats = kitlib.make_materials(os.path.abspath(a.tex))
 jp = os.path.join(os.path.abspath(a.tex), "joints.json")
 JOINTS = json.load(open(jp)) if os.path.exists(jp) else None
+kitlib.load_relief(os.path.abspath(a.tex))
 for idx, (name, spec) in enumerate(kitlib.REGISTRY.items()):
     if only and name not in only:
         continue

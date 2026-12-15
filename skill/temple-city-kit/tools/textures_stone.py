@@ -60,9 +60,30 @@ def normal_map(h, strength):
     return ((n * .5 + .5) * 255).clip(0, 255).astype(np.uint8)
 
 
+# Limestone grade: the kit targets weathered grey limestone (see reference: cool grey with a faint
+# warm cast, light values). Applied to every stone material after generation.
+STONE_GRADE = {"sat": .5, "gain": 1.12, "tint": (0.99, 1.0, 1.02)}
+STONE = {"masonry", "paving", "trim", "roofcap", "monolith", "accent"}
+
+
+def grade(rgb, name):
+    if name not in STONE:
+        return rgb
+    lum = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
+    k = STONE_GRADE["sat"] if name != "accent" else .75     # keep a little of the glyph's paint
+    out = (lum + (rgb - lum) * k) * STONE_GRADE["gain"] * np.array(STONE_GRADE["tint"])
+    return out
+
+
 def save(name, rgb, h, strength):
+    rgb = grade(rgb, name)
     Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(os.path.join(OUT, name + ".png"))
     Image.fromarray(normal_map(h, strength)).save(os.path.join(OUT, name + "_n.png"))
+    if name in RELIEF:                                  # height map, displaced into geometry
+        Image.fromarray((norm01(h) * 255).astype(np.uint8)).save(os.path.join(OUT, name + "_h.png"))
+
+
+RELIEF = {"accent"}
 
 
 def bond(n, rows, minw, maxw, seed):
@@ -119,7 +140,8 @@ def stone_field(ids, table, warp, joint, bevel, seed):
     surf = noise(n, 16, seed + 5) * .3 + noise(n, 128, seed + 6, oct=3) * .2
     h = prof * (0.7 + (t[..., 0] - .5) * .2 + surf)
     pits = (noise(n, 96, seed + 7, oct=2) > .8) * .2
-    crack = np.abs(noise(n, 10, seed + 8, oct=5) - .5) < .006
+    # short, sparse fissures: thin noise isolines gated by a patchy mask so they never close into loops
+    crack = (np.abs(noise(n, 10, seed + 8, oct=5) - .5) < .005) & (noise(n, 14, seed + 9, oct=2) > .62)
     h = h - pits * prof * .6 - crack * .2 * prof
     return h, wid, prof
 
@@ -278,16 +300,15 @@ def accent():
     paint = np.array([176, 98, 40]) * (0.85 + .2 * noise(n, 32, 72))[..., None]
     teal = np.array([70, 120, 112]) * (0.85 + .2 * noise(n, 32, 76))[..., None]
     rec = np.clip(.75 - hh, 0, 1) * 1.6
-    keep = np.clip((noise(n, 48, 73, oct=3) - .45) * 3, 0, 1) * np.clip(rec, 0, 1) * .8
+    keep = np.clip((noise(n, 48, 73, oct=3) - .5) * 3, 0, 1) * np.clip(rec, 0, 1) * .45
     col = stone * (1 - keep[..., None]) + paint * keep[..., None]
     ik = np.zeros((n, n), bool); ik[int(.15 * n):int(.39 * n), int(.63 * n):int(.85 * n)] = True
     tk = ik & (hh > .5) & (hh < .65)
     col[tk] = (teal * .7 + col * .3)[tk]
-    col *= (0.78 + .3 * hh)[..., None]
-    grime = np.clip(1 - blur(h, 6) * 1.3, 0, 1) * .5
-    col = mix(col, grime, (60, 56, 46))
-    col *= np.clip(blur(h, 3) * .7 + .55, .45, 1.1)[..., None]
-    return col, h, 9.0
+    col *= (0.9 + .14 * hh)[..., None]          # geometry carries the relief now: light baked AO only
+    grime = np.clip(1 - blur(h, 6) * 1.3, 0, 1) * .18
+    col = mix(col, grime, (70, 66, 56))
+    return col, h, 4.0
 
 
 def wood():

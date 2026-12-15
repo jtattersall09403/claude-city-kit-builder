@@ -58,7 +58,7 @@
    0.66,
    3.66
   ],
-  "tris": 6758,
+  "tris": 8438,
   "tris_lod": 80,
   "collision_hulls": 1,
   "desc": "Wall bay 256x256x32: plinth, end pilasters, moulding, carved frieze, 14u cornice, ochre glyph roundel. Outer face y=0 faces -Y."
@@ -90,7 +90,7 @@
    1.2,
    3.66
   ],
-  "tris": 4808,
+  "tris": 16968,
   "tris_lod": 60,
   "collision_hulls": 2,
   "desc": "Square pier: base, shaft, mask-carved capital block (Accent on 4 sides), abacus."
