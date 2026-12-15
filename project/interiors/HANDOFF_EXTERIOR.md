@@ -44,6 +44,13 @@ a building at the same `x0,y0` the proposal is dropped and yours is used.
 `MK_WallDoor` has its door on its outer face, so on a pavilion's walled side it must be turned to
 face into the pavilion.
 
+## 3b. `layout.py` does not run on its own at the moment
+
+`project/tools/layout.py` looks for `sockets.json` at `project/skill/temple-city-kit/...` (one
+`..` too few), finds nothing, and then fails with `KeyError: 'MK_WallDoor'` at the first door.
+The path should climb two levels: `os.path.join(here, "..", "..", "skill", ...)`. The interior
+tool works round it by loading the kit's `sockets.json` itself, so nothing here is blocked.
+
 ## 4. Optional: a door into the pyramid
 
 `temple_pyramid` has a load door on the south wall of its pool hall that pairs with a third door in

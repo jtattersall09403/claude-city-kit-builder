@@ -144,6 +144,8 @@ one piece in NifSkope or the Creation Kit before trusting a new build**, and say
 over if nobody has. Values to look at first if the game disagrees: convex radius (0.02), the
 empty filter list entries of the bhkListShape, shader flags (0x82400301 / 0x8001).
 
-The skill does not write plugin records. The steps from the files to a playable cell are listed in
+`tools/to_argonia.py <cells dir> <out dir>` writes each cell as the placement rows the
+`skyrim-argonia` project's place tools take (see its docstring); that project's build makes the
+records and the navmesh. The skill itself does not write plugin records. The steps from the files to a playable cell are listed in
 `project/interiors/README.md` of the repository this skill came with. The CSV gives both
 counter-clockwise and Skyrim (clockwise) Z rotations.

@@ -1,0 +1,290 @@
+{
+ "space": "MKIForgeStore",
+ "name": "Forge back room",
+ "rows": [
+  {
+   "key": "forge_store.0",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    384.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "forge_store.1",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    384.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "forge_store.2",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: wall skin with doorway, level 0"
+  },
+  {
+   "key": "forge_store.3",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKIForgeStore",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: door leaf, level 0"
+  },
+  {
+   "key": "forge_store.4",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    384.0,
+    512.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Forge back room: wall skin, level 0"
+  },
+  {
+   "key": "forge_store.5",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    256.0,
+    384.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Forge back room: wall skin, level 0"
+  },
+  {
+   "key": "forge_store.6",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    640.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "forge_store.7",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    640.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "forge_store.8",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    640.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: wall skin, level 0"
+  },
+  {
+   "key": "forge_store.9",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    640.0,
+    512.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Forge back room: wall skin, level 0"
+  },
+  {
+   "key": "forge_store.10",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    768.0,
+    384.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Forge back room: wall skin, level 0"
+  },
+  {
+   "key": "forge_store.11",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    256,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: pier at a grid corner, level 0"
+  },
+  {
+   "key": "forge_store.12",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    256,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: pier at a grid corner, level 0"
+  },
+  {
+   "key": "forge_store.13",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    512,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: pier at a grid corner, level 0"
+  },
+  {
+   "key": "forge_store.14",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    512,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: pier at a grid corner, level 0"
+  },
+  {
+   "key": "forge_store.15",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    768,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: pier at a grid corner, level 0"
+  },
+  {
+   "key": "forge_store.16",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIForgeStore",
+   "pos": [
+    768,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Forge back room: pier at a grid corner, level 0"
+  }
+ ],
+ "doors": [
+  {
+   "space": "MKIForgeStore",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    384.0,
+    352.0,
+    0
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-11.5,-2.5",
+    "side": "S",
+    "bay": 0,
+    "pos": [
+     -2816.0,
+     -640.0,
+     243.2
+    ],
+    "rot_z": 3.1416
+   }
+  }
+ ],
+ "lights": [
+  {
+   "space": "MKIForgeStore",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKIForgeStore",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    472,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "A"
+  },
+  {
+   "space": "MKIForgeStore",
+   "fixture": "ceiling_light",
+   "pos": [
+    384.0,
+    384.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  }
+ ]
+}

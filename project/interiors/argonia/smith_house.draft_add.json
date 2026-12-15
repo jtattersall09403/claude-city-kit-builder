@@ -1,0 +1,802 @@
+{
+ "space": "MKISmithHouse",
+ "name": "Smith's house",
+ "rows": [
+  {
+   "key": "smith_house.0",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    128.0,
+    384.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "smith_house.1",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    128.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "smith_house.2",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    128.0,
+    256.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.3",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    0.0,
+    384.0,
+    -304
+   ],
+   "rot_z": 1.5708,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.4",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    384.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "smith_house.5",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    256.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.6",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    384.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "smith_house.7",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    256.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.8",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768.0,
+    384.0,
+    -304
+   ],
+   "rot_z": 4.7124,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.9",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    128.0,
+    640.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "smith_house.10",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    128.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "smith_house.11",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    128.0,
+    768.0,
+    -304
+   ],
+   "rot_z": 3.1416,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.12",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    0.0,
+    640.0,
+    -304
+   ],
+   "rot_z": 1.5708,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.13",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    640.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "smith_house.14",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    768.0,
+    -304
+   ],
+   "rot_z": 3.1416,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.15",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    640.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "smith_house.16",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    768.0,
+    -304
+   ],
+   "rot_z": 3.1416,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.17",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768.0,
+    640.0,
+    -304
+   ],
+   "rot_z": 4.7124,
+   "why": "Smith's house: wall skin, level -1"
+  },
+  {
+   "key": "smith_house.18",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "smith_house.19",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "smith_house.20",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: wall skin, level 0"
+  },
+  {
+   "key": "smith_house.21",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    256.0,
+    384.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Smith's house: wall skin, level 0"
+  },
+  {
+   "key": "smith_house.22",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "smith_house.23",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "smith_house.24",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: wall skin with doorway, level 0"
+  },
+  {
+   "key": "smith_house.25",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: door leaf, level 0"
+  },
+  {
+   "key": "smith_house.26",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768.0,
+    384.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Smith's house: wall skin, level 0"
+  },
+  {
+   "key": "smith_house.27",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "smith_house.28",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    384.0,
+    768.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Smith's house: wall skin, level 0"
+  },
+  {
+   "key": "smith_house.29",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    256.0,
+    640.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Smith's house: wall skin, level 0"
+  },
+  {
+   "key": "smith_house.30",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "smith_house.31",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "smith_house.32",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    768.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Smith's house: wall skin, level 0"
+  },
+  {
+   "key": "smith_house.33",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768.0,
+    640.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Smith's house: wall skin, level 0"
+  },
+  {
+   "key": "smith_house.34",
+   "base": "MKI_Stair",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    128.0,
+    640.0,
+    -304
+   ],
+   "rot_z": 1.5708,
+   "why": "Smith's house: stair flight, level -1"
+  },
+  {
+   "key": "smith_house.35",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    0,
+    256,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.36",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    0,
+    512,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.37",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    0,
+    768,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.38",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    256,
+    256,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.39",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    256,
+    768,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.40",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    512,
+    256,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.41",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    512,
+    768,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.42",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768,
+    256,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.43",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768,
+    512,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.44",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768,
+    768,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level -1"
+  },
+  {
+   "key": "smith_house.45",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    256,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  },
+  {
+   "key": "smith_house.46",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    256,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  },
+  {
+   "key": "smith_house.47",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    256,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  },
+  {
+   "key": "smith_house.48",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    512,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  },
+  {
+   "key": "smith_house.49",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    512,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  },
+  {
+   "key": "smith_house.50",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  },
+  {
+   "key": "smith_house.51",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  },
+  {
+   "key": "smith_house.52",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKISmithHouse",
+   "pos": [
+    768,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Smith's house: pier at a grid corner, level 0"
+  }
+ ],
+ "doors": [
+  {
+   "space": "MKISmithHouse",
+   "pos": [
+    640.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    640.0,
+    352.0,
+    0
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-11.5,-1.5",
+    "side": "S",
+    "bay": 1,
+    "pos": [
+     -2560.0,
+     -384.0,
+     243.2
+    ],
+    "rot_z": 3.1416
+   }
+  }
+ ],
+ "lights": [
+  {
+   "space": "MKISmithHouse",
+   "fixture": "sconce",
+   "pos": [
+    256,
+    296,
+    -154
+   ],
+   "rot_z": 0.0,
+   "room": "K"
+  },
+  {
+   "space": "MKISmithHouse",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    296,
+    -154
+   ],
+   "rot_z": 0.0,
+   "room": "K"
+  },
+  {
+   "space": "MKISmithHouse",
+   "fixture": "sconce",
+   "pos": [
+    728,
+    512,
+    -154
+   ],
+   "rot_z": 4.7124,
+   "room": "K"
+  },
+  {
+   "space": "MKISmithHouse",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKISmithHouse",
+   "fixture": "sconce",
+   "pos": [
+    728,
+    512,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "A"
+  },
+  {
+   "space": "MKISmithHouse",
+   "fixture": "ceiling_light",
+   "pos": [
+    384.0,
+    384.0,
+    -50
+   ],
+   "rot_z": 0.0,
+   "room": "K"
+  },
+  {
+   "space": "MKISmithHouse",
+   "fixture": "ceiling_light",
+   "pos": [
+    384.0,
+    384.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  }
+ ]
+}

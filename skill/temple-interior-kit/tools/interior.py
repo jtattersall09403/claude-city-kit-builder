@@ -15,7 +15,7 @@ A spec is a small JSON map of rooms on the 256u grid (see SPEC FORMAT in SKILL.m
 derives every wall, pier, slab, stair and door leaf from it, so a layout can never be un-snapped.
 No Blender needed: this file is plain Python.
 """
-import json, os, sys, csv, math, runpy, tempfile
+import json, os, sys, csv, math, runpy, tempfile, ast
 from collections import defaultdict, deque
 
 CELL, PITCH, PLINTH = 256, 304, 0.2
@@ -45,7 +45,21 @@ def extract(layout_py, out_json):
     sys.argv = [layout_py, os.path.join(tmp, "layout.json")]
     sys.setprofile(prof)
     try:
-        runpy.run_path(layout_py, run_name="__main__")
+        # Run the script one top-level statement at a time, so that a SOCKETS table the script
+        # failed to find (it looks beside itself) can be filled from the kit before it is used.
+        src = open(layout_py).read()
+        g = {"__name__": "__main__", "__file__": os.path.abspath(layout_py)}
+        for node in ast.parse(src, layout_py).body:
+            exec(compile(ast.Module([node], []), layout_py, "exec"), g)
+            if g.get("SOCKETS") == {}:
+                d = os.path.dirname(os.path.abspath(layout_py))
+                for _ in range(4):
+                    f = os.path.join(d, "skill", "temple-city-kit", "assets", "kit", "sockets.json")
+                    if os.path.exists(f):
+                        g["SOCKETS"].update(json.load(open(f)))
+                        print("note: layout script did not find its sockets.json; used", os.path.relpath(f))
+                        break
+                    d = os.path.dirname(d)
     finally:
         sys.setprofile(None); sys.argv = argv; os.chdir(cwd)
     for r in recs:

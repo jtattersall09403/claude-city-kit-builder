@@ -1,0 +1,38 @@
+{
+ "MKI_Door": {
+  "editor_id": "MKI_Door",
+  "kind": "door",
+  "model": "mki/mki_door.nif",
+  "what": "door leaf"
+ },
+ "MKI_Pier": {
+  "editor_id": "MKI_Pier",
+  "kind": "static",
+  "model": "mki/mki_pier.nif",
+  "what": "pier at a grid corner"
+ },
+ "MKI_Slab": {
+  "editor_id": "MKI_Slab",
+  "kind": "static",
+  "model": "mki/mki_slab.nif",
+  "what": "floor / ceiling slab"
+ },
+ "MKI_Stair": {
+  "editor_id": "MKI_Stair",
+  "kind": "static",
+  "model": "mki/mki_stair.nif",
+  "what": "stair flight"
+ },
+ "MKI_Wall": {
+  "editor_id": "MKI_Wall",
+  "kind": "static",
+  "model": "mki/mki_wall.nif",
+  "what": "wall skin"
+ },
+ "MKI_WallDoor": {
+  "editor_id": "MKI_WallDoor",
+  "kind": "static",
+  "model": "mki/mki_walldoor.nif",
+  "what": "wall skin with doorway"
+ }
+}

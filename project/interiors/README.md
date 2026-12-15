@@ -66,6 +66,7 @@ T=../../skill/temple-interior-kit/tools
 python3 $T/interior.py extract ../tools/layout.py buildings.json
 python3 $T/interior.py plan buildings.json plan.json specs
 python3 $T/interior.py compile specs . --buildings buildings.json
+python3 $T/to_argonia.py cells argonia
 $T/render_shots.sh viewer shots.txt ../../docs/renders/interiors   # then convert the PNGs to JPEG
 ```
 
@@ -107,10 +108,18 @@ Read from that repository's own documents, not tried there:
 
 - The NIF files were written by `make_nif.py` and read back by its own parser, but never opened
   in NifSkope, the Creation Kit or the game: none of those run here. Open one before a bulk import.
-- No plugin records (STAT, DOOR, CELL, REFR): the placements and doors are CSV and JSON.
+- No plugin records and no navmesh are written here, on purpose: `skyrim-argonia` writes both in
+  its own build from placement rows (its `place-kit-rooms` skill: rows of `draft.add`, then "the
+  build meshes its navmesh from the pieces laid"). `argonia/<cell>.draft_add.json` holds every
+  cell as such rows (`space`, `pos`, `rot_z` in radians clockwise, `base`, `kind`, `why`), with the
+  door pairs and light places beside them, and `argonia/bases.json` lists the six bases to register
+  first. `base` is the piece's editor id until that project gives each a form id. The row shape
+  was read from that project's documents and one of its place files; it has not been run there.
 - Not tried in the game. Stair pitch is 38 degrees with a ramp as collision; walkability is by
   design, not by test.
-- `temple_pyramid` is about 506,000 triangles in one cell. `interior_markers.csv` carries a
+- `temple_pyramid` is about 506,000 triangles in one cell, kept whole so its three stairs stay
+  walkable without load screens. By level: 195k, 164k, 89k, 52k; no one room is more than a part
+  of a level. `interior_markers.csv` carries a
   `room_bound` box for every room and a `portal` for every opening and stair hole, so the engine
   draws only the rooms in view once those are placed as room markers and portals.
 - The light wells are closed boxes with a marker; the sun-beam effect and the bright pane are for

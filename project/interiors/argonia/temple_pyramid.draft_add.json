@@ -1,0 +1,5361 @@
+{
+ "space": "MKITemplePyramid",
+ "name": "Summit temple and the chambers inside the pyramid",
+ "rows": [
+  {
+   "key": "temple_pyramid.0",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.1",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.2",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.3",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256.0,
+    384.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.4",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.5",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.6",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 0"
+  },
+  {
+   "key": "temple_pyramid.7",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: door leaf, level 0"
+  },
+  {
+   "key": "temple_pyramid.8",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.9",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.10",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.11",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.12",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.13",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.14",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.15",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.16",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.17",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.18",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.19",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.20",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    384.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.21",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    384.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.22",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.23",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048.0,
+    384.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.24",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.25",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.26",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256.0,
+    640.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.27",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.28",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.29",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.30",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.31",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.32",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    640.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.33",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.34",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048.0,
+    640.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.35",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    896.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.36",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    896.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.37",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256.0,
+    896.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.38",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    896.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.39",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    896.0,
+    -48
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "temple_pyramid.40",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    896.0,
+    -48
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "temple_pyramid.41",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    768.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.42",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024.0,
+    896.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.43",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280.0,
+    896.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.44",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    896.0,
+    -48
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "temple_pyramid.45",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    896.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.46",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    896.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.47",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    896.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.48",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048.0,
+    896.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.49",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1152.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.50",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.51",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256.0,
+    1152.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.52",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1152.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.53",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1152.0,
+    -48
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "temple_pyramid.54",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1152.0,
+    -48
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "temple_pyramid.55",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1280.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.56",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.57",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.58",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1152.0,
+    -48
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level -1"
+  },
+  {
+   "key": "temple_pyramid.59",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1152.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.60",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1152.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.61",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.62",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048.0,
+    1152.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.63",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.64",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.65",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.66",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.67",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.68",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 0"
+  },
+  {
+   "key": "temple_pyramid.69",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.70",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.71",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.72",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 0"
+  },
+  {
+   "key": "temple_pyramid.73",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.74",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.75",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.76",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 0"
+  },
+  {
+   "key": "temple_pyramid.77",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.78",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.79",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.80",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.81",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.82",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.83",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.84",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    384.0,
+    1792.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.85",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.86",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.87",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.88",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 0"
+  },
+  {
+   "key": "temple_pyramid.89",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1792.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.90",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.91",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.92",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.93",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.94",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1792.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.95",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.96",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.97",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1536.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.98",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1792.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.99",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.100",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.101",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1664.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.102",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 0"
+  },
+  {
+   "key": "temple_pyramid.103",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1792.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.104",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.105",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.106",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.107",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1792.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.108",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.109",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.110",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.111",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 0"
+  },
+  {
+   "key": "temple_pyramid.112",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1792.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.113",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.114",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "temple_pyramid.115",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1664.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.116",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1536.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.117",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1920.0,
+    1792.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.118",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048.0,
+    1664.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 0"
+  },
+  {
+   "key": "temple_pyramid.119",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.120",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    640.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.121",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    512.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.122",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    768.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.123",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512.0,
+    640.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.124",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.125",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    512.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.126",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    768.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 1"
+  },
+  {
+   "key": "temple_pyramid.127",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.128",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    512.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.129",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    768.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.130",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280.0,
+    640.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.131",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.132",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    512.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.133",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280.0,
+    640.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.134",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.135",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    640.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.136",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    512.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.137",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792.0,
+    640.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.138",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    896.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.139",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    896.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.140",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    768.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.141",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512.0,
+    896.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.142",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    896.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.143",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    768.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 1"
+  },
+  {
+   "key": "temple_pyramid.144",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024.0,
+    896.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.145",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    896.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.146",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280.0,
+    896.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.147",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    896.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.148",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    896.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.149",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792.0,
+    896.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.150",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1152.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.151",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.152",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.153",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.154",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.155",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.156",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.157",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1152.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.158",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792.0,
+    1152.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.159",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.160",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.161",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1536.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.162",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.163",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.164",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1536.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.165",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.166",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1280.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.167",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1536.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.168",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.169",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1536.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.170",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "temple_pyramid.171",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.172",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1664.0,
+    1536.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.173",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792.0,
+    1408.0,
+    304
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 1"
+  },
+  {
+   "key": "temple_pyramid.174",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    640.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.175",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    640.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.176",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    512.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.177",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    768.0,
+    608
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.178",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    640.0,
+    608
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.179",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    640.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.180",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    640.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.181",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    512.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.182",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    768.0,
+    608
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 2"
+  },
+  {
+   "key": "temple_pyramid.183",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    640.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.184",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    640.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.185",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    512.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.186",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    768.0,
+    608
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.187",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    640.0,
+    608
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.188",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    896.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.189",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    768.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.190",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    896.0,
+    608
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.191",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    896.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.192",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    768.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 2"
+  },
+  {
+   "key": "temple_pyramid.193",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    768.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.194",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    896.0,
+    608
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.195",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1152.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.196",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    1152.0,
+    608
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.197",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1152.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.198",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1152.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.199",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    1152.0,
+    608
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.200",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.201",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1408.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.202",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1536.0,
+    608
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.203",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.204",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.205",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1408.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.206",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1536.0,
+    608
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.207",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "temple_pyramid.208",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1408.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.209",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1536.0,
+    608
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.210",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 2"
+  },
+  {
+   "key": "temple_pyramid.211",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    896.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.212",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    896.0,
+    1216
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 4"
+  },
+  {
+   "key": "temple_pyramid.213",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 3"
+  },
+  {
+   "key": "temple_pyramid.214",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: door leaf, level 3"
+  },
+  {
+   "key": "temple_pyramid.215",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    896.0,
+    912
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 3"
+  },
+  {
+   "key": "temple_pyramid.216",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    896.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.217",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    896.0,
+    1216
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 4"
+  },
+  {
+   "key": "temple_pyramid.218",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 3"
+  },
+  {
+   "key": "temple_pyramid.219",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: door leaf, level 3"
+  },
+  {
+   "key": "temple_pyramid.220",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    896.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.221",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    896.0,
+    1216
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 4"
+  },
+  {
+   "key": "temple_pyramid.222",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 3"
+  },
+  {
+   "key": "temple_pyramid.223",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: door leaf, level 3"
+  },
+  {
+   "key": "temple_pyramid.224",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    896.0,
+    912
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 3"
+  },
+  {
+   "key": "temple_pyramid.225",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1152.0,
+    1216
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 4"
+  },
+  {
+   "key": "temple_pyramid.226",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1280.0,
+    912
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 3"
+  },
+  {
+   "key": "temple_pyramid.227",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768.0,
+    1152.0,
+    912
+   ],
+   "rot_z": 1.5708,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 3"
+  },
+  {
+   "key": "temple_pyramid.228",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1152.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.229",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1152.0,
+    1216
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 4"
+  },
+  {
+   "key": "temple_pyramid.230",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1280.0,
+    912
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin with doorway, level 3"
+  },
+  {
+   "key": "temple_pyramid.231",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1280.0,
+    912
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: door leaf, level 3"
+  },
+  {
+   "key": "temple_pyramid.232",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1152.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 3"
+  },
+  {
+   "key": "temple_pyramid.233",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1152.0,
+    1216
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: floor / ceiling slab, level 4"
+  },
+  {
+   "key": "temple_pyramid.234",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    1280.0,
+    912
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 3"
+  },
+  {
+   "key": "temple_pyramid.235",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536.0,
+    1152.0,
+    912
+   ],
+   "rot_z": 4.7124,
+   "why": "Summit temple and the chambers inside the pyramid: wall skin, level 3"
+  },
+  {
+   "key": "temple_pyramid.236",
+   "base": "MKI_Stair",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    1408.0,
+    608
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: stair flight, level 2"
+  },
+  {
+   "key": "temple_pyramid.237",
+   "base": "MKI_Stair",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: stair flight, level 1"
+  },
+  {
+   "key": "temple_pyramid.238",
+   "base": "MKI_Stair",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    1408.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Summit temple and the chambers inside the pyramid: stair flight, level 0"
+  },
+  {
+   "key": "temple_pyramid.239",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.240",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.241",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.242",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256,
+    1024,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.243",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256,
+    1280,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.244",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.245",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    256,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.246",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.247",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.248",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.249",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.250",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.251",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.252",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1280,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.253",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.254",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.255",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.256",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.257",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.258",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.259",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.260",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.261",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.262",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.263",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.264",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1280,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.265",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.266",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.267",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.268",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.269",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.270",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.271",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.272",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.273",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048,
+    1024,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.274",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048,
+    1280,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.275",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048,
+    1536,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.276",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    2048,
+    1792,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 0"
+  },
+  {
+   "key": "temple_pyramid.277",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    512,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.278",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    768,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.279",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    1024,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.280",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    1280,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.281",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    512,
+    1536,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.282",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    512,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.283",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    768,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.284",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1536,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.285",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    512,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.286",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    768,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.287",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    1024,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.288",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    1280,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.289",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    1536,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.290",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    512,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.291",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    768,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.292",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    1024,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.293",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    1280,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.294",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    1536,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.295",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    512,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.296",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1536,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.297",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    512,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.298",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    768,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.299",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    1024,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.300",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    1280,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.301",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1792,
+    1536,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 1"
+  },
+  {
+   "key": "temple_pyramid.302",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    512,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.303",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    768,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.304",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1024,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.305",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1280,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.306",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1536,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.307",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    512,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.308",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    768,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.309",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    1536,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.310",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    512,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.311",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    768,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.312",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    1536,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.313",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    512,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.314",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    768,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.315",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1024,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.316",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1280,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.317",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1536,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 2"
+  },
+  {
+   "key": "temple_pyramid.318",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    768,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.319",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1024,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.320",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    768,
+    1280,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.321",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    768,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.322",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1024,
+    1280,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.323",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    768,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.324",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1280,
+    1280,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.325",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    768,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.326",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1024,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  },
+  {
+   "key": "temple_pyramid.327",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKITemplePyramid",
+   "pos": [
+    1536,
+    1280,
+    912
+   ],
+   "rot_z": 0.0,
+   "why": "Summit temple and the chambers inside the pyramid: pier at a grid corner, level 3"
+  }
+ ],
+ "doors": [
+  {
+   "space": "MKITemplePyramid",
+   "pos": [
+    640.0,
+    256.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    640.0,
+    352.0,
+    0
+   ],
+   "to": "shrine#shrine_to_pyramid"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "pos": [
+    896.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    896.0,
+    864.0,
+    912
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-1.5,9",
+    "side": "S",
+    "bay": 0,
+    "pos": [
+     -256.0,
+     2304,
+     1203.2
+    ],
+    "rot_z": 3.1416
+   }
+  },
+  {
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    1152.0,
+    864.0,
+    912
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-1.5,9",
+    "side": "S",
+    "bay": 1,
+    "pos": [
+     0.0,
+     2304,
+     1203.2
+    ],
+    "rot_z": 3.1416
+   }
+  },
+  {
+   "space": "MKITemplePyramid",
+   "pos": [
+    1408.0,
+    768.0,
+    912
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    1408.0,
+    864.0,
+    912
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-1.5,9",
+    "side": "S",
+    "bay": 2,
+    "pos": [
+     256.0,
+     2304,
+     1203.2
+    ],
+    "rot_z": 3.1416
+   }
+  },
+  {
+   "space": "MKITemplePyramid",
+   "pos": [
+    1152.0,
+    1280.0,
+    912
+   ],
+   "rot_z": 3.1416,
+   "arrival": [
+    1152.0,
+    1184.0,
+    912
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-1.5,9",
+    "side": "N",
+    "bay": 1,
+    "pos": [
+     0.0,
+     2816,
+     1203.2
+    ],
+    "rot_z": 0.0
+   }
+  }
+ ],
+ "lights": [
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "skylight",
+   "pos": [
+    1152.0,
+    896.0,
+    556
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "skylight",
+   "pos": [
+    1152.0,
+    1152.0,
+    556
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "skylight",
+   "pos": [
+    1152.0,
+    1664.0,
+    556
+   ],
+   "rot_z": 0.0,
+   "room": "T"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    296,
+    512,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    296,
+    768,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    296,
+    1024,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    296,
+    1280,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    1576,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "U"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    1752,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "U"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    552,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    472,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    808,
+    512,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    728,
+    512,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    808,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    728,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    808,
+    768,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    728,
+    768,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    808,
+    1280,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    1576,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "T"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    1496,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    1752,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "T"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    1576,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "T"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    1496,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    1752,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "T"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    552,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    472,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1576,
+    512,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1496,
+    512,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    808,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    728,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1576,
+    768,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1496,
+    768,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    1320,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    1240,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1576,
+    1280,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1496,
+    1280,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    1496,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1792,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1792,
+    1576,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "V"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1792,
+    1496,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1792,
+    1752,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "V"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    2008,
+    512,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    2008,
+    768,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    2008,
+    1024,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    2008,
+    1280,
+    150
+   ],
+   "rot_z": 4.7124,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    552,
+    454
+   ],
+   "rot_z": 0.0,
+   "room": "S"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    808,
+    454
+   ],
+   "rot_z": 0.0,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    728,
+    454
+   ],
+   "rot_z": 3.1416,
+   "room": "S"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    1496,
+    454
+   ],
+   "rot_z": 3.1416,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    552,
+    454
+   ],
+   "rot_z": 0.0,
+   "room": "S"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    728,
+    454
+   ],
+   "rot_z": 3.1416,
+   "room": "S"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    984,
+    1024,
+    454
+   ],
+   "rot_z": 4.7124,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    1496,
+    454
+   ],
+   "rot_z": 3.1416,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    1496,
+    454
+   ],
+   "rot_z": 3.1416,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1536,
+    1496,
+    454
+   ],
+   "rot_z": 3.1416,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1752,
+    768,
+    454
+   ],
+   "rot_z": 4.7124,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1752,
+    1024,
+    454
+   ],
+   "rot_z": 4.7124,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1752,
+    1280,
+    454
+   ],
+   "rot_z": 4.7124,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    552,
+    758
+   ],
+   "rot_z": 0.0,
+   "room": "Q"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    808,
+    758
+   ],
+   "rot_z": 0.0,
+   "room": "P"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    728,
+    758
+   ],
+   "rot_z": 3.1416,
+   "room": "Q"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    552,
+    758
+   ],
+   "rot_z": 0.0,
+   "room": "Q"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    728,
+    758
+   ],
+   "rot_z": 3.1416,
+   "room": "Q"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    1496,
+    758
+   ],
+   "rot_z": 3.1416,
+   "room": "P"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1496,
+    1280,
+    758
+   ],
+   "rot_z": 4.7124,
+   "room": "P"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1024,
+    808,
+    1062
+   ],
+   "rot_z": 0.0,
+   "room": "Z"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    808,
+    1062
+   ],
+   "rot_z": 0.0,
+   "room": "Z"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1280,
+    1240,
+    1062
+   ],
+   "rot_z": 3.1416,
+   "room": "Z"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "sconce",
+   "pos": [
+    1496,
+    1024,
+    1062
+   ],
+   "rot_z": 4.7124,
+   "room": "Z"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1152.0,
+    640.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    640.0,
+    640.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1664.0,
+    640.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1664.0,
+    1152.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "H"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    896.0,
+    1664.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "T"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    384.0,
+    1664.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "U"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1664.0,
+    1664.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "V"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1408.0,
+    1152.0,
+    558
+   ],
+   "rot_z": 0.0,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    896.0,
+    1152.0,
+    558
+   ],
+   "rot_z": 0.0,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1408.0,
+    640.0,
+    558
+   ],
+   "rot_z": 0.0,
+   "room": "R"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    896.0,
+    640.0,
+    558
+   ],
+   "rot_z": 0.0,
+   "room": "S"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1152.0,
+    1152.0,
+    862
+   ],
+   "rot_z": 0.0,
+   "room": "P"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1152.0,
+    640.0,
+    862
+   ],
+   "rot_z": 0.0,
+   "room": "Q"
+  },
+  {
+   "space": "MKITemplePyramid",
+   "fixture": "ceiling_light",
+   "pos": [
+    1152.0,
+    896.0,
+    1166
+   ],
+   "rot_z": 0.0,
+   "room": "Z"
+  }
+ ]
+}

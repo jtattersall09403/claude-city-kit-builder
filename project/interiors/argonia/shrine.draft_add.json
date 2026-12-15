@@ -1,0 +1,357 @@
+{
+ "space": "MKIShrine",
+ "name": "Shrine at the pyramid foot",
+ "rows": [
+  {
+   "key": "shrine.0",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    128.0,
+    128.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "shrine.1",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    128.0,
+    128.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "shrine.2",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    128.0,
+    0.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: wall skin with doorway, level 0"
+  },
+  {
+   "key": "shrine.3",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKIShrine",
+   "pos": [
+    128.0,
+    0.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: door leaf, level 0"
+  },
+  {
+   "key": "shrine.4",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    128.0,
+    256.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Shrine at the pyramid foot: wall skin, level 0"
+  },
+  {
+   "key": "shrine.5",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    0.0,
+    128.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Shrine at the pyramid foot: wall skin, level 0"
+  },
+  {
+   "key": "shrine.6",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    128.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "shrine.7",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    128.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "shrine.8",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    0.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: wall skin with doorway, level 0"
+  },
+  {
+   "key": "shrine.9",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    0.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: door leaf, level 0"
+  },
+  {
+   "key": "shrine.10",
+   "base": "MKI_WallDoor",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Shrine at the pyramid foot: wall skin with doorway, level 0"
+  },
+  {
+   "key": "shrine.11",
+   "base": "MKI_Door",
+   "kind": "door",
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Shrine at the pyramid foot: door leaf, level 0"
+  },
+  {
+   "key": "shrine.12",
+   "base": "MKI_Wall",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    512.0,
+    128.0,
+    0
+   ],
+   "rot_z": 4.7124,
+   "why": "Shrine at the pyramid foot: wall skin, level 0"
+  },
+  {
+   "key": "shrine.13",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: pier at a grid corner, level 0"
+  },
+  {
+   "key": "shrine.14",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    0,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: pier at a grid corner, level 0"
+  },
+  {
+   "key": "shrine.15",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    256,
+    0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: pier at a grid corner, level 0"
+  },
+  {
+   "key": "shrine.16",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    256,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: pier at a grid corner, level 0"
+  },
+  {
+   "key": "shrine.17",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    512,
+    0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: pier at a grid corner, level 0"
+  },
+  {
+   "key": "shrine.18",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIShrine",
+   "pos": [
+    512,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Shrine at the pyramid foot: pier at a grid corner, level 0"
+  }
+ ],
+ "doors": [
+  {
+   "space": "MKIShrine",
+   "pos": [
+    128.0,
+    0.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    128.0,
+    96.0,
+    0
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-3.5,4",
+    "side": "S",
+    "bay": 0,
+    "pos": [
+     -768.0,
+     1024,
+     435.2
+    ],
+    "rot_z": 3.1416
+   }
+  },
+  {
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    0.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "arrival": [
+    384.0,
+    96.0,
+    0
+   ],
+   "to": "exterior",
+   "outside": {
+    "building": "-3.5,4",
+    "side": "S",
+    "bay": 1,
+    "pos": [
+     -512.0,
+     1024,
+     435.2
+    ],
+    "rot_z": 3.1416
+   }
+  },
+  {
+   "space": "MKIShrine",
+   "pos": [
+    384.0,
+    256.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "arrival": [
+    384.0,
+    160.0,
+    0
+   ],
+   "to": "temple_pyramid#pyramid_to_shrine"
+  }
+ ],
+ "lights": [
+  {
+   "space": "MKIShrine",
+   "fixture": "sconce",
+   "pos": [
+    256,
+    40,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKIShrine",
+   "fixture": "sconce",
+   "pos": [
+    256,
+    216,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "A"
+  },
+  {
+   "space": "MKIShrine",
+   "fixture": "ceiling_light",
+   "pos": [
+    128.0,
+    128.0,
+    254
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  }
+ ]
+}
