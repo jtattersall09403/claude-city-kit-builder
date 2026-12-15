@@ -1,0 +1,21 @@
+{
+ "_doc": "Hand-authored weathering for the jungle city. Units: cells (256u). level 0 = pristine, 0.25 light, 0.5 medium, 0.75 heavy, 1 = abandoned ruin. Later regions override earlier ones where they overlap (soft falloff in cells).",
+ "seed": 7,
+ "level": 0.5,
+ "noise": {"scale_cells": 4, "amount": 0.22},
+ "climate": {"wet_dir": [0, 1, 0], "sun_dir": [-0.35, -0.55, 0.76]},
+ "regions": [
+  {"name": "ground-level band: splash-back, damp, moss at every wall foot", "box": [-30, -30, -1, 30, 30, 0.45], "z_from": "ground", "level": 0.75, "falloff": 0.4},
+  {"name": "pyramid north face: shaded and wet", "box": [-6, 12, 0, 6, 19, 4.6], "level": 0.85, "falloff": 1.5},
+  {"name": "pyramid east/west flanks", "box": [-8, 5, 0, 8, 15, 3], "level": 0.62, "falloff": 1},
+  {"name": "back terrace: old, little used", "box": [-12.5, 3, 0, -6.5, 7.5, 3], "level": 0.8, "falloff": 1},
+  {"name": "plaza floor: kept clear by foot traffic", "box": [-5, -3, 1.4, 5, 5, 1.7], "level": 0.3, "falloff": 0.5},
+  {"name": "main south stair: swept", "box": [-1.2, -6, -0.5, 1.2, -3, 1.6], "level": 0.28, "falloff": 0.5},
+  {"name": "temple on top: maintained, sunny", "box": [-2, 8.5, 4.4, 2, 11.5, 7], "level": 0.3, "falloff": 0.6},
+  {"name": "east terrace houses: lived in", "box": [6, 1.5, 0.7, 10.5, 7.5, 3.5], "level": 0.4, "falloff": 0.8}
+ ],
+ "pieces": {"MK_Roof": 0.12, "MK_Door": -0.25, "MK_RingTier": 0.1},
+ "refs": {},
+ "sources": {"soot": [{"at": [-10, -3.5, 1.2], "radius": 2.2}]},
+ "layers": {}
+}

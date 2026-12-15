@@ -28,4 +28,4 @@ Place children with `citylib.attach(parent_ref, socket)`.
 Built on demand (`build_kit.py --layout`) for the variants a layout references; named
 `<piece>_<exposed sides>` (T top, N E S W). Buried faces removed, no chips on buried edges.
 
-- MK_Platform: 24 variants in the current build, 9654-27968 tris
+- MK_Platform: 25 variants in the current build, 9654-27968 tris

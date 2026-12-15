@@ -23,6 +23,7 @@ from mathutils.bvhtree import BVHTree                     # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--kit", required=True); ap.add_argument("--layout", required=True)
 ap.add_argument("--out", required=True); ap.add_argument("--probe", type=float, default=48)
+ap.add_argument("--ground", default="", help="terrain_local.npz: probes then also check walkable ground under the place")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 layout = json.load(open(a.layout))
@@ -53,9 +54,14 @@ for r in layout:
             b.tri(*vi)
 tris = write_gltf(os.path.join(a.out, "scene_col"), {"Collision": b}, "SceneCollision")
 
-# fit check: vertical probes over the footprint, collision vs render surface
+# fit check: vertical probes over the footprint, collision vs render surface. With terrain, the
+# terrain (which has its own collision in Skyrim) is part of both, so foundations that fail to
+# reach the ground and stair feet hanging above it show up as mismatches too.
+if a.ground:
+    tz = np.load(a.ground); base = len(V)
+    V.extend(tz["V"].tolist()); F.extend([tuple(int(i) + base for i in f) for f in tz["F"]])
 col = BVHTree.FromPolygons([tuple(v) for v in V], F, all_triangles=True)
-scene = Scene(a.kit, layout, ground=False)
+scene = Scene(a.kit, layout, ground=a.ground or False)
 xs = [r["x"] for r in layout]; ys = [r["y"] for r in layout]
 bad = []; n = 0
 for x in np.arange(min(xs) - C + 17, max(xs) + C, a.probe):           # offset: probes never sit on cell lines

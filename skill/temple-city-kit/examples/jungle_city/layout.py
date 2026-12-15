@@ -48,7 +48,7 @@ pavilion(7.5, -2.5, 3, 2, TIER, walled="E")        # workshop
 # --- Ground level, south --------------------------------------------------------
 building(-4.5, -5, 3, 2, 0, doors=[("S", 1)])       # front-left house
 pavilion(1.5, -5, 6, 2, 0, walled="N")              # market hall
-put("MK_RingTier", 0, -9, 0, 0, 0.8)                # fire-pit kerb
+put("MK_RingTier", 0, -9, ground(0, -9, .8, "min"), 0, 0.8)                # fire-pit kerb
 
 # --- Gates north of the pyramid -------------------------------------------------
 gate(-7, 20)

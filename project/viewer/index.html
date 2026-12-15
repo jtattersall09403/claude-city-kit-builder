@@ -224,6 +224,31 @@ async function loadWeathering(){
   }));
   return idx.tris;
 }
+// Skyrim terrain + water (terrain_export.py), when the place was fitted to terrain
+async function loadTerrain(){
+  let g; try { g = await loadGLTF('terrain/terrain.gltf.json'); } catch(e){ return false; }
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d');
+  const id = cx.createImageData(256, 256);                       // neutral detail: slope colours stay readable
+  for (let i = 0; i < id.data.length; i += 4){ const v = 205 + Math.random()*50; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+  cx.putImageData(id, 0, 0); const dt = new THREE.CanvasTexture(cv); dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.colorSpace = THREE.SRGBColorSpace;
+  const tm = new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, map: dt});
+  tm.onBeforeCompile = sh => {                                   // contour line every 64u (quarter cell): reads level fit
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vZ;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvZ = position.z;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vZ;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        { float f = abs(fract(vZ / 64.0) - 0.5) * 2.0; float w = fwidth(vZ / 64.0) * 2.0;
+          float major = abs(fract(vZ / 256.0) - 0.5) * 2.0; float wm = fwidth(vZ / 256.0) * 2.5;
+          diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(0.0, w, f));
+          diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, wm, major)); }`);
+  };
+  g.scene.traverse(o=>{ if(o.isMesh){ const m = o.clone(); m.material = tm; m.receiveShadow = true; world.add(m); }});
+  ground.visible = false; ground.userData.off = true;
+  try { const w = await loadGLTF('terrain/water.gltf.json');
+    const wm = new THREE.MeshStandardMaterial({color:0x34504a, transparent:true, opacity:.8, roughness:.12, metalness:.1});
+    w.scene.traverse(o=>{ if(o.isMesh){ const m = o.clone(); m.material = wm; world.add(m); }}); } catch(e){}
+  return true;
+}
 // Scene collision (collision.py): overlay + the surface the Walk mode stands on. Plants/moss have none.
 const colGroup = new THREE.Group(); colGroup.visible = false; world.add(colGroup);
 let colMesh = null;
@@ -284,7 +309,7 @@ vbox.addEventListener('click', e=>{ if(e.target.tagName==='BUTTON'){ fly(false);
 function toggle(btn, on){ btn.setAttribute('aria-pressed', on); }
 const bKit = document.getElementById('bKit'), bGrid = document.getElementById('bGrid'), bMan = document.getElementById('bMan'), bFly = document.getElementById('bFly');
 function showKit(on){
-  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on; wxGroup.visible = !on && bWx.getAttribute('aria-pressed') === 'true'; plGroup.visible = !on && bPl.getAttribute('aria-pressed') === 'true';
+  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on && !ground.userData.off; wxGroup.visible = !on && bWx.getAttribute('aria-pressed') === 'true'; plGroup.visible = !on && bPl.getAttribute('aria-pressed') === 'true';
   document.getElementById('kit').style.display = on ? 'block':'none';
   labels.forEach(l=>l.el.hidden = !on);
   if(on){ const sx = innerWidth > 800 ? -380 : 0; controls.target.set(sx, 40*CELL+100, 60); camera.position.set(sx, 40*CELL - 4300, 2700); controls.update(); }
@@ -372,6 +397,7 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
   await loadWeathering();
   await loadPlants();
   await loadCollision();
+  await loadTerrain();
   if (Q.get('col') === '1') { toggle(bCol, true); colGroup.visible = true; }
   if (Q.get('walk') === '1') fly(true);
   buildKitView();

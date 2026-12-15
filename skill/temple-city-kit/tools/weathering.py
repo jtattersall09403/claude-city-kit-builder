@@ -37,6 +37,7 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--cluster", type=float, default=6.0, help="cluster size in cells")
 ap.add_argument("--spacing", type=float, default=22.0, help="surface sampling spacing (units)")
 ap.add_argument("--fbx", action="store_true")
+ap.add_argument("--ground", default="", help="terrain_local.npz from terrain_export.py (default: flat z=0)")
 a = ap.parse_args()
 
 from scenekit import Scene, Buf, write_gltf, gltf_to_fbx, xform, UP, DOWN, C  # noqa: E402
@@ -53,7 +54,7 @@ LAY = dict(drip=1, damp=1, blotch=1, lichen=1, calcite=1, soot=1, moss_film=1, w
 LAY.update(SPEC.get("layers", {}))
 
 print("loading scene", flush=True)
-SC = Scene(a.kit, LAYOUT)
+SC = Scene(a.kit, LAYOUT, ground=a.ground or True)
 V, F, FM, FR = SC.V, SC.F, SC.FM, SC.FR
 print(f"scene: {len(LAYOUT)} refs, {len(F)} tris", flush=True)
 ray, exposed = SC.ray, SC.exposed
@@ -89,7 +90,8 @@ def level_at(p, ref_i):
     for reg in SPEC.get("regions", []):
         x0, y0, z0, x1, y1, z1 = [c * C for c in reg["box"]]
         fo = reg.get("falloff", 1.0) * C
-        dx = max(x0 - p[0], 0, p[0] - x1); dy = max(y0 - p[1], 0, p[1] - y1); dz = max(z0 - p[2], 0, p[2] - z1)
+        pz = p[2] - SC.ground_z(p[0], p[1]) if reg.get("z_from") == "ground" else p[2]   # z above the terrain
+        dx = max(x0 - p[0], 0, p[0] - x1); dy = max(y0 - p[1], 0, p[1] - y1); dz = max(z0 - pz, 0, pz - z1)
         d = math.sqrt(dx * dx + dy * dy + dz * dz)
         w = 1.0 if d == 0 else max(0.0, 1 - d / fo) if fo > 0 else 0
         if w > 0:

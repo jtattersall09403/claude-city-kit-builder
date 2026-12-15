@@ -14,7 +14,7 @@ Spec operations (all coordinates in cells, 1 cell = 256u; see reference/dressing
   {"op": "drape",  "from": [x,y,z], "to": [x,y,z], "out": [dx,dy], "length": [min,max] cells,
                    "density": strands per cell, "seed": n}
       ivy rooted on a top surface near a ledge, creeping to the edge and falling as curtains.
-  {"op": "climb",  "at": [x,y], "z": z, "face": [dx,dy], "height": cells, "stems": n, "spread": cells}
+  {"op": "climb",  "at": [x,y], "z": z | "ground", "face": [dx,dy], "height": cells, "stems": n, "spread": cells}
       ivy rooted at a wall foot, climbing and branching up the face, wrapping over edges.
   {"op": "wrap",   "at": [x,y], "z": z, "height": cells, "stems": n}
       vine spiralling up a column/pier.
@@ -22,7 +22,8 @@ Spec operations (all coordinates in cells, 1 cell = 256u; see reference/dressing
       creeping ivy over top surfaces in a box, spilling over every edge it reaches.
   {"op": "scatter","box": [...], "plants": {"PL_Fern": w, ...}, "count": n,
                    "where": "wall_foot" | "ground" | "top" | "any", "scale": [min,max]}
-  {"op": "place",  "plant": "PL_Palmetto", "at": [x,y,z], "r": deg, "s": scale}
+  {"op": "place",  "plant": "PL_Palmetto", "at": [x,y,z] | [x,y], "r": deg, "s": scale}
+      [x, y] stands the plant on the first surface below (terrain, terrace, roof...).
 """
 import argparse, json, math, os, random, sys
 import numpy as np
@@ -35,6 +36,7 @@ ap.add_argument("--lib-only", action="store_true"); ap.add_argument("--fbx", act
 ap.add_argument("--cluster", type=float, default=6.0)
 ap.add_argument("--ivy", choices=("lush", "game"), default="lush",
                 help="lush: dense hero curtains (~0.5k tris per strand-metre); game: ~half the leaves")
+ap.add_argument("--ground", default="", help="terrain_local.npz from terrain_export.py (default: flat z=0)")
 a = ap.parse_args()
 
 from scenekit import Scene, Buf, write_gltf, gltf_to_fbx, UP, DOWN, C  # noqa: E402
@@ -268,7 +270,7 @@ if a.lib_only:
 SPEC = json.load(open(a.spec))
 LAYOUT = json.load(open(a.layout))
 print("loading scene", flush=True)
-SC = Scene(a.kit, LAYOUT)
+SC = Scene(a.kit, LAYOUT, ground=a.ground or True)
 ray = SC.ray
 CLUSTERS = {}
 
@@ -424,8 +426,14 @@ def op_drape(o):
         bump("drape_strands")
 
 
+def zroot(o):
+    """Root height (cells): a number, or "ground" = the terrain (flat z=0 without terrain) under "at"."""
+    z = o.get("z", 0)
+    return SC.ground_z(o["at"][0] * C, o["at"][1] * C) / C if z == "ground" else z
+
+
 def op_climb(o):
-    base = V3((o["at"][0], o["at"][1], o.get("z", 0))) + UP * 6
+    base = V3((o["at"][0], o["at"][1], zroot(o))) + UP * 6
     face = o.get("face")
     for i in range(o.get("stems", 5)):
         jitter = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)) * o.get("spread", .5) * C * .5
@@ -438,7 +446,7 @@ def op_climb(o):
 
 
 def op_wrap(o):
-    base = V3((o["at"][0], o["at"][1], o.get("z", 0))) + UP * 8
+    base = V3((o["at"][0], o["at"][1], zroot(o))) + UP * 8
     for i in range(o.get("stems", 2)):
         hp, hn = find_wall(base + Vector((rng.uniform(-20, 20), rng.uniform(-20, 20), 0)), None, 120)
         if hp is None:
@@ -504,6 +512,9 @@ def op_scatter(o):
 
 
 def op_place(o):
+    if len(o["at"]) == 2:                          # [x, y]: stand on whatever surface is below
+        h = SC.drop(o["at"][0] * C, o["at"][1] * C, 20000)
+        o = dict(o, at=[o["at"][0], o["at"][1], (h[0].z if h[0] is not None else 0) / C])
     p = V3(o["at"])
     REFS.append({"p": o["plant"], "x": p.x, "y": p.y, "z": p.z, "r": o.get("r", 0), "s": o.get("s", 1)})
     bump(o["plant"])

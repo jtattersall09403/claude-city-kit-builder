@@ -1,0 +1,25 @@
+{
+ "heightmap": "height.png",
+ "origin": [
+  40960,
+  -20480
+ ],
+ "spacing": 128,
+ "z_scale": 8,
+ "z_offset": -2048,
+ "cell_size": 4096,
+ "water": {
+  "default": -14000,
+  "cells": {
+   "10,-5": 1934,
+   "11,-5": 1934,
+   "12,-5": 1934
+  }
+ },
+ "site": {
+  "x": 47104,
+  "y": -15488,
+  "rot": 0,
+  "datum": "auto"
+ }
+}

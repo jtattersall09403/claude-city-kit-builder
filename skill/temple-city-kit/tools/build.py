@@ -4,7 +4,8 @@
 
 <place_dir> holds layout.py, weather_spec.json, dressing_spec.json and optionally
 pieces_*.py (new pieces for this place). Steps (default: all, in order):
-  layout     python3 layout.py -> viewer/layout.json
+  layout     python3 layout.py -> viewer/layout.json (+ terrain_report.json, and the terrain/water
+             meshes via terrain_export.py when the layout called use_terrain)
   kit        build_kit.py --skip-existing --layout (builds new pieces + any missing cull variants
              into the shared assets/kit; textures are generated first if assets/textures is empty)
   weather    weathering.py -> viewer/weather
@@ -37,6 +38,11 @@ def run(*cmd):
 py = sys.executable
 if "layout" in steps:
     run(py, os.path.join(P, "layout.py"), LAY)
+GROUND = []
+if os.path.exists(os.path.join(V, "terrain_site.json")):        # layout used Skyrim terrain
+    if "layout" in steps or not os.path.exists(os.path.join(V, "terrain", "terrain_local.npz")):
+        run(py, os.path.join(T, "terrain_export.py"), V)
+    GROUND = ["--ground", os.path.join(V, "terrain", "terrain_local.npz")]
 if "kit" in steps:
     if not os.path.exists(os.path.join(TEX, "masonry.png")):
         for g in ("textures_stone.py", "textures_weather.py", "textures_plants.py"):
@@ -48,12 +54,12 @@ if "kit" in steps:
     run(py, os.path.join(T, "catalog.py"))
 if "weather" in steps and os.path.exists(os.path.join(P, "weather_spec.json")):
     run(py, os.path.join(T, "weathering.py"), "--kit", KIT, "--tex", TEX, "--layout", LAY,
-        "--spec", os.path.join(P, "weather_spec.json"), "--out", os.path.join(V, "weather"))
+        "--spec", os.path.join(P, "weather_spec.json"), "--out", os.path.join(V, "weather"), *GROUND)
 if "plants" in steps and os.path.exists(os.path.join(P, "dressing_spec.json")):
     run(py, os.path.join(T, "plants.py"), "--kit", KIT, "--tex", TEX, "--layout", LAY,
-        "--spec", os.path.join(P, "dressing_spec.json"), "--out", os.path.join(V, "plants"))
+        "--spec", os.path.join(P, "dressing_spec.json"), "--out", os.path.join(V, "plants"), *GROUND)
 if "collision" in steps:
-    run(py, os.path.join(T, "collision.py"), "--kit", KIT, "--layout", LAY, "--out", os.path.join(V, "collision"))
+    run(py, os.path.join(T, "collision.py"), "--kit", KIT, "--layout", LAY, "--out", os.path.join(V, "collision"), *GROUND)
 if "viewer" in steps:
     shutil.copy(os.path.join(SK, "viewer", "index.html"), os.path.join(V, "index.html"))
     if os.path.isdir(os.path.join(V, "lib")):

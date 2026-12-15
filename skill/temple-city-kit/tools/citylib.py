@@ -4,8 +4,20 @@ references, then calls save(). Coordinates are in grid cells (1 cell = 256 u = 3
     [{p: piece, x, y, z (units), r: degrees CCW about Z, s: uniform scale}, ...]
 
 Primitives: put, attach (sockets), fill (platform masses), stairway, building, pavilion, gate,
-dais, plinth. Platform blocks are collected by fill()/stairway()/plinth() and emitted by save(),
-which drops fully buried blocks.
+dais, plinth, ground. Platform blocks are collected by fill()/stairway()/plinth() and emitted by
+save(), which drops fully buried blocks and names each block's culled variant.
+
+Terrain: call use_terrain("terrain.json", bbox=(x0, x1, y0, y1)) first (see tools/terrain.py).
+The terrain is the truth and is never edited; the layout adapts:
+  - platform columns (fill, stair supports, plinths) run down to the lowest ground under them;
+  - buildings/pavilions given z=0 stand at the highest ground under their footprint (snapped up
+    to 1/16 cell) on a plinth that reaches down to the lowest ground;
+  - ground stairs (z0 <= 0) keep their top and gain or lose flights until their foot meets ground;
+  - gates and anything placed with ground() follow the ground;
+  - block faces buried by terrain are culled like faces against neighbours.
+save() then also writes <out dir>/terrain_report.json: datum, foundation depths, stair feet,
+door-step gaps, anything standing in water, terraces sunk below ground.
+Without terrain, ground is the flat plane z = 0 and the behaviour is unchanged.
 """
 import json, os, sys, math
 from collections import Counter
@@ -13,6 +25,62 @@ from collections import Counter
 CELL = 256
 refs = []
 blocks = {}  # occupancy of MK_Platform (key on 0.5-cell lattice) -> ref
+TERRAIN = None
+REPORT = {"stairs": [], "buildings": [], "warnings": []}
+
+
+def warn(msg):
+    """Record a terrain-fit warning once (written to terrain_report.json by save())."""
+    if msg not in REPORT["warnings"]:
+        REPORT["warnings"].append(msg)
+        print("WARNING:", msg)
+
+
+def use_terrain(path, bbox=None):
+    """Load a terrain spec; with site datum "auto", set it to the median ground over bbox
+    (cells, local x0, x1, y0, y1)."""
+    global TERRAIN
+    from terrain import Terrain
+    TERRAIN = Terrain(path)
+    if TERRAIN.datum == "auto":
+        x0, x1, y0, y1 = bbox or (-8, 8, -8, 8)
+        pts = [(x * CELL, y * CELL) for x in range(int(x0), int(x1) + 1) for y in range(int(y0), int(y1) + 1)]
+        TERRAIN.set_auto_datum(pts)
+    REPORT["datum"] = round(TERRAIN.datum, 1)
+    if bbox:                     # the whole site must sit on the supplied terrain
+        x0, x1, y0, y1 = bbox
+        off = [(x, y) for x in (x0, x1) for y in (y0, y1) if not TERRAIN.inside_local(x * CELL, y * CELL)]
+        if off:
+            warn(f"site bbox corners {off} are off the terrain: export a larger area or move the site")
+    return TERRAIN
+
+
+def gstat(x0, x1, y0, y1):
+    """(min, max, mean) ground in cells over a cell rectangle (0, 0, 0 without terrain)."""
+    if TERRAIN is None:
+        return 0.0, 0.0, 0.0
+    for x, y in ((x0, y0), (x1, y1)):
+        if not TERRAIN.inside_local(x * CELL, y * CELL):
+            warn(f"off terrain at ({x:.1f}, {y:.1f}): ground there is clamped, not real")
+            break
+    a, b, c = TERRAIN.stats(x0 * CELL, x1 * CELL, y0 * CELL, y1 * CELL)
+    return a / CELL, b / CELL, c / CELL
+
+
+def ground(x, y, r=.5, mode="min"):
+    """Ground level (cells) around (x, y): mode min | max | mean over a square of half-size r."""
+    st = gstat(x - r, x + r, y - r, y + r)
+    return {"min": st[0], "max": st[1], "mean": st[2]}[mode]
+
+
+def column(x, y, top, half=.5):
+    """Stack blocks under (x, y) from `top` down to the lowest ground under the block."""
+    g = gstat(x - half, x + half, y - half, y + half)[0]
+    t = top
+    while t > g + 1e-6:
+        blk(x, y, t - 1)
+        t -= 1
+    return g
 
 
 def put(p, x, y, z, r=0, s=1.0):
@@ -39,8 +107,29 @@ def attach(parent, socket, piece=None):
     return refs[-1]
 
 
+def landing(steps, s=.375):
+    """Stone landing in front of an MK_DoorSteps ref whose foot stands above the ground: two
+    3/8-scale blocks (192u wide, 96u deep) topped at the steps' foot, stacked down into the ground."""
+    a = math.radians(steps["r"]); b = s * CELL
+    for lx in (-b / 2, b / 2):
+        ly = -72 - b / 2
+        x = (steps["x"] + lx * math.cos(a) - ly * math.sin(a)) / CELL
+        y = (steps["y"] + lx * math.sin(a) + ly * math.cos(a)) / CELL
+        g = ground(x, y, s / 2, "min")
+        z = steps["z"] / CELL - s
+        while True:
+            put("MK_Platform", x, y, z, steps["r"], s)
+            if z <= g:
+                break
+            z -= s
+
+
+ZK = 20             # z key resolution: blocks only hide each other's faces at exactly equal levels
+tops = {}          # (i, j) cell -> highest terrace top a fill() gave it
+
+
 def blk(x, y, z):
-    k = (round(x * 2), round(y * 2), round(z * 2))
+    k = (round(x * 2), round(y * 2), round(z * ZK))     # x, y on the half-cell lattice; z exact to 1/20
     if k not in blocks:
         blocks[k] = (x, y, z)
 
@@ -51,10 +140,9 @@ def fill(x0, x1, y0, y1, top):
     nx, ny = int(round(x1 - x0)), int(round(y1 - y0))
     for i in range(nx):
         for j in range(ny):
-            t = top
-            while t > 1e-6:
-                blk(x0 + i + .5, y0 + j + .5, t - 1)
-                t -= 1
+            column(x0 + i + .5, y0 + j + .5, top)
+            k = (int(math.floor(x0 + i)), int(math.floor(y0 + j)))
+            tops[k] = max(tops.get(k, -99), top)
 
 
 # ascend direction -> rotation of MK_Stair (default ascends +Y)
@@ -67,6 +155,19 @@ def stairway(cx, cy, z0, n, width, d, cheeks=True, support=True):
     edge of the flight, z0 = bottom level (cells). width in cells."""
     dx, dy = DV[d]
     lx, ly = -dy, dx  # lateral axis
+    if TERRAIN is not None and z0 <= 0:
+        # ground stair: keep the top edge, add/remove flights until the foot meets the ground
+        top = z0 + n; tx, ty = cx + dx * n, cy + dy * n
+        lw = width / 2
+        def foot_g(k):
+            fx, fy = tx - dx * k, ty - dy * k
+            return gstat(fx - abs(lx) * lw - .1 * abs(dx), fx + abs(lx) * lw + .1 * abs(dx),
+                         fy - abs(ly) * lw - .1 * abs(dy), fy + abs(ly) * lw + .1 * abs(dy))[2]
+        k = next((k for k in range(1, 15) if top - k <= foot_g(k) + .05), 14)   # fewest flights reaching ground
+        REPORT["stairs"].append({"at": [round(tx, 2), round(ty, 2)], "dir": d, "top": round(top, 3),
+                                 "segments": [n, k], "foot_ground": round(foot_g(k), 3),
+                                 "foot_level": round(top - k, 3)})
+        n, z0, cx, cy = k, top - k, tx - dx * k, ty - dy * k
     for i in range(n):
         ax, ay = cx + dx * (i + .5), cy + dy * (i + .5)
         for w in range(width):
@@ -74,10 +175,7 @@ def stairway(cx, cy, z0, n, width, d, cheeks=True, support=True):
             px, py = ax + lx * o, ay + ly * o
             put("MK_Stair", px, py, z0 + i, ROT[d])
             if support:
-                t = z0 + i
-                while t > 1e-6:
-                    blk(px, py, t - 1)
-                    t -= 1
+                column(px, py, z0 + i)
         if cheeks:
             for sgn in (-1, 1):
                 o = sgn * (width / 2 + 20 / CELL)
@@ -91,19 +189,36 @@ WROT = {"S": 0, "N": 180, "W": -90, "E": 90}
 PLINTH = 0.2  # 51u = 0.73 m: house plinth made from MK_Platform sunk into the terrace
 
 
-def plinth(x0, y0, w, d, z):
+def plinth(x0, y0, w, d, z, to_ground=False):
+    """Plinth blocks sunk into whatever is below; to_ground: columns reach the terrain."""
     for i in range(w):
         for j in range(d):
-            blk(x0 + i + .5, y0 + j + .5, z + PLINTH - 1)
+            if to_ground:
+                column(x0 + i + .5, y0 + j + .5, z + PLINTH)
+            else:
+                blk(x0 + i + .5, y0 + j + .5, z + PLINTH - 1)
     return z + PLINTH
+
+
+def site_level(x0, y0, w, d, z):
+    """z = 0 on terrain -> the highest ground under the footprint, snapped up to 1/16 cell."""
+    if TERRAIN is None or z != 0:
+        return z
+    g0, g1, _ = gstat(x0, x0 + w, y0, y0 + d)
+    lvl = math.ceil(g1 * 16 - 1e-6) / 16
+    REPORT["buildings"].append({"at": [x0, y0, w, d], "level": lvl, "ground_min": round(g0, 3),
+                                "ground_max": round(g1, 3), "foundation_cells": round(lvl - g0, 3)})
+    return lvl
 
 
 def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True):
     """Rectangular building on cell rectangle [x0,x0+w]x[y0,y0+d] at level z (cells).
     doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades."""
+    on_ground = TERRAIN is not None and z == 0
+    z = site_level(x0, y0, w, d, z)
     z_ground = z
     if base:
-        z = plinth(x0, y0, w, d, z)
+        z = plinth(x0, y0, w, d, z, on_ground)
     zz = z
     for st in range(storeys):
         dset = set(tuple(t) for t in doors) if st == 0 else set()
@@ -125,7 +240,13 @@ def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, pie
                 if pc == "MK_WallDoor":
                     attach(ref, "door")                       # separate, openable leaf
                     if base and st == 0:
-                        attach(ref, "steps")                  # steps down to the ground
+                        sref = attach(ref, "steps")           # steps down to the ground
+                        if on_ground:                         # steps' foot vs the real ground
+                            sx, sy = sref["x"] / CELL, sref["y"] / CELL
+                            gap = sref["z"] / CELL - ground(sx, sy, .3, "min")
+                            if gap > 10 / CELL:               # landing of small blocks down to the ground
+                                landing(sref)
+                                REPORT.setdefault("landings", []).append([round(sx, 2), round(sy, 2), round(gap * CELL)])
         # colonnades: columns on every grid point of the open side
         if st == 0:
             for side in open_sides:
@@ -152,7 +273,9 @@ def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, pie
 
 def pavilion(x0, y0, w, d, z, walled=""):
     """Open hall: columns on all grid points of the perimeter, optional walled sides."""
-    z = plinth(x0, y0, w, d, z)
+    on_ground = TERRAIN is not None and z == 0
+    z = site_level(x0, y0, w, d, z)
+    z = plinth(x0, y0, w, d, z, on_ground)
     inset = 38 / CELL
     pts = set()
     for i in range(w + 1):
@@ -184,13 +307,14 @@ def gate(cx, cy, along="x"):
     """Trilithon gate from MK_Platform at 3/8 scale (96u = 1.37 m cubes): two 3-high posts and a
     5-long lintel; clear opening 3 x 3 small blocks (4.1 m x 4.1 m)."""
     s = 0.375
+    z0 = ground(cx, cy, 1.0, "min") if TERRAIN is not None else 0.0   # posts sink into high ground
     for k in range(5):
         o = (k - 2) * s
         px, py = (cx + o, cy) if along == "x" else (cx, cy + o)
-        put("MK_Platform", px, py, 3 * s, 0, s)
+        put("MK_Platform", px, py, z0 + 3 * s, 0, s)
         if k in (0, 4):
             for h in range(3):
-                put("MK_Platform", px, py, h * s, 0, s)
+                put("MK_Platform", px, py, z0 + h * s, 0, s)
 
 
 def dais(cx, cy, z, base=1.0):
@@ -203,7 +327,7 @@ def dais(cx, cy, z, base=1.0):
 # ---------------------------------------------------------------- platform culling
 def neighbours_full(k):
     x, y, z = k
-    nb = [(x + 2, y, z), (x - 2, y, z), (x, y + 2, z), (x, y - 2, z), (x, y, z + 2)]
+    nb = [(x + 2, y, z), (x - 2, y, z), (x, y + 2, z), (x, y - 2, z), (x, y, z + ZK)]
     return all(n in blocks for n in nb)
 
 
@@ -211,19 +335,68 @@ def platform_variant(k):
     """MK_Platform_<exposed sides> (T top, N E S W): buried faces are culled at build time.
     A block exposed on every side is plain MK_Platform."""
     x, y, z = k
-    nb = {"T": (x, y, z + 2), "N": (x, y + 2, z), "E": (x + 2, y, z), "S": (x, y - 2, z), "W": (x - 2, y, z)}
-    vis = "".join(s for s in "TNESW" if nb[s] not in blocks)
+    nb = {"T": (x, y, z + ZK), "N": (x, y + 2, z), "E": (x + 2, y, z), "S": (x, y - 2, z), "W": (x - 2, y, z)}
+    top = z / ZK + 1                                  # block top (cells)
+    cx, cy = x / 2, y / 2
+    strip = {"T": None, "N": (cx - .5, cx + .5, cy + .5, cy + .6), "S": (cx - .5, cx + .5, cy - .6, cy - .5),
+             "E": (cx + .5, cx + .6, cy - .5, cy + .5), "W": (cx - .6, cx - .5, cy - .5, cy + .5)}
+
+    def buried(sd):                                   # side face entirely below the terrain beside it
+        return TERRAIN is not None and strip[sd] and gstat(*strip[sd])[0] >= top - .02
+    vis = "".join(s for s in "TNESW" if nb[s] not in blocks and not buried(s))
     return "MK_Platform" if vis == "TNESW" else "MK_Platform_" + vis
+
+
+def step_out_of_ground():
+    """Where the terrain rises above a finished terrace (all fills done), step that cell up to the
+    next quarter-cell above the ground so no grass shows through the paving. Cells carrying a
+    building, stair or other piece are left alone (they stand set into the slope) and reported."""
+    used = {(math.floor(r["x"] / CELL + 1e-6), math.floor(r["y"] / CELL + 1e-6)) for r in refs}
+    for (i, j), top in sorted(tops.items()):
+        cx, cy = i + .5, j + .5
+        hi = gstat(cx - .5, cx + .5, cy - .5, cy + .5)[1]
+        if hi <= top + .05:
+            continue
+        if (i, j) in used:
+            REPORT.setdefault("set_into_slope", []).append([cx, cy, top, round(hi, 2)])
+            continue
+        up = math.ceil((hi + .02) * 4) / 4
+        column(cx, cy, up)
+        REPORT.setdefault("raised", []).append([cx, cy, top, up])
 
 
 def save(out=None):
     """Emit platform blocks (skipping fully buried ones) and write layout.json."""
+    if TERRAIN is not None:
+        step_out_of_ground()
     for k, (x, y, z) in blocks.items():
         if neighbours_full(k):
             continue  # fully buried: no reference needed
-        put(platform_variant(k), x, y, z)
+        v = platform_variant(k)
+        if v == "MK_Platform_":
+            continue  # every face buried (neighbours / terrain)
+        put(v, x, y, z)
     out = out or (sys.argv[1] if len(sys.argv) > 1 else "layout.json")
     json.dump(refs, open(out, "w"), separators=(",", ":"))
+    if TERRAIN is not None:
+        wet = []
+        for r in refs:
+            if r["p"].startswith("MK_Platform"):
+                continue                                 # foundations may stand in water
+            w = TERRAIN.water_local(r["x"], r["y"])
+            if r["z"] < w - 4:
+                wet.append({"piece": r["p"], "at": [r["x"], r["y"], r["z"]], "water_z": round(w, 1)})
+        found = [b["foundation_cells"] for b in REPORT["buildings"]]
+        REPORT.update({"site": TERRAIN.spec.get("site"), "in_water": wet,
+                       "max_building_foundation_cells": max(found) if found else 0,
+                       "stairs_changed": sum(1 for s in REPORT["stairs"] if s["segments"][0] != s["segments"][1])})
+        rp = os.path.join(os.path.dirname(os.path.abspath(out)), "terrain_report.json")
+        json.dump(REPORT, open(rp, "w"), indent=1)
+        json.dump({"terrain": TERRAIN.path, "datum": TERRAIN.datum},
+                  open(os.path.join(os.path.dirname(os.path.abspath(out)), "terrain_site.json"), "w"))
+        print(f"terrain: datum {TERRAIN.datum:.0f}, {len(REPORT['warnings'])} warnings, "
+              f"{len(wet)} pieces in water, {REPORT['stairs_changed']} stairs refitted, "
+              f"{len(REPORT.get('raised', []))} terrace cells stepped up, {len(REPORT.get('landings', []))} door landings")
     c = Counter(r["p"] for r in refs)
     print(len(refs), "refs", dict(c))
     return refs

@@ -37,6 +37,7 @@ def load_lod(kit_dir, piece, detail=False):
 
 class Scene:
     def __init__(self, kit_dir, layout, ground=True, skip=()):
+        """ground: True = flat plane z=0, False = none, path = terrain_local.npz (Skyrim terrain)."""
         self.layout = layout
         self.kit_dir = kit_dir
         self._detail = {}
@@ -53,7 +54,13 @@ class Scene:
             V.append(v @ R.T + t); F.append(f + off); FM.append(m); FR.append(np.full(len(f), i))
             off += len(v)
         V = np.vstack(V); F = np.vstack(F); FM = np.concatenate(FM); FR = np.concatenate(FR)
-        if ground:
+        self.gbvh = None
+        if isinstance(ground, str) and ground:          # terrain mesh in the local frame (terrain_export.py)
+            tz = np.load(ground); gi = len(V)
+            self.gbvh = BVHTree.FromPolygons([tuple(x) for x in tz["V"]], [tuple(x) for x in tz["F"]], all_triangles=True)
+            V = np.vstack([V, tz["V"]]); F = np.vstack([F, tz["F"] + gi])
+            FM = np.concatenate([FM, np.full(len(tz["F"]), -1)]); FR = np.concatenate([FR, np.full(len(tz["F"]), -1)])
+        elif ground:
             G = 60 * C; gi = len(V)
             V = np.vstack([V, [[-G, -G, 0], [G, -G, 0], [G, G, 0], [-G, G, 0]]])
             F = np.vstack([F, [[gi, gi + 1, gi + 2], [gi, gi + 2, gi + 3]]])
@@ -108,6 +115,13 @@ class Scene:
             return False
         return h[0] is None or any(self.ray(p + n * .5, d, 4000)[0] is None
                                    for d in ((n + UP).normalized(), UP, (n * 2 + UP).normalized()))
+
+    def ground_z(self, x, y):
+        """Height of the ground itself (terrain, or the flat plane z = 0) under x, y."""
+        if self.gbvh is None:
+            return 0.0
+        h = self.gbvh.ray_cast(Vector((x, y, 20000)), DOWN, 40000)
+        return h[0].z if h[0] is not None else 0.0
 
     def drop(self, x, y, ztop=4000):
         """First surface straight down from (x, y, ztop)."""

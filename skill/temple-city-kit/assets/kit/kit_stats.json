@@ -566,5 +566,22 @@
   "collision_hulls": 1,
   "desc": "MK_Platform with buried sides culled (exposed: W)",
   "variant_of": "MK_Platform"
+ },
+ "MK_Platform_NEW": {
+  "dims_units": [
+   270.0,
+   268.5,
+   256.0
+  ],
+  "dims_m": [
+   3.86,
+   3.84,
+   3.66
+  ],
+  "tris": 22052,
+  "tris_lod": 36,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ENW)",
+  "variant_of": "MK_Platform"
  }
 }
