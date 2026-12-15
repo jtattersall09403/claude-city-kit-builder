@@ -14,7 +14,7 @@ from mathutils.bvhtree import BVHTree
 
 C = 256.0
 UP = Vector((0, 0, 1)); DOWN = Vector((0, 0, -1))
-MATIDX = {"Masonry": 0, "Paving": 1, "Trim": 2, "Accent": 3, "RoofCap": 4, "Wood": 5, "Monolith": 6, "Mortar": 7}
+MATIDX = {"Masonry": 0, "Paving": 1, "Trim": 2, "Accent": 3, "RoofCap": 4, "Wood": 5, "Monolith": 6, "Mortar": 7, "Carved": 8}
 
 
 def xform(r):

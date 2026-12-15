@@ -14,7 +14,7 @@
   {"name": "temple on top: maintained, sunny", "box": [-2, 8.5, 4.4, 2, 11.5, 7], "level": 0.3, "falloff": 0.6},
   {"name": "east terrace houses: lived in", "box": [6, 1.5, 0.7, 10.5, 7.5, 3.5], "level": 0.4, "falloff": 0.8}
  ],
- "pieces": {"MK_Roof": 0.12, "MK_Door": -0.25, "MK_RingTier": 0.1},
+ "pieces": {"MK_Roof": 0.12, "MK_Door": -0.25, "MK_DoorStone": -0.1, "MK_RingTier": 0.1},
  "refs": {},
  "sources": {"soot": [{"at": [-10, -3.5, 1.2], "radius": 2.2}]},
  "layers": {}

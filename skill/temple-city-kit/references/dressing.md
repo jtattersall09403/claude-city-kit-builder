@@ -1,0 +1,113 @@
+# Plant dressing
+
+Dressing is the last visual layer. It is placed **by hand, with intent**, over the finished and
+weathered scene:
+- it never edits kit pieces;
+- plants have **no collision**: the player walks through foliage, as in Skyrim;
+- everything is **instanced**: library plants and library ivy are placed as references, so one
+  mesh serves every copy.
+
+```bash
+python3 tools/plants.py --kit assets/kit --tex assets/textures --layout <layout.json> \
+    --spec <place>/dressing_spec.json --out <place>/viewer/plants [--ground terrain_local.npz] [--fbx] [--ivy lib|lush|game]
+```
+
+Outputs:
+- `lib/PL_*`: the plant library and the ivy library;
+- `plants_layout.json`: refs `{p, x, y, z, r, s}`, in the same format as the kit layout;
+- `plants.json`: stats.
+
+## Library
+
+| Piece | What | Tris |
+|---|---|---|
+| `PL_Fern` | ground fern clump ~60 u, 12–17 arching fronds | ~1–2k |
+| `PL_GrassTuft` | crossed-card tuft 20–30 u: joints, wall feet | ~0.1k |
+| `PL_Palmetto` | fan palm clump ~110 u | ~2–3k |
+| `PL_PalmYoung` | young feather palm 1.5–2.5 m | ~2–3k |
+| `PL_Shrub` | broadleaf shrub ~1.5 m | ~2–3k |
+| `PL_IvyDrape_{XS,S,M,L}{A,B}` | ivy curtain over a ledge, 128 u of edge, very short to long fall | ~5–15k |
+| `PL_IvyClimb_{1,2,3}{A,B}` | ivy climbing a wall face from its foot, 1 / 1.6 / 2.4 cells high, 256 u wide | ~10–30k |
+| `PL_IvyWrap_{1,2}{A,B}` | vine spiralling up a column, .8 / 1 cell | ~3–6k |
+| `PL_IvyCover_{A,B,C}` | creeping patch on a terrace top, ~1.5 cells across | ~4–8k |
+
+Actual counts are in `plants.json`.
+
+**How the ivy library is made (Skyrim practice).** Skyrim does not grow ivy per scene: it places
+a few ivy statics made for its modular kit. Here, each ivy op has a **template** built from
+this kit's own modules:
+- a ledge of `MK_Platform_TS` over `MK_Platform_S`;
+- a wall of `MK_Wall`;
+- a `MK_Column` stack;
+- a top of `MK_Platform_T`.
+
+The variants are grown once on the template by the same stem grower used for hero ivy. Stems
+creep, branch, turn onto faces, wrap convex edges and hang free with sway, and leaves get the
+atlas' mature, young and dead slots. Each piece is saved with its origin at a measured
+**anchor**: the ledge edge at top height, the wall foot, the column axis foot, or the top
+surface. Because kit modules share dimensions, a piece fits every ledge, wall or column of the
+kit. A new kit with different module sizes needs its own templates: add them in
+`ivy_library()`.
+
+`--ivy lush` (or `game`, with about half the leaves) grows unique ivy across the whole scene
+instead, as `IV_i_j` cluster statics. Use it only for a hero vista where instancing would show.
+
+## Spec
+
+`dressing_spec.json`: lengths in cells; `seed` per op for repeatable variation.
+
+```json
+{"_doc": "where the jungle presses in, what is kept clear, and why",
+ "ops": [
+  {"op": "drape",  "from": [-1.45, 9.08, 5.95], "to": [1.45, 9.08, 5.95], "out": [0, -1], "length": [0.5, 1.1], "density": 24, "seed": 101},
+  {"op": "climb",  "at": [-3.0, 15.25], "z": "ground", "face": [0, 1], "height": 2.4, "stems": 7, "spread": 1.2},
+  {"op": "wrap",   "at": [-11.35, -4.35], "z": 0.95, "height": 0.9},
+  {"op": "cover",  "box": [-12, 3, 1.4, -7, 7, 2.0], "density": 1.4},
+  {"op": "scatter","box": [-14, -8, -0.2, 14, 21, 0.3], "where": "wall_foot", "count": 170,
+                   "plants": {"PL_Fern": 4, "PL_GrassTuft": 3, "PL_Palmetto": 1}, "scale": [0.8, 1.25]},
+  {"op": "place",  "plant": "PL_PalmYoung", "at": [0.05, 1.0], "r": 20, "s": 1.35}
+ ]}
+```
+
+| Op | Instanced behaviour |
+|---|---|
+| `drape` | Along the ledge `from`→`to` (z = the ledge's top level), facing `out`. Pieces are placed every ~`12/density` cells. At each one the tool measures the drop below the edge and picks only variants that fit it: a curtain never hangs into the tier below. `length` [min, max] chooses short, medium or long. |
+| `climb` | Finds the wall facing `face` from `at` (z a level, or `"ground"`), measures the clear height of that face, and places `stems/5` climbers spread over `spread`. Each is the variant nearest `height` that fits under the wall top, scaled ±15%. |
+| `wrap` | Column vine at `at` (the column axis), height-matched, random turn. |
+| `cover` | Patches on top surfaces in `box`, `density` seeds per cell², random turn. |
+| `scatter` | Library plants on surface points: `where` is `wall_foot` (inside corners against walls), `ground`, `top` or `any`. |
+| `place` | One plant; `[x, y]` drops it onto whatever surface is below. |
+
+## Authoring with intent
+
+Decide the story first and write it in `_doc`:
+- where the jungle presses in (shaded north faces, the back of the site, neglected terraces);
+- what people keep clear (stairs, thresholds, the plaza, roofs in use).
+
+Then dress:
+
+1. **Drapes** on the ledges the reference shows green, with dense curtains where the image does.
+2. **Climbs** up shaded faces from the ground, and from terrace levels against higher walls.
+3. **Wraps** on a few columns, not all.
+4. **Covers** on neglected tops, finished with drapes on their edges.
+5. **Scatter** at wall feet everywhere (this ties buildings to the ground), plus ground plants
+   in the jungle margin.
+6. **Single plants** at gates, stair heads and focal points.
+
+Review with renders against the reference and close up:
+- no curtain cut by a tier;
+- no climber floating past a wall top;
+- nothing blocking a doorway or a stair;
+- density reads like the image at 20 m.
+
+Plant counts are cheap because of instancing. Alpha overdraw is the cost, so avoid dense leaf
+stacks in front of the camera's usual path.
+
+## Skyrim
+
+- Each `PL_*` becomes one STAT (FLOR for harvestables) NIF:
+  - alpha test 128, two-sided leaves, vertex colours on;
+  - `SLSF2_Tree_Anim` only for trees. Ivy uses no wind.
+- `plants_layout.json` refs become placements (`assemble.py` adds them to `placements.csv`).
+- No collision. For large shrubs, add a cheap bhkSphere only if the player must not walk into
+  them.

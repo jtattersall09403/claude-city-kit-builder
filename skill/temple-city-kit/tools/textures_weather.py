@@ -177,7 +177,7 @@ def atlas():
         "blotch": lambda: slot_blotch(S, 13, (84, 80, 68)),
         "algae": lambda: slot_blotch(S, 14, (70, 88, 50), .65),
         "lichen_orange": lambda: slot_lichen(S, 15, (178, 122, 62), 16, 10, 34, rimcol=(206, 166, 102)),
-        "lichen_white": lambda: slot_lichen(S, 16, (205, 205, 192), 30, 10, 40, rimcol=(232, 232, 222)),
+        "lichen_white": lambda: slot_lichen(S, 16, (168, 170, 160), 30, 10, 40, rimcol=(190, 192, 182)),   # pale, not white: reads as crust, not paint
         "lichen_green": lambda: slot_lichen(S, 17, (140, 152, 118), 14, 24, 70, rimcol=(170, 180, 150)),
         "damp": lambda: slot_damp(S, 18, (58, 58, 50)),
         "soot": lambda: slot_soot(S, 19, (30, 28, 26)),

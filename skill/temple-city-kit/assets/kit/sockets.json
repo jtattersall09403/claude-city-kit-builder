@@ -7,8 +7,52 @@
     16
    ],
    "rot": 0,
-   "piece": "MK_Door",
-   "desc": "hinge line of the leaf; leaf swings inward (+Y) about local Z"
+   "piece": "MK_DoorStone",
+   "desc": "hinge line of the leaf (MK_DoorStone, or MK_Door for a plank leaf); leaf swings inward (+Y) about local Z"
+  },
+  "steps": {
+   "pos": [
+    0,
+    0,
+    -51.2
+   ],
+   "rot": 0,
+   "piece": "MK_DoorSteps",
+   "desc": "foot of the entrance steps when the building sits on a 51u plinth"
+  }
+ },
+ "MK_WallDoor_Carved": {
+  "door": {
+   "pos": [
+    -50,
+    20,
+    16
+   ],
+   "rot": 0,
+   "piece": "MK_DoorStone",
+   "desc": "hinge line of the leaf (MK_DoorStone or MK_Door)"
+  },
+  "steps": {
+   "pos": [
+    0,
+    0,
+    -51.2
+   ],
+   "rot": 0,
+   "piece": "MK_DoorSteps",
+   "desc": "foot of the entrance steps when the building sits on a 51u plinth"
+  }
+ },
+ "MK_WallDoor_Corbel": {
+  "door": {
+   "pos": [
+    -50,
+    20,
+    16
+   ],
+   "rot": 0,
+   "piece": "MK_DoorStone",
+   "desc": "hinge line of the leaf (MK_DoorStone or MK_Door)"
   },
   "steps": {
    "pos": [

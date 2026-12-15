@@ -9,7 +9,17 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/accent.png
+map_Kd ../textures/accent.png
+
+newmtl Carved
+Ns 10.000005
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../textures/carved.png
 
 newmtl Masonry
 Ns 10.000005
@@ -19,7 +29,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/masonry.png
+map_Kd ../textures/masonry.png
 
 newmtl Monolith
 Ns 10.000005
@@ -29,7 +39,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/monolith.png
+map_Kd ../textures/monolith.png
 
 newmtl Mortar
 Ns 10.000005
@@ -39,7 +49,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/mortar.png
+map_Kd ../textures/mortar.png
 
 newmtl Paving
 Ns 10.000005
@@ -49,7 +59,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/paving.png
+map_Kd ../textures/paving.png
 
 newmtl RoofCap
 Ns 10.000005
@@ -59,7 +69,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/roofcap.png
+map_Kd ../textures/roofcap.png
 
 newmtl Trim
 Ns 10.000005
@@ -69,7 +79,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/trim.png
+map_Kd ../textures/trim.png
 
 newmtl Wood
 Ns 10.000005
@@ -79,4 +89,4 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd ../../../../../../home/user/maya_kit/skill/temple-city-kit/assets/textures/wood.png
+map_Kd ../textures/wood.png

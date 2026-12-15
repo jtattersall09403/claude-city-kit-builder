@@ -1,26 +1,36 @@
 """Kit-building library (runs inside Blender's Python module, `pip install bpy`).
 
 Units: 1 Blender unit = 1 Skyrim unit (~1.43 cm). Grid cell C = 256 u (3.66 m). Z up.
-A piece is a function `fn(b: Builder)` that adds boxes / prisms / quads (and optional collision
-hulls) to a Builder. `register()` adds it to the registry with weathering + collision specs.
+A piece is a function `fn(b: Builder)` that adds boxes / prisms / quads / carved panels (and
+collision hulls) to a Builder. `register()` adds it to the registry with weathering, sockets, cull.
 
-Pipeline per piece (Builder.finish):
-  1. union all parts (exact boolean)                -> clean manifold
-  2. bevel convex edges (1.5u, 2 segments)          -> catches light like vanilla kits
-  3. weathering cutters (exact boolean difference): -> real geometry
-       chips   : random convex chunks bitten out of exposed convex edges
-       cracks  : jagged chains of thin V-wedges on large faces
-       grooves : V-grooves along masonry course joints (match the texture rows)
-  4. triangulate; export render mesh, _LOD (no bevel / no weathering) and _COL (convex hulls)
+Pipeline per piece (finish):
+   1. union all parts (exact boolean)                 -> one clean manifold
+   2. chips: convex chunks sampled on exposed convex edges (before bevel)
+   3. bevel convex edges (1.5u, 2 segments)
+   4. one exact boolean difference of all cutters: chips, stone setbacks (tilted planes),
+      cracks (chains confined to single stones), mortar joints (from joints.json), fret, and
+      pockets behind carved panels
+   5. remove small islands; cut faces take the surrounding material + box UVs; merge flat mortar
+   6. carved panels: own small bevel, relief displaced on a regular grid, joined uncut
+   7. accent relief (emblems) displaced from accent_h
+   8. pillowing: flat stone regions re-triangulated (constrained Delaunay, even grid: no boolean
+      slivers), refined where the blurred height map bends, displaced (domed, worn arrises)
+   9. cull hidden faces; triangulate; smooth shading, sharp > 35 deg, area-weighted normals
+  Exports: render mesh, _LOD (no bevel / no weathering) and _COL (convex hulls).
 """
 import bpy, bmesh, math, os, json, random
 from mathutils import Vector, Matrix
 
 C = 256.0
 H = C / 2
-MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, MORT = 0, 1, 2, 3, 4, 5, 6, 7
-MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith", "Mortar"]
-TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar"]
+MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, MORT, CARV = 0, 1, 2, 3, 4, 5, 6, 7, 8
+MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith", "Mortar", "Carved"]
+TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar", "carved"]
+# Carved atlas regions (u0, v0, u1, v1): read from <tex>/carved_atlas.json (written by
+# textures_carved.py) in load_relief(); a CARV face is UV-fitted to ATLAS[panel] and displaced
+# by carved_h.png (real relief)
+ATLAS = {}
 
 REGISTRY = {}
 
@@ -52,6 +62,9 @@ def box_uv(p, n):
 class Builder:
     def __init__(self):
         self.parts = []
+        self.panels = []         # carved facing slabs: joined after all cutting (relief stays intact)
+        self.panel_boxes = []
+        self.panel_dens = []
         self.hulls = []          # collision: list of point lists (each a convex hull)
         self.new_part()
 
@@ -71,9 +84,11 @@ class Builder:
             l[self.uv].uv = uvmode(p, f.normal) if uvmode else box_uv(p, f.normal)
         return f
 
-    def box(self, x0, x1, y0, y1, z0, z1, top=PAV, side=MAS, bottom=MAS, sides=None, skip=()):
+    def box(self, x0, x1, y0, y1, z0, z1, top=PAV, side=MAS, bottom=MAS, sides=None, skip=(), panel="panel",
+            flip=False):
         """Axis-aligned box. sides: {'-x','+x','-y','+y'} material overrides. TRIM faces get UVs
-        that tile along the band and fit its height; ACC faces fit the whole face (0..1)."""
+        that tile along the band and fit its height; ACC faces fit the whole face (0..1); CARV
+        faces fit the carved-atlas rectangle ATLAS[panel] (flip mirrors it)."""
         self.new_part()
         sides = sides or {}
         P = lambda x, y, z: (x, y, z)
@@ -88,7 +103,7 @@ class Builder:
                 continue
             m = top if k == "top" else bottom if k == "bottom" else sides.get(k, side)
             mode = None
-            if k not in ("top", "bottom") and m in (TRIM, ACC):
+            if k not in ("top", "bottom") and m in (TRIM, ACC, CARV):
                 along_x = k in ("-y", "+y")
                 sgn = 1 if k in ("-y", "+x") else -1
                 a0, a1 = (x0, x1) if along_x else (y0, y1)
@@ -96,10 +111,33 @@ class Builder:
                     mode = (lambda p, n, ax=along_x, s=sgn: (s * (p[0] if ax else p[1]) / C,
                                                              (p[2] - z0) / (z1 - z0)))
                 else:
-                    mode = (lambda p, n, ax=along_x, s=sgn, a0=a0, a1=a1:
-                            (((p[0] if ax else p[1]) - a0) / (a1 - a0) if s > 0 else
-                             1 - ((p[0] if ax else p[1]) - a0) / (a1 - a0), (p[2] - z0) / (z1 - z0)))
+                    r = ATLAS[panel] if m == CARV else (0, 0, 1, 1)
+                    if m == CARV and flip:
+                        sgn = -sgn
+                    mode = (lambda p, n, ax=along_x, s=sgn, a0=a0, a1=a1, r=r:
+                            (r[0] + (r[2] - r[0]) * (((p[0] if ax else p[1]) - a0) / (a1 - a0) if s > 0 else
+                                                     1 - ((p[0] if ax else p[1]) - a0) / (a1 - a0)),
+                             r[1] + (r[3] - r[1]) * (p[2] - z0) / (z1 - z0)))
             self.quad(pts, m, mode)
+
+    def carved(self, face, x0, x1, y0, y1, z0, z1, panel, flip=False, back=MONO, density=None, sharp=False):
+        """Carved facing slab: a box whose `face` side ('-y', '+y', '-x', '+x') is CARV fitted to
+        ATLAS[panel]; it is joined after the piece's booleans and cuts, so the carved face stays
+        one quad and gets full relief. Set it 1-2u proud of the stone behind it."""
+        need = RELIEF[CARV][1] + 1.5 if CARV in RELIEF else 6.5     # deeper than the deepest recess
+        ax = {"-y": 1, "+y": 1, "-x": 0, "+x": 0}[face]
+        lo, hi = [(x0, x1), (y0, y1)][ax]
+        lo, hi = (lo, max(hi, lo + need)) if face[0] == "-" else (min(lo, hi - need), hi)
+        if ax:
+            y0, y1 = lo, hi
+        else:
+            x0, x1 = lo, hi
+        self.box(x0, x1, y0, y1, z0, z1, top=back, side=back, bottom=back, sides={face: CARV}, panel=panel, flip=flip)
+        self.panels.append(self.parts.pop())
+        self.panel_boxes.append((x0, x1, y0, y1, z0, z1))   # pocketed out of the stone behind it
+        self.panel_dens.append((density, sharp))             # tris per u^2 (None: by panel size); sharp:
+        # figural carving -> fine 1.5u grid over a lightly softened map
+        self.new_part()
 
     def prism_x(self, x0, x1, profile, mats, cap=MAS):
         """Extrude a convex (y,z) polygon (CCW seen from +x) along x."""
@@ -537,9 +575,10 @@ def stone_setbacks(base, joints, w, mats, rng):
         for (a, b, c, d) in _face_stones(joints[key], P2, inset=0):
             if rng.random() > frac:
                 continue
-            P = []
-            for q in ((a, c), (b, c), (a, d), (b, d)):
-                P += [inv(*q) + nrm * 3, inv(*q) - nrm * rng.uniform(.5, 1.5)]
+            d0, gx, gy = rng.uniform(.5, 1.0), rng.uniform(-.5, .5), rng.uniform(-.5, .5)
+            P = []                               # one tilted PLANE per stone: independent corner depths
+            for (q, k) in (((a, c), 0), ((b, c), gx), ((a, d), gy), ((b, d), gx + gy)):   # fold it on a diagonal
+                P += [inv(*q) + nrm * 3, inv(*q) - nrm * (d0 + k - min(0, gx) - min(0, gy))]
             ob = hull_object(P, "setback", mats, MAS)
             for f in ob.data.polygons:           # recess walls read as the joint gap (mortar)
                 if Vector(f.normal).dot(nrm) > -.9:
@@ -774,7 +813,7 @@ def _fix_cut_faces(ob, ref):
 
 
 FEATURES = {}  # piece -> {"cracks": [{pts, n}], "chips": [[x,y,z,nx,ny,nz]]}; drives moss placement
-RELIEF = {}   # material index -> (height array 0..1, depth units); set by build_kit from *_h.png
+RELIEF = {}   # material index -> (height array 0..1, depth units, grid cell units); set by build_kit from *_h.png
 
 
 PILLOW = {MAS: ("masonry", 2.4), PAV: ("paving", 2.2), ROOF: ("roofcap", 1.6), MONO: ("monolith", 1.4)}
@@ -787,17 +826,164 @@ def load_relief(texdir):
     from PIL import Image as _Im
     p = os.path.join(texdir, "accent_h.png")
     if os.path.exists(p):
-        RELIEF[ACC] = (_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 7.0)
+        RELIEF[ACC] = (_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 7.0, 1.9)
+    p = os.path.join(texdir, "carved_atlas.json")
+    if os.path.exists(p):                     # carved atlas layout: textures_carved.py is the source
+        ATLAS.update({k: tuple(v) for k, v in json.load(open(p))["atlas"].items()})
+    p = os.path.join(texdir, "carved_h.png")
+    if os.path.exists(p):                     # deep figure carving, finer grid
+        from scipy.ndimage import gaussian_filter   # geometry takes the soft volumes; the normal map the crisp edges
+        RELIEF_SHARP[CARV] = gaussian_filter(_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 3.0)
+        RELIEF[CARV] = (gaussian_filter(_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 7.0), 5.0, 1.0)   # ~half a relief-grid cell in every region
     for mi, (tex, depth) in PILLOW.items():
         p = os.path.join(texdir, tex + "_h.png")
         if os.path.exists(p):
-            PILLOW_H[mi] = (_np.asarray(_Im.open(p).convert("L"), float) / 255.0, depth)
+            from scipy.ndimage import gaussian_filter   # geometry: low-frequency dome/undulation only; the
+            PILLOW_H[mi] = (gaussian_filter(_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 6.0,
+                                            mode="wrap"), depth)   # normal map carries the grain (else facets)
 
 
 PILLOW_H = {}
 
 
-def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=28.0):
+def _retess_flat(bm, target, g=11.0):
+    """Exact booleans leave flat faces as fans of slivers; displaced, slivers crease into streaks
+    and smooth shading smears them into X / wedge facets. Re-triangulate every flat region (target
+    faces, one plane, one material) from scratch: its boundary (edges split to <= g) plus an even
+    grid of interior points, constrained Delaunay. Guards: area and affine-UV fit must match, no
+    new boundary vertices; a region that fails keeps its original faces."""
+    import numpy as np
+    from mathutils.geometry import delaunay_2d_cdt
+    uvl = bm.loops.layers.uv.active
+
+    def key(f):
+        n = f.normal; k = max(range(3), key=lambda i: abs(n[i]))
+        return (k, n[k] > 0, round(f.verts[0].co[k], 2), f.material_index)
+
+    def regions():
+        seen, out = set(), []
+        for f in bm.faces:
+            if f in seen or not target(f):
+                continue
+            kf, reg, st = key(f), [], [f]; seen.add(f)
+            while st:
+                h = st.pop(); reg.append(h)
+                for e in h.edges:
+                    for o in e.link_faces:
+                        if o not in seen and target(o) and key(o) == kf:
+                            seen.add(o); st.append(o)
+            out.append((kf, reg))
+        return out
+
+    def boundary(reg):
+        rs = set(reg)
+        return [e for e in {e for f in reg for e in f.edges} if sum(1 for o in e.link_faces if o in rs) == 1]
+
+    long_ = {}
+    for _, reg in regions():                     # split long boundary edges (neighbours share the split)
+        for e in boundary(reg):
+            n = int(e.calc_length() // g)
+            if n:
+                long_.setdefault(min(n, 40), set()).add(e)
+    for n, es in long_.items():
+        bmesh.ops.subdivide_edges(bm, edges=list(es), cuts=n, use_grid_fill=False)
+    done = 0
+    for (k, pos, off, mi), reg in regions():
+        if len(reg) < 3:
+            continue
+        a0, a1 = [i for i in range(3) if i != k]
+        bnd = boundary(reg)
+        bv = list({v for e in bnd for v in e.verts}); idx = {v: i for i, v in enumerate(bv)}
+        P = np.array([(v.co[a0], v.co[a1]) for v in bv])
+        lo, hi = P.min(0), P.max(0)
+        if (hi - lo).min() < 2 * g:
+            continue                             # narrow strip: leave as is
+        # interior points: offset-row grid, kept >= .55 g from every boundary segment
+        xs = np.arange(lo[0] + g / 2, hi[0], g); ys = np.arange(lo[1] + g / 2, hi[1], g * .866)
+        G = np.array([(x + (g / 2 if j % 2 else 0), y) for j, y in enumerate(ys) for x in xs]).reshape(-1, 2)
+        S0 = np.array([(e.verts[0].co[a0], e.verts[0].co[a1]) for e in bnd]); S1 = np.array([(e.verts[1].co[a0], e.verts[1].co[a1]) for e in bnd])
+        if len(G):
+            d = S1 - S0; L2 = (d * d).sum(1) + 1e-12
+            keep = np.ones(len(G), bool)
+            for c in range(0, len(G), 2000):
+                q = G[c:c + 2000, None, :]
+                t = np.clip(((q - S0) * d).sum(2) / L2, 0, 1)
+                keep[c:c + 2000] = (np.linalg.norm(q - (S0 + t[..., None] * d), axis=2).min(1) > .55 * g)
+            G = G[keep]
+        pts = [Vector(p) for p in P] + [Vector(p) for p in G]
+        cons = [(idx[e.verts[0]], idx[e.verts[1]]) for e in bnd]
+        try:
+            V2, E2, F2, ov, oe, of = delaunay_2d_cdt(pts, cons, [], 0, 1e-6)
+        except Exception:
+            continue
+        if any(not ov[i] for f in F2 for i in f):
+            continue                             # CDT added a vertex (crossing constraints): skip
+        # inside = odd parity of constrained edges crossed from the hull
+        ekey = lambda a, b: (a, b) if a < b else (b, a)
+        con = {ekey(*E2[i]) for i, o in enumerate(oe) if o}
+        e2f = {}
+        for fi, f in enumerate(F2):
+            for j in range(len(f)):
+                e2f.setdefault(ekey(f[j], f[(j + 1) % len(f)]), []).append(fi)
+        par = [None] * len(F2); st = []
+        for ek, fl in e2f.items():
+            if len(fl) == 1 and par[fl[0]] is None:
+                par[fl[0]] = 1 if ek in con else 0; st.append(fl[0])
+        while st:
+            fi = st.pop(); f = F2[fi]
+            for j in range(len(f)):
+                ek = ekey(f[j], f[(j + 1) % len(f)])
+                for o in e2f[ek]:
+                    if par[o] is None:
+                        par[o] = par[fi] ^ (ek in con); st.append(o)
+        inside = [F2[i] for i in range(len(F2)) if par[i] == 1]
+        area = lambda f: abs(sum(V2[f[j]].x * V2[f[(j + 1) % len(f)]].y - V2[f[(j + 1) % len(f)]].x * V2[f[j]].y
+                                 for j in range(len(f)))) / 2
+        A0 = sum(f.calc_area() for f in reg)
+        if not inside or abs(sum(area(f) for f in inside) - A0) > 1e-3 * A0 + .5:
+            continue
+        # UVs: affine in the plane over the whole region (box projection) or skip
+        X, U = [], []
+        for f in reg:
+            for l in f.loops:
+                X.append((l.vert.co[a0], l.vert.co[a1], 1.0)); U.append(tuple(l[uvl].uv))
+        X, U = np.array(X), np.array(U)
+        M, *_ = np.linalg.lstsq(X, U, rcond=None)
+        if np.abs(X @ M - U).max() > 2e-3:
+            continue
+        smooth = reg[0].smooth
+        old_e = {e for f in reg for e in f.edges}; old_v = {v for f in reg for v in f.verts}
+        bmesh.ops.delete(bm, geom=reg, context="FACES_ONLY")
+        nv = {}
+        def vert(i):
+            o = ov[i]
+            if o and o[0] < len(bv):
+                return bv[o[0]]
+            if i not in nv:
+                co = Vector((0, 0, 0)); co[k] = off; co[a0] = V2[i].x; co[a1] = V2[i].y
+                nv[i] = bm.verts.new(co)
+            return nv[i]
+        want = 1 if pos else -1
+        for f in inside:
+            vs = [vert(i) for i in f]
+            try:
+                nf = bm.faces.new(vs)
+            except ValueError:
+                continue
+            nf.normal_update()
+            if nf.normal[k] * want < 0:
+                nf.normal_flip()
+            nf.material_index = mi; nf.smooth = smooth
+            for l in nf.loops:
+                l[uvl].uv = Vector(M.T @ np.array((l.vert.co[a0], l.vert.co[a1], 1.0)))
+        bmesh.ops.delete(bm, geom=[e for e in old_e if e.is_valid and not e.link_faces], context="EDGES")
+        bmesh.ops.delete(bm, geom=[v for v in old_v if v.is_valid and not v.link_faces], context="VERTS")
+        done += 1
+    bm.normal_update()
+    return done
+
+
+def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=16.0):
     """Stone faces are not flat. Every axis-aligned face of a PILLOW material is re-tessellated
     and its vertices pushed in by (1 - h) * depth from the material's own height map (sampled
     with the same box projection as its UVs): blocks dome, arrises roll off where the texture
@@ -838,7 +1024,18 @@ def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=28.0):
                 return True
         return False
 
+    def beautify():                            # edge flips on coplanar target faces: boolean cuts leave
+        fs = [f for f in bm.faces if target(f)]  # fans of slivers, and displaced slivers crease into streaks
+        es = [e for e in {e for f in fs for e in f.edges} if len(e.link_faces) == 2
+              and all(target(g) for g in e.link_faces)
+              and e.link_faces[0].normal.dot(e.link_faces[1].normal) > .9999
+              and e.link_faces[0].material_index == e.link_faces[1].material_index]
+        if es:
+            bmesh.ops.beautify_fill(bm, faces=fs, edges=es, use_restrict_tag=False, method="AREA")
+
+    _retess_flat(bm, target)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if target(f)])
+    beautify()
     for _ in range(9):
         split = {e for e in {e for f in bm.faces if target(f) for e in f.edges} if needs_split(e)}
         for f in bm.faces:                         # face interior: dips the edges don't see
@@ -855,6 +1052,7 @@ def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=28.0):
             break
         bmesh.ops.subdivide_edges(bm, edges=split, cuts=1, use_grid_fill=False)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3 and target(f)])
+        beautify()
     moved = {}
     for f in bm.faces:
         if not target(f):
@@ -874,7 +1072,28 @@ def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=28.0):
     bm.to_mesh(ob.data); bm.free()
 
 
-def _relief_faces(ob, cell=1.9):
+PANEL_DENSITY = ((8000, .55), (1e12, .3))
+RELIEF_SHARP = {}                            # lightly softened height maps for figural panels (sharp=True)   # carved face area (u^2) -> target tris per u^2
+
+
+def _carve_panel(po, spec=(None, False)):
+    """Relief on one carved facing slab, as a regular grid (regular grids shade cleanly; decimated
+    height fields leave crumpled slivers). Glyph panels: grid sized to the panel (~1.9u under
+    8000 u^2, ~2.6u on big gate panels) over the softened height map, the normal map carrying the
+    crisp edges. Figural panels (sharp=True, e.g. the door's figures): 1.5u grid over a lightly
+    softened map (~14k tris on a door)."""
+    density, sharp = spec
+    area = sum(p.area for p in po.data.polygons if p.material_index == CARV)
+    if not area:
+        return
+    if sharp:
+        _relief_faces(po, cell=1.5, fixed=True, sharp=True, only=(CARV,))
+        return
+    dens = density or next(d for a, d in PANEL_DENSITY if area < a)
+    _relief_faces(po, cell=math.sqrt(2 / dens), fixed=True, only=(CARV,))
+
+
+def _relief_faces(ob, cell=1.9, fixed=False, sharp=False, only=None):
     """Real carved relief: subdivide every relief-material face into a fine grid and push the
     vertices in by (1 - height) * depth, sampling the texture's own height map through the
     face UVs, so painted design and geometry coincide. Face borders stay put (watertight)."""
@@ -883,7 +1102,13 @@ def _relief_faces(ob, cell=1.9):
     import numpy as _np
     bm = bmesh.new(); bm.from_mesh(ob.data)
     uvl = bm.loops.layers.uv.active
-    for mi, (hm, depth) in RELIEF.items():
+    for mi, (hm, depth, rcell) in RELIEF.items():
+        if only is not None and mi not in only:
+            continue                       # each material is displaced exactly once
+        if not fixed:
+            cell = rcell
+        if sharp and mi in RELIEF_SHARP:
+            hm = RELIEF_SHARP[mi]
         faces = [f for f in bm.faces if f.material_index == mi and len(f.verts) == 4 and f.calc_area() > 200]
         for f in faces:
             if not f.is_valid:
@@ -891,13 +1116,14 @@ def _relief_faces(ob, cell=1.9):
             nrm = f.normal.copy()
             e = f.edges
             la, lb = e[0].calc_length(), e[1].calc_length()
+            cf = cell
             boundary = set(v.index for v in f.verts)
             # cut counts per edge direction (opposite edges get the same count)
-            res = bmesh.ops.subdivide_edges(bm, edges=[e[0], e[2]], cuts=max(1, int(la / cell)), use_grid_fill=True)
+            res = bmesh.ops.subdivide_edges(bm, edges=[e[0], e[2]], cuts=max(1, int(la / cf)), use_grid_fill=True)
             new_faces = [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace)] or [f]
             inner = [g for g in res["geom_inner"] if isinstance(g, bmesh.types.BMEdge)]
             if inner:
-                bmesh.ops.subdivide_edges(bm, edges=inner, cuts=max(1, int(lb / cell)), use_grid_fill=True)
+                bmesh.ops.subdivide_edges(bm, edges=inner, cuts=max(1, int(lb / cf)), use_grid_fill=True)
         bm.faces.ensure_lookup_table()
         H_, W_ = hm.shape
         moved = {}
@@ -925,6 +1151,8 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.01)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         objs.append(bm_to_object(bm, f"{name}_p{i}", mats))
+    if not objs:                               # piece made only of carved panels (e.g. a stone door)
+        objs.append(bm_to_object(bmesh.new(), f"{name}_p0", mats))
     base = objs[0]
     base.name = name; base.data.name = name
     apply_boolean(base, objs[1:], "UNION")
@@ -936,28 +1164,57 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
         if bevel:
             bv = base.modifiers.new("B", "BEVEL")
             bv.width = bevel; bv.segments = 2; bv.limit_method = "ANGLE"
-            bv.angle_limit = math.radians(40); bv.harden_normals = True; bv.miter_outer = "MITER_ARC"
+            bv.angle_limit = math.radians(40); bv.harden_normals = False; bv.miter_outer = "MITER_ARC"
             bpy.context.view_layer.objects.active = base
             bpy.ops.object.modifier_apply(modifier="B")
         cut = chips + stone_setbacks(base, joints, w, mats, rng) + crack_cutters(base, w, mats, rng, joints) + (joint_cutters(base, joints, mats) if w.get("joints", True) else [])
         cut += fret_cutters(base, joints, mats) if w.get("fret", True) else []
+        cut += [hull_object([(x, y, z) for x in bx[:2] for y in bx[2:4] for z in bx[4:]], "pocket", mats, MONO)
+                for bx in b.panel_boxes]             # carved slabs sit in pockets: no stone in front of a recess
         ref = _surface_ref(base)
         apply_boolean(base, cut, "DIFFERENCE")
         remove_islands(base, w.get("min_island", 14))
         _fix_cut_faces(base, ref)
         _merge_flat(base, (MORT,))
+    for i, bm in enumerate(b.panels):          # carved facings: own small bevel, then joined uncut
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.01)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        po = bm_to_object(bm, f"{name}_panel{i}", mats)
+        if bevel and not lod:
+            bv = po.modifiers.new("B", "BEVEL"); bv.width = .8; bv.segments = 1
+            bv.limit_method = "ANGLE"; bv.angle_limit = math.radians(40)
+            bpy.context.view_layer.objects.active = po
+            bpy.ops.object.modifier_apply(modifier="B")
+        if not lod:
+            _carve_panel(po, b.panel_dens[i])
+        bpy.ops.object.select_all(action="DESELECT")
+        po.select_set(True); base.select_set(True)
+        bpy.context.view_layer.objects.active = base
+        bpy.ops.object.join()
     if not lod:
-        _relief_faces(base)
+        _relief_faces(base, only=(ACC,))   # carved panels were displaced before joining
         _pillow_faces(base, (weather or {}).get("pillow_tol", .2))
     cull_hidden(base)
     bpy.context.view_layer.objects.active = base
+    dec = (weather or {}).get("decimate")
+    if dec and not lod:                       # quadric collapse: keeps carved shape, drops flat-field tris
+        d = base.modifiers.new("D", "DECIMATE"); d.decimate_type = "COLLAPSE"; d.ratio = dec
+        bpy.ops.object.modifier_apply(modifier="D")
     t = base.modifiers.new("T", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="T")
     # smooth shading with sharp edges above 35 deg: displaced stone faces shade softly (no
     # triangle facets) while arrises, chips and cracks stay crisp; exported as split normals
+    if base.data.has_custom_normals:          # stale per-loop normals survive booleans/retessellation
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    base.data.validate(clean_customdata=False)
     for p in base.data.polygons:
         p.use_smooth = True
     base.data.set_sharp_from_angle(angle=math.radians(35))
+    # area-weighted normals: a big flat face keeps its own normal at a vertex it shares with a
+    # small chip or bevel face (plain averaging bends it and smears a wedge of shading across
+    # the long triangle: X / star facets on block faces)
+    wn = base.modifiers.new("W", "WEIGHTED_NORMAL"); wn.mode = "FACE_AREA"; wn.keep_sharp = True; wn.weight = 80
+    bpy.ops.object.modifier_apply(modifier="W")
     return base
 
 

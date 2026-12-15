@@ -96,7 +96,7 @@ SOCKETS = json.load(open(_SOCK)) if os.path.exists(_SOCK) else {}
 
 def attach(parent, socket, piece=None):
     """Place a child piece on a parent's named socket (see sockets.json), e.g.
-    attach(door_wall_ref, "door") -> MK_Door exactly in the doorway, hinged correctly."""
+    attach(door_wall_ref, "door") -> MK_DoorStone exactly in the doorway, hinged correctly."""
     sk = SOCKETS[parent["p"]][socket]
     a = math.radians(parent["r"]); s = parent["s"]
     px, py, pz = (v * s for v in sk["pos"])
@@ -211,9 +211,12 @@ def site_level(x0, y0, w, d, z):
     return lvl
 
 
-def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True):
+def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True,
+             door_style="", leaf="MK_DoorStone"):
     """Rectangular building on cell rectangle [x0,x0+w]x[y0,y0+d] at level z (cells).
-    doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades."""
+    doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades.
+    door_style: "" (plain jambs and lintel) | "carved" | "corbel" -> MK_WallDoor[_Carved|_Corbel];
+    leaf: the door leaf on each doorway's socket (MK_DoorStone carved slab, or MK_Door planks)."""
     on_ground = TERRAIN is not None and z == 0
     z = site_level(x0, y0, w, d, z)
     z_ground = z
@@ -235,10 +238,11 @@ def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, pie
                     px, py = x0 + w, y0 + i + .5
                 if side in open_sides and st == 0:
                     continue
-                pc = "MK_WallDoor" if (side, i) in dset else "MK_Wall"
+                dpc = "MK_WallDoor" + ("_" + door_style.capitalize() if door_style else "")
+                pc = dpc if (side, i) in dset else "MK_Wall"
                 ref = put(pc, px, py, zz, WROT[side])
-                if pc == "MK_WallDoor":
-                    attach(ref, "door")                       # separate, openable leaf
+                if pc == dpc:
+                    attach(ref, "door", leaf)                 # separate, openable leaf
                     if base and st == 0:
                         sref = attach(ref, "steps")           # steps down to the ground
                         if on_ground:                         # steps' foot vs the real ground
@@ -303,11 +307,15 @@ def pavilion(x0, y0, w, d, z, walled=""):
             put("MK_Roof", x0 + i + .5, y0 + j + .5, z + 1)
 
 
-def gate(cx, cy, along="x"):
-    """Trilithon gate from MK_Platform at 3/8 scale (96u = 1.37 m cubes): two 3-high posts and a
-    5-long lintel; clear opening 3 x 3 small blocks (4.1 m x 4.1 m)."""
+def gate(cx, cy, along="x", style="blocks"):
+    """Town gate centred on (cx, cy), posts spaced along `along`, passage across it.
+    style "blocks": trilithon from MK_Platform at 3/8 scale (two 3-high posts, 5-long lintel;
+    clear opening 4.1 m square). "carved" / "corbel": the MK_Gate_Carved / MK_Gate_Corbel piece
+    (same 288u clear opening; carved wardens and mask lintel, or a corbel arch)."""
     s = 0.375
     z0 = ground(cx, cy, 1.0, "min") if TERRAIN is not None else 0.0   # posts sink into high ground
+    if style != "blocks":
+        return put("MK_Gate_" + style.capitalize(), cx, cy, z0, 0 if along == "x" else 90)
     for k in range(5):
         o = (k - 2) * s
         px, py = (cx + o, cy) if along == "x" else (cx, cy + o)

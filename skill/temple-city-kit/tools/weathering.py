@@ -483,11 +483,11 @@ for s in S:
         if top and wet < .4 and s["sun"] > .5 and chance(.45):
             slot = "lichen_orange"
         elif wet < .5:
-            slot = "lichen_white" if chance(.8) else "lichen_green"
+            slot = "lichen_white" if chance(.55) else "lichen_green"
         else:
             slot = "lichen_green"
         sz = rng.uniform(26, 60 + 40 * L) * (.7 if slot == "lichen_orange" else 1)
-        decal(p, n, slot, sz, sz, min(1, .55 + .45 * L)); bump(slot)
+        decal(p, n, slot, sz, sz, min(1, (.4 + .35 * L) if slot == "lichen_white" else (.55 + .45 * L))); bump(slot)
     # moss film on wet faces
     if wet > .5 and chance(.12 * L * LAY["moss_film"]) and free("film", p, 240):
         sz = rng.uniform(60, 150)

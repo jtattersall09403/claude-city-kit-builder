@@ -136,7 +136,7 @@ man.visible = false; world.add(man);
 // ---------- kit
 const texLoader = new THREE.TextureLoader();
 const TEX = {}, NRM = {};
-for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','mortar','weather_atlas','moss','moss_fringe','plants_atlas','bark']) {
+for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','mortar','carved','weather_atlas','moss','moss_fringe','plants_atlas','bark']) {
   const t = texLoader.load(`textures/${n}.png`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   TEX[n] = t;
@@ -153,8 +153,10 @@ const MATS = {
   RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
   Monolith: new THREE.MeshStandardMaterial({map: TEX.monolith, normalMap: NRM.monolith, normalScale: new THREE.Vector2(1.0,1.0), roughness: .92}),
   Mortar: new THREE.MeshStandardMaterial({map: TEX.mortar, normalMap: NRM.mortar, normalScale: new THREE.Vector2(1.2,1.2), roughness: 1}),
+  Carved: new THREE.MeshStandardMaterial({map: TEX.carved, normalMap: NRM.carved, normalScale: new THREE.Vector2(1.0,1.0), roughness: .85}),
 };
 // weathering layer (separate from the kit): decals blend over the stone, moss is real geometry
+if (Q.get('clay') === '1') for (const k in MATS) { MATS[k].map = null; MATS[k].normalMap = null; MATS[k].color.set(0xb0b0b0); MATS[k].needsUpdate = true; }   // geometry-only check
 MATS.WeatherDecal = new THREE.MeshStandardMaterial({map: TEX.weather_atlas, normalMap: NRM.weather_atlas, vertexColors: true,
   transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, roughness: .95});
 MATS.Moss = new THREE.MeshStandardMaterial({color: 0xffffff, map: TEX.moss, normalMap: NRM.moss, normalScale: new THREE.Vector2(1.2,1.2), vertexColors: true, roughness: 1});

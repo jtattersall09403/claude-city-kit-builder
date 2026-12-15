@@ -63,14 +63,14 @@ def normal_map(h, strength):
 # Limestone grade: the kit targets weathered grey limestone (see reference: cool grey with a faint
 # warm cast, light values). Applied to every stone material after generation.
 STONE_GRADE = {"sat": .6, "gain": 1.12, "tint": (1.03, 1.0, 0.94)}
-STONE = {"mortar", "masonry", "paving", "trim", "roofcap", "monolith", "accent"}
+STONE = {"mortar", "masonry", "paving", "trim", "roofcap", "monolith", "accent", "carved"}
 
 
 def grade(rgb, name):
     if name not in STONE:
         return rgb
     lum = (rgb * [.3, .59, .11]).sum(-1, keepdims=True)
-    k = STONE_GRADE["sat"] if name != "accent" else .75     # keep a little of the glyph's paint
+    k = STONE_GRADE["sat"] if name not in ("accent", "carved") else .75     # keep a little of the glyph's paint
     out = (lum + (rgb - lum) * k) * STONE_GRADE["gain"] * np.array(STONE_GRADE["tint"])
     return out
 
@@ -80,7 +80,7 @@ def grade(rgb, name):
 # upsampled and a genuine 2K micro layer is added on top: limestone grain, pores (vugs), pecked tool
 # striations and dark/light micro-speckle. Joints (height ~0) and carved recesses get grit instead.
 HI = 2048
-MICRO = {"masonry": 1.0, "paving": .8, "roofcap": .9, "trim": .7, "accent": .55, "monolith": 1.0,
+MICRO = {"masonry": 1.0, "paving": .8, "roofcap": .9, "trim": .7, "accent": .55, "monolith": .6, "carved": .5,
          "mortar": 0, "wood": 0}
 
 
@@ -122,7 +122,7 @@ def save(name, rgb, h, strength):
     Image.fromarray(normal_map(h, strength)).save(os.path.join(OUT, name + "_n.png"))
 
 
-RELIEF = {"accent", "masonry", "paving", "roofcap", "monolith"}
+RELIEF = {"accent", "masonry", "paving", "roofcap", "monolith", "carved"}
 
 
 def bond(n, rows, minw, maxw, seed):
@@ -382,13 +382,13 @@ def monolith():
     surf = noise(n, 12, 90) * .3 + noise(n, 96, 91, oct=3) * .2
     peck = (noise(n, 300, 92, oct=1) > .62) * .08
     crack = np.zeros((n, n))
-    pits = (noise(n, 80, 94, oct=2) > .82) * .15
-    h = .7 + surf - peck - crack - pits
+    pits = (noise(n, 80, 94, oct=2) > .85) * .07                # sparse, shallow: dressed stone, not stucco
+    h = .7 + surf - peck * .6 - crack - pits
     lum = 0.86 + .18 * norm01(noise(n, 10, 95)) + .1 * (h - .7)
     col = np.array([140, 134, 116], float)[None, None] * lum[..., None]
     col = mix(col, streaks(n, 96) * .2, (72, 68, 54))
     col = mix(col, crack * 3, (50, 48, 40))
-    return col, h, 5.0
+    return col, h, 3.2
 
 
 def mortar():
@@ -408,11 +408,18 @@ def mortar():
     return col, h, 6.0
 
 
-for name, fn in [("mortar", mortar), ("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
+def main(only=()):
+  for name, fn in [("mortar", mortar), ("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
                  ("accent", accent), ("wood", wood), ("monolith", monolith)]:
+    if only and name not in only:
+        continue
     col, h, s = fn()
     save(name, col, h, s)
     print(name, "ok")
+  if not only:                        # joints come from every jointed texture: write only on a full run
+    json.dump(JOINTS, open(os.path.join(OUT, "joints.json"), "w"), indent=1)
+    print("joints.json ok")
 
-json.dump(JOINTS, open(os.path.join(OUT, "joints.json"), "w"), indent=1)
-print("joints.json ok")
+
+if __name__ == "__main__":
+    main(tuple(sys.argv[2:]))          # textures_stone.py <texdir> [names...]: regenerate just those

@@ -34,8 +34,9 @@ ap.add_argument("--kit"); ap.add_argument("--tex", required=True); ap.add_argume
 ap.add_argument("--spec"); ap.add_argument("--out", required=True)
 ap.add_argument("--lib-only", action="store_true"); ap.add_argument("--fbx", action="store_true")
 ap.add_argument("--cluster", type=float, default=6.0)
-ap.add_argument("--ivy", choices=("lush", "game"), default="lush",
-                help="lush: dense hero curtains (~0.5k tris per strand-metre); game: ~half the leaves")
+ap.add_argument("--ivy", choices=("lib", "lush", "game"), default="lib",
+                help="lib: ivy grown once on kit templates, placed as instanced refs (Skyrim practice); "
+                     "lush / game: unique ivy grown over the whole scene (hero shots; game = ~half the leaves)")
 ap.add_argument("--ground", default="", help="terrain_local.npz from terrain_export.py (default: flat z=0)")
 a = ap.parse_args()
 
@@ -271,11 +272,18 @@ SPEC = json.load(open(a.spec))
 LAYOUT = json.load(open(a.layout))
 print("loading scene", flush=True)
 SC = Scene(a.kit, LAYOUT, ground=a.ground or True)
-ray = SC.ray
+CUR = [SC]                       # scene the ivy grows on (the place, or an ivy-library template)
+LIBBUF = [None]                  # set while growing an ivy-library piece: all geometry goes there
 CLUSTERS = {}
 
 
+def ray(o, d, dist):
+    return CUR[0].ray(o, d, dist)
+
+
 def buf(mat, p):
+    if LIBBUF[0] is not None:
+        return LIBBUF[0].setdefault(mat, Buf())
     key = (int(math.floor(p[0] / (a.cluster * C))), int(math.floor(p[1] / (a.cluster * C))))
     return CLUSTERS.setdefault(key, {}).setdefault(mat, Buf())
 
@@ -356,6 +364,7 @@ def grow(p, n, d, length, climb=0.0, gravity=0.0, spiral=0.0, branch=.05, depth=
 # ivy density presets: strands per spec density unit, leaf probability per 3u step (attached, hanging),
 # leaf size at root -> tip
 IVY = {"lush": dict(strands=1.0, leaf=(1.0, .9), extra=.45, size=(9.5, 4.8)),
+       "lib": dict(strands=1.0, leaf=(.95, .85), extra=.3, size=(10.5, 5.2)),
        "game": dict(strands=.6, leaf=(.8, .55), extra=0.0, size=(10.5, 5.0))}[a.ivy]
 STRAND_SCALE = IVY["strands"]
 
@@ -520,6 +529,198 @@ def op_place(o):
     bump(o["plant"])
 
 
+# ------------------------------------------------------------------ ivy library (instanced)
+# Skyrim does not grow ivy per scene: it places a few ivy statics made for its modular kit. Same
+# here: each ivy op has a TEMPLATE built from this kit's own modules (ledge = platform face, wall,
+# column, terrace top); a handful of variants are grown once on it with the same grow() and saved
+# as PL_Ivy* library pieces, origin at a measured ANCHOR. Ops then place refs: the anchor is
+# measured the same way in the scene, and the variant is chosen to fit what is there (the drop
+# below a ledge, the height of a wall), so curtains never hang into the tier below.
+
+def ledge_anchor(P, out):
+    """(anchor, available drop) for the ledge at level P.z near P whose face looks along `out`."""
+    h = ray(P - out * 24 + UP * 48, DOWN, 200)       # from just above the stated level: not a taller mass behind
+    if h[0] is None:
+        return None, 0
+    top = h[0].z
+    f = ray(Vector((P.x, P.y, top - 12)) + out * 300, -out, 600)
+    if f[0] is None:
+        return None, 0
+    A = Vector((f[0].x, f[0].y, top))
+    prot = 0.0                                       # corbelled cornices step OUT below the edge: the
+    for dz in (24, 48, 72, 96):                      # curtain lies over them, so measure the drop
+        g = ray(Vector((P.x, P.y, top - dz)) + out * 300, -out, 600)   # outside the outermost one
+        if g[0] is not None:
+            prot = max(prot, (g[0] - A).dot(out))
+    d = ray(A + out * (16 + min(prot, 64)) + DOWN * 4, DOWN, 5000)
+    return A, (d[3] + 4 if d[0] is not None else 5000)
+
+
+def wall_anchor(P, face):
+    """(anchor at the wall foot, wall normal, clear height of the face) from a point in front of it."""
+    hp, hn = find_wall(P, face)
+    if hp is None:
+        return None, None, 0
+    z = 16
+    while z < 2000:
+        h = ray(hp + hn * 24 + UP * z, -hn, 48)
+        if h[0] is None or h[1].dot(hn) < .8:
+            break
+        z += 16
+    return hp, hn, z - 8
+
+
+def yaw(out):                       # template faces look along -y; r turns (0,-1) onto `out`
+    return math.degrees(math.atan2(out.x, -out.y)) % 360
+
+
+IVY_LIB = {}                        # name -> {"kind", "len"|"h", "drop", "tris"}
+
+
+def ivy_library():
+    def tmpl(refs, ground):
+        return Scene(a.kit, refs, ground=ground)
+    drape = tmpl([{"p": "MK_Platform_TS" if z == 0 else "MK_Platform_S", "x": x, "y": 0, "z": z, "r": 0}
+                  for x in (-256, 0, 256) for z in (0, -256, -512)], False)
+    wall = tmpl([{"p": "MK_Wall", "x": x, "y": 0, "z": z, "r": 0} for x in (-256, 0, 256) for z in (0, 256, 512)], True)
+    col = tmpl([{"p": "MK_Column", "x": 0, "y": 0, "z": z, "r": 0} for z in (0, 256)], True)
+    top = tmpl([{"p": "MK_Platform_T", "x": x, "y": y, "z": 0, "r": 0} for x in (-256, 0, 256) for y in (-256, 0, 256)], False)
+    OUT = Vector((0, -1, 0))
+
+    def piece(name, sc, anchor, growfn, seed, **meta):
+        CUR[0] = sc; LIBBUF[0] = {}; rng.seed(seed)
+        growfn()
+        mats = LIBBUF[0]; LIBBUF[0] = None
+        zmin = 1e9
+        for b in mats.values():
+            b.P = [(x - anchor.x, y - anchor.y, z - anchor.z) for (x, y, z) in b.P]
+            zmin = min([zmin] + [q[2] for q in b.P])
+        n = write_gltf(os.path.join(a.out, "lib", name), mats, name)
+        if a.fbx:
+            gltf_to_fbx(os.path.join(a.out, "lib", name + ".gltf.json"), os.path.join(a.out, "lib", name + ".fbx"))
+        IVY_LIB[name] = dict(meta, drop=round(-zmin, 1), tris=n)
+        stats[name] = n
+        LIB_DESC[name] = {"drape": "Ivy curtain over a ledge, 8 strands on 128u of edge, hangs %(len)s cells",
+                          "climb": "Ivy climbing a wall face from its foot, %(h)s cells, 256u wide",
+                          "wrap": "Vine spiralling up a column, %(h)s cells",
+                          "cover": "Creeping ivy patch on a terrace top, ~1.5 cells across"}[meta["kind"]] % meta
+
+    CUR[0] = drape
+    A, _ = ledge_anchor(Vector((0, -128, 256)), OUT)
+    for k, (lo, hi) in enumerate(((.15, .3), (.3, .55), (.55, .95), (.9, 1.4))):
+        for v in range(2):
+            def g(lo=lo, hi=hi):
+                for i in range(8):
+                    x = (i + rng.random()) / 8 * 128 - 64
+                    h = ray(Vector((x, A.y + rng.uniform(4, 30), A.z + 60)), DOWN, 200)
+                    if h[0] is not None:
+                        grow(h[0] + h[1] * .6, h[1], (OUT + Vector((rng.uniform(-.3, .3), rng.uniform(-.3, .3), 0))).normalized(),
+                             rng.uniform(lo, hi) * C + 30, gravity=.3, branch=.04, sway=.18)
+            piece(f"PL_IvyDrape_{('XS', 'S', 'M', 'L')[k]}{'AB'[v]}", drape, A, g, 700 + 10 * k + v, kind="drape", len=f"{lo}-{hi}")
+    CUR[0] = wall
+    W, _, _ = wall_anchor(Vector((0, -200, 0)), (0, -1))
+    for k, H in enumerate((1.0, 1.6, 2.4)):
+        for v in range(2):
+            def g(H=H):
+                for i in range(5):
+                    hp, hn = find_wall(Vector((rng.uniform(-110, 110), -200, 6)), (0, -1))
+                    if hp is not None:
+                        grow(hp + hn * .6, hn, UP, H * C * rng.uniform(.75, 1.0), climb=.9,
+                             branch=.07 if H < 2 else .045, hang=False)   # branching compounds with height
+            piece(f"PL_IvyClimb_{k + 1}{'AB'[v]}", wall, W, g, 800 + 10 * k + v, kind="climb", h=H)
+    for k, H in enumerate((.8, 1.0)):
+        for v in range(2):
+            def g(H=H):
+                for i in range(2):
+                    hp, hn = find_wall(Vector((rng.uniform(-20, 20), rng.uniform(-20, 20), 8)), None, 120)
+                    if hp is not None:
+                        grow(hp + hn * .6, hn, UP, H * C * rng.uniform(.85, 1.0), climb=.65,
+                             spiral=rng.choice((-1, 1)) * .9, branch=.05, hang=False)
+            piece(f"PL_IvyWrap_{k + 1}{'AB'[v]}", col, Vector((0, 0, 0)), g, 900 + 10 * k + v, kind="wrap", h=H)
+    for v in range(3):
+        def g():
+            for i in range(6):
+                r_, t_ = rng.uniform(0, .35 * C), rng.uniform(0, 6.283)
+                h = ray(Vector((r_ * math.cos(t_), r_ * math.sin(t_), 400)), DOWN, 300)
+                d = Vector((math.cos(rng.uniform(0, 6.283)), math.sin(rng.uniform(0, 6.283)), 0))
+                grow(h[0] + h[1] * .6, h[1], d, .9 * C * rng.uniform(.6, 1.2), gravity=.15, branch=.08, hang=False)
+        piece(f"PL_IvyCover_{'ABC'[v]}", top, Vector((0, 0, 256)), g, 950 + v, kind="cover")
+    CUR[0] = SC
+    print("ivy library:", {k: v["tris"] for k, v in IVY_LIB.items()}, flush=True)
+
+
+def ref(name, P, r, s=1.0):
+    REFS.append({"p": name, "x": round(P.x, 2), "y": round(P.y, 2), "z": round(P.z, 2),
+                 "r": round(r % 360, 1), "s": round(s, 3)})
+    bump(name)
+
+
+NOROOM = []
+
+
+def lib_drape(o):
+    A, B = V3(o["from"]), V3(o["to"])
+    out = Vector((o["out"][0], o["out"][1], 0)).normalized()
+    lo, hi = o.get("length", [.6, 1.6])
+    L = (B - A).length                              # a piece = 8 strands over 128u of edge
+    n = max(1, round(L / C * o.get("density", 14) / 16), math.ceil(L / 128))   # and the edge covered
+    for i in range(n):                              # stratified along the edge: no clumps, no holes
+        anc, drop = ledge_anchor(A.lerp(B, min(1, max(0, (i + .5 + rng.uniform(-.3, .3)) / n))), out)
+        if anc is None:
+            continue
+        fits = [k for k, m in IVY_LIB.items() if m["kind"] == "drape" and m["drop"] <= drop + 12]
+        if not fits:                       # ledge too close above the next surface for any curtain
+            bump("drape_no_room"); NOROOM.append((o.get("seed"), round(drop))); continue
+        want = [k for k in fits if float(IVY_LIB[k]["len"].split("-")[0]) < hi
+                and float(IVY_LIB[k]["len"].split("-")[1]) > lo] or [max(fits, key=lambda k: IVY_LIB[k]["drop"])]
+        ref(rng.choice(want), anc, yaw(out) + rng.uniform(-4, 4), rng.uniform(.92, 1.08))
+
+
+def lib_climb(o):
+    base = V3((o["at"][0], o["at"][1], zroot(o))) + UP * 6
+    hp, hn, wh = wall_anchor(base, o.get("face"))
+    if hp is None:
+        return
+    hp = hp - UP * 6
+    req = o.get("height", 1.5)
+    n = max(1, round(o.get("stems", 5) / 5))
+    tang = Vector((-hn.y, hn.x, 0))
+    for i in range(n):
+        off = (((i + .5) / n - .5) * o.get("spread", 1.0) * C) if n > 1 else rng.uniform(-.15, .15) * C
+        P = hp + tang * off
+        cands = sorted((k for k, m in IVY_LIB.items() if m["kind"] == "climb"),
+                       key=lambda k: abs(IVY_LIB[k]["h"] - req) + (9 if IVY_LIB[k]["h"] * C * .85 > wh else 0))
+        k = cands[0]; H = IVY_LIB[k]["h"] * C
+        s = max(.6, min(1.15, req * C / H, wh / H))
+        k = rng.choice([c for c in cands if IVY_LIB[c]["h"] == IVY_LIB[k]["h"]])   # A/B variant
+        ref(k, P, yaw(Vector((hn.x, hn.y, 0)).normalized()) + rng.uniform(-2, 2), s)
+
+
+def lib_wrap(o):
+    P = V3((o["at"][0], o["at"][1], zroot(o)))
+    req = o.get("height", 1.0)
+    k = min((k for k, m in IVY_LIB.items() if m["kind"] == "wrap"), key=lambda k: abs(IVY_LIB[k]["h"] - req) + rng.random() * .05)
+    ref(k, P, rng.uniform(0, 360), max(.8, min(1.2, req / IVY_LIB[k]["h"])))
+
+
+def lib_cover(o):
+    x0, y0, z0, x1, y1, z1 = [c * C for c in o["box"]]
+    n = max(1, round((x1 - x0) * (y1 - y0) / (C * C) * o.get("density", 2) / 6))
+    for _ in range(n * 3):
+        if n <= 0:
+            break
+        h = ray((rng.uniform(x0, x1), rng.uniform(y0, y1), z1), DOWN, z1 - z0)
+        if h[0] is None or h[1].z < .9:
+            continue
+        ref(rng.choice([k for k, m in IVY_LIB.items() if m["kind"] == "cover"]), h[0], rng.uniform(0, 360),
+            rng.uniform(.85, 1.15))
+        n -= 1
+
+
+if a.ivy == "lib":
+    ivy_library()
+    op_drape, op_climb, op_wrap, op_cover = lib_drape, lib_climb, lib_wrap, lib_cover
+
 OPS = {"drape": op_drape, "climb": op_climb, "wrap": op_wrap, "cover": op_cover, "scatter": op_scatter,
        "place": op_place}
 for o in SPEC["ops"]:
@@ -527,6 +728,8 @@ for o in SPEC["ops"]:
         rng.seed(o["seed"])
     OPS[o["op"]](o)
 print("dressing:", json.dumps(cnt), flush=True)
+if a.ivy == "lib" and NOROOM:
+    print("drapes skipped (seed, drop u):", NOROOM, flush=True)
 
 index, tot = [], 0
 for (i, j), mats in sorted(CLUSTERS.items()):
@@ -537,6 +740,7 @@ for (i, j), mats in sorted(CLUSTERS.items()):
         if a.fbx:
             gltf_to_fbx(os.path.join(a.out, name + ".gltf.json"), os.path.join(a.out, name + ".fbx"))
 json.dump(REFS, open(os.path.join(a.out, "plants_layout.json"), "w"), separators=(",", ":"))
-json.dump({"lib": {k: {"tris": v, "desc": LIB_DESC[k]} for k, v in stats.items()}, "ivy": index, "ivy_tris": tot,
+json.dump({"lib": {k: {"tris": v, "desc": LIB_DESC[k], **IVY_LIB.get(k, {})} for k, v in stats.items()},
+           "ivy_mode": a.ivy, "ivy": index, "ivy_tris": tot,
            "refs": len(REFS), "counts": cnt}, open(os.path.join(a.out, "plants.json"), "w"), indent=1)
 print(f"ivy: {len(index)} clusters, {tot} tris; {len(REFS)} plant refs", flush=True)

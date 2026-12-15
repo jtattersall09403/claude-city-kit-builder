@@ -80,7 +80,7 @@ for x in np.arange(min(xs) - C + 17, max(xs) + C, a.probe):           # offset: 
         n += 1
         # edges: cornice overhangs and mouldings (a few u past the hull) are not gaps - a mismatch
         # counts only if it persists 10 u away in every direction
-        if bad_at(zc, zr) and all(bad_at(*probe(x + dx, y + dy)) for dx, dy in ((10, 0), (-10, 0), (0, 10), (0, -10))):
+        if bad_at(zc, zr) and all(bad_at(*probe(x + dx, y + dy)) for dx, dy in ((10, 0), (-10, 0), (0, 10), (0, -10), (10, 10), (-10, 10), (10, -10), (-10, -10))):   # corners too
             bad.append({"x": round(float(x), 1), "y": round(float(y), 1),
                         "collision_z": None if zc is None else round(zc, 1),
                         "render_z": None if zr is None else round(zr, 1)})

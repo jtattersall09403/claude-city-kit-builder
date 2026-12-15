@@ -11,7 +11,7 @@ TIER = 0.75
 fill(-5, 5, -3, 5, 2 * TIER)
 dais(0, 1, 2 * TIER, 1.25)
 stairway(0, -5, -0.5, 2, 2, "N")                    # main stair: ground -> plaza
-building(-3.5, 4, 2, 1, 2 * TIER, doors=[("S", 0), ("S", 1)])   # shrine at the pyramid foot
+building(-3.5, 4, 2, 1, 2 * TIER, doors=[("S", 0), ("S", 1)], door_style="corbel")   # shrine at the pyramid foot
 
 # --- Pyramid: 6 tiers of 192u, 10x10 base, 128u set-back per tier -------------
 for k in range(6):
@@ -22,7 +22,7 @@ stairway(0, 17.5, -0.5, 5, 1, "S")                 # north, from the ground
 stairway(7.5, 10, -0.5, 5, 1, "W")                 # east
 stairway(-7.5, 10, -0.5, 5, 1, "E")                # west
 TOP = 6 * TIER
-building(-1.5, 9, 3, 2, TOP, doors=[("S", 0), ("S", 1), ("S", 2), ("N", 1)])   # temple
+building(-1.5, 9, 3, 2, TOP, doors=[("S", 0), ("S", 1), ("S", 2), ("N", 1)], door_style="carved")   # temple
 building(-1, 9.5, 2, 1, TOP + PLINTH + 1 + 48 / CELL, base=False)                                   # roof comb
 
 # --- West terrace (0.75) and raised back terrace (1.5) -------------------------
@@ -51,8 +51,8 @@ pavilion(1.5, -5, 6, 2, 0, walled="N")              # market hall
 put("MK_RingTier", 0, -9, ground(0, -9, .8, "min"), 0, 0.8)                # fire-pit kerb
 
 # --- Gates north of the pyramid -------------------------------------------------
-gate(-7, 20)
-gate(7, 20)
+gate(-7, 20, style="carved")                       # town gates: the two portal options
+gate(7, 20, style="corbel")
 
 
 save()
