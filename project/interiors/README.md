@@ -106,8 +106,13 @@ Read from that repository's own documents, not tried there:
 
 ## Not done
 
-- The NIF files were written by `make_nif.py` and read back by its own parser, but never opened
-  in NifSkope, the Creation Kit or the game: none of those run here. Open one before a bulk import.
+- The NIF files were written by `make_nif.py` and checked two ways: by its own read-back, and by
+  `skyrim-argonia`'s own readers (`tools/navmesh/nif.py` for collision, `tools/navmesh/nif_bounds.py`
+  for the visible mesh), which that project's navmesh build uses. Both read all six files with
+  nothing skipped; the visible bounds and collision extents match the sources, every body is on
+  the static layer, and the stair's walking surface reads as 37.9 degrees against that build's
+  45-degree limit. They have not been opened in NifSkope, the Creation Kit or the game, none of
+  which run here; shader and texture blocks are therefore checked by the read-back only.
 - No plugin records and no navmesh are written here, on purpose: `skyrim-argonia` writes both in
   its own build from placement rows (its `place-kit-rooms` skill: rows of `draft.add`, then "the
   build meshes its navmesh from the pieces laid"). `argonia/<cell>.draft_add.json` holds every
@@ -115,8 +120,8 @@ Read from that repository's own documents, not tried there:
   door pairs and light places beside them, and `argonia/bases.json` lists the six bases to register
   first. `base` is the piece's editor id until that project gives each a form id. The row shape
   was read from that project's documents and one of its place files; it has not been run there.
-- Not tried in the game. Stair pitch is 38 degrees with a ramp as collision; walkability is by
-  design, not by test.
+- Not walked in the game. The stair is a 37.9-degree ramp in collision (16 steps of 19 drawn over
+  it), inside the 45-degree walkable angle.
 - `temple_pyramid` is about 506,000 triangles in one cell, kept whole so its three stairs stay
   walkable without load screens. By level: 195k, 164k, 89k, 52k; no one room is more than a part
   of a level. `interior_markers.csv` carries a
