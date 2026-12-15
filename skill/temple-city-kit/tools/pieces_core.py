@@ -20,7 +20,7 @@ register("MK_Platform", platform_block,
          "Ashlar cube 256^3, paved top, cap moulding 6u below the top (buried where blocks abut, "
          "a cornice where tiers step back). Terraces, plaza, pyramid tiers, plinths, stair fill; "
          "scaled 0.375 = gate posts/lintels.",
-         weather=dict(chips=1.8, chip_r=(10, 26), chip_zmin=60, cracks=7, crack_mats=(MAS,),
+         weather=dict(chips=1.8, chip_r=(10, 26), chip_zmin=60, cracks=3, crack_mats=(MAS,),
                       seed=11))
 
 

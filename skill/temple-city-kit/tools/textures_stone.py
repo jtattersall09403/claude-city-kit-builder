@@ -62,7 +62,7 @@ def normal_map(h, strength):
 
 # Limestone grade: the kit targets weathered grey limestone (see reference: cool grey with a faint
 # warm cast, light values). Applied to every stone material after generation.
-STONE_GRADE = {"sat": .5, "gain": 1.12, "tint": (0.99, 1.0, 1.02)}
+STONE_GRADE = {"sat": .6, "gain": 1.12, "tint": (1.03, 1.0, 0.94)}
 STONE = {"masonry", "paving", "trim", "roofcap", "monolith", "accent"}
 
 

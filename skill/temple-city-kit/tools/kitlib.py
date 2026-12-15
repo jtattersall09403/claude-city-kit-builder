@@ -254,6 +254,8 @@ def chip_cutters(base, w, mats, rng):
                 pts.append(c - nrm * scoop * f)              # pushes the fracture surface inwards
                 pts.append(c + nrm * 4)
             out.append(hull_object(pts, "chip", mats))
+            FEATURES.setdefault(base.name, {}).setdefault("chips", []).append(
+                [round(c, 2) for c in p] + [round(c, 3) for c in nrm])
     return out
 
 
@@ -288,21 +290,25 @@ def crack_cutters(base, w, mats, rng):
         q = vs[0] + t1 * rng.uniform(u0 + 8, max(u0 + 9, u1 - 8)) + t2 * rng.uniform(v0 + 8, max(v0 + 9, v1 - 8))
         # mostly-vertical cracks on walls, any direction on floors
         ang = rng.uniform(0, 6.283) if abs(nrm.z) > .7 else rng.gauss(math.pi / 2, .6)
-        segs = rng.randint(3, 6)
-        width = rng.uniform(3.0, 5.0)
+        segs = rng.randint(5, 10)
+        width = rng.uniform(1.6, 2.8)
+        poly = [list(map(lambda c: round(c, 2), q))]
         for s in range(segs):
             d = (t1 * math.cos(ang) + t2 * math.sin(ang)).normalized()
-            L = rng.uniform(12, 30)
+            L = rng.uniform(6, 15)
             q2 = q + d * L
             side = nrm.cross(d).normalized()
             wd = width * (1 - s / (segs + 1))
-            dep = rng.uniform(6, 12)
+            dep = rng.uniform(4, 8)
             pts = []
             for e in (q - d * 1.0, q2 + d * 1.0):
                 pts += [e + nrm * 1.0 + side * wd / 2, e + nrm * 1.0 - side * wd / 2, e - nrm * dep]
             out.append(hull_object(pts, "crack", mats))
             q = q2
-            ang += rng.uniform(-.6, .6)
+            poly.append(list(map(lambda c: round(c, 2), q)))
+            ang += rng.uniform(-.9, .9)
+        FEATURES.setdefault(base.name, {}).setdefault("cracks", []).append(
+            {"pts": poly, "n": [round(c, 3) for c in nrm]})
     return out
 
 
@@ -556,6 +562,7 @@ def _fix_cut_faces(ob, ref):
     bm.to_mesh(ob.data); bm.free()
 
 
+FEATURES = {}  # piece -> {"cracks": [{pts, n}], "chips": [[x,y,z,nx,ny,nz]]}; drives moss placement
 RELIEF = {}   # material index -> (height array 0..1, depth units); set by build_kit from *_h.png
 
 

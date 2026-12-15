@@ -41,6 +41,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <button id="bGrid" aria-pressed="false">Grid</button>
     <button id="bMan" aria-pressed="false">1.75 m figure</button>
     <button id="bFly" aria-pressed="false">Walk</button>
+    <button id="bWx" aria-pressed="true">Weathering</button>
   </div>
   <div id="kit"></div>
 </div>
@@ -141,7 +142,7 @@ man.visible = false; world.add(man);
 // ---------- kit
 const texLoader = new THREE.TextureLoader();
 const TEX = {}, NRM = {};
-for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith']) {
+for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','weather_atlas','moss','moss_fringe']) {
   const t = texLoader.load(`textures/${n}.png`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   TEX[n] = t;
@@ -158,6 +159,13 @@ const MATS = {
   RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
   Monolith: new THREE.MeshStandardMaterial({map: TEX.monolith, normalMap: NRM.monolith, normalScale: new THREE.Vector2(1.0,1.0), roughness: .92}),
 };
+// weathering layer (separate from the kit): decals blend over the stone, moss is real geometry
+MATS.WeatherDecal = new THREE.MeshStandardMaterial({map: TEX.weather_atlas, normalMap: NRM.weather_atlas, vertexColors: true,
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, roughness: .95});
+MATS.Moss = new THREE.MeshStandardMaterial({color: 0xffffff, map: TEX.moss, normalMap: NRM.moss, normalScale: new THREE.Vector2(1.2,1.2), vertexColors: true, roughness: 1});
+MATS.MossFringe = new THREE.MeshStandardMaterial({map: TEX.moss_fringe, normalMap: NRM.moss_fringe, vertexColors: true,
+  alphaTest: .45, side: THREE.DoubleSide, roughness: 1});
+MATS.Moss.color.setScalar(1.25); MATS.MossFringe.color.setScalar(1.25); MATS.WeatherDecal.color.setScalar(1.25);
 const loader = new GLTFLoader();
 const geoms = {};  // piece -> [{geometry, material}]
 // glTF with an embedded base64 buffer -> in-memory GLB, so nothing is fetched from a data: URI
@@ -184,6 +192,17 @@ async function loadPiece(p){
 }
 
 const cityGroup = new THREE.Group(); world.add(cityGroup);
+const wxGroup = new THREE.Group(); world.add(wxGroup);
+async function loadWeathering(){
+  let idx; try { idx = await (await fetch('weather/weathering.json')).json(); } catch(e){ return 0; }
+  await Promise.all(idx.files.map(async f=>{
+    const g = await loadGLTF('weather/' + f.file);
+    g.scene.traverse(o=>{ if(o.isMesh){ o.material = MATS[o.material.name] || MATS.WeatherDecal;
+      o.castShadow = o.material === MATS.Moss || o.material === MATS.MossFringe; o.receiveShadow = true;
+      if (o.material === MATS.WeatherDecal) o.renderOrder = 2; wxGroup.add(o.clone()); }});
+  }));
+  return idx.tris;
+}
 const kitGroup = new THREE.Group(); kitGroup.visible = false; world.add(kitGroup);
 let counts = {};
 function buildCity(layout){
@@ -234,7 +253,7 @@ vbox.addEventListener('click', e=>{ if(e.target.tagName==='BUTTON'){ fly(false);
 function toggle(btn, on){ btn.setAttribute('aria-pressed', on); }
 const bKit = document.getElementById('bKit'), bGrid = document.getElementById('bGrid'), bMan = document.getElementById('bMan'), bFly = document.getElementById('bFly');
 function showKit(on){
-  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on;
+  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on; wxGroup.visible = !on && bWx.getAttribute('aria-pressed') === 'true';
   document.getElementById('kit').style.display = on ? 'block':'none';
   labels.forEach(l=>l.el.hidden = !on);
   if(on){ const sx = innerWidth > 800 ? -380 : 0; controls.target.set(sx, 40*CELL+100, 60); camera.position.set(sx, 40*CELL - 4300, 2700); controls.update(); }
@@ -250,6 +269,9 @@ function fly(on){
   if(on){ camera.position.set(0, -14*CELL, 170); yaw = Math.PI/2; pitch = 0.05; }
 }
 bFly.onclick = ()=>fly(!flying);
+const bWx = document.getElementById('bWx');
+bWx.onclick = ()=>{ const on = bWx.getAttribute('aria-pressed') !== 'true'; toggle(bWx, on); wxGroup.visible = on; };
+if (Q.get('wx') === '0') { toggle(bWx, false); wxGroup.visible = false; }
 addEventListener('keydown', e=>{ keys[e.code] = true; });
 addEventListener('keyup', e=>{ keys[e.code] = false; });
 let drag = null;
@@ -282,6 +304,7 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
   const layout = await (await fetch('layout.json')).json();
   await Promise.all(PIECES.map(loadPiece));
   buildCity(layout); buildKitView();
+  await loadWeathering();
   const stats = await (await fetch('kit/kit_stats.json')).json().catch(()=>({}));
   const total = Object.values(counts).reduce((a,b)=>a+b,0);
   document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${counts[p]||0}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;

@@ -76,4 +76,11 @@ for idx, (name, spec) in enumerate(kitlib.REGISTRY.items()):
 json.dump(stats, open(stats_p, "w"), indent=1)
 json.dump(colj, open(col_p, "w"), separators=(",", ":"))
 json.dump(sockj, open(sock_p, "w"), indent=1)
+feat_p = os.path.join(out, "features.json")
+featj = json.load(open(feat_p)) if os.path.exists(feat_p) else {}
+for k in list(featj):
+    if not only or k in only:
+        featj.pop(k)
+featj.update(kitlib.FEATURES)
+json.dump(featj, open(feat_p, "w"), separators=(",", ":"))
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "kit.blend"))
