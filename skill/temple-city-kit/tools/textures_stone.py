@@ -63,7 +63,7 @@ def normal_map(h, strength):
 # Limestone grade: the kit targets weathered grey limestone (see reference: cool grey with a faint
 # warm cast, light values). Applied to every stone material after generation.
 STONE_GRADE = {"sat": .6, "gain": 1.12, "tint": (1.03, 1.0, 0.94)}
-STONE = {"masonry", "paving", "trim", "roofcap", "monolith", "accent"}
+STONE = {"mortar", "masonry", "paving", "trim", "roofcap", "monolith", "accent"}
 
 
 def grade(rgb, name):
@@ -75,15 +75,54 @@ def grade(rgb, name):
     return out
 
 
+# Close-up detail. Base sets are authored at 1024 px / cell (vanilla density); the shipped maps are
+# HI = 2048 px / cell (8 px per Skyrim unit, the density of common 2K texture overhauls). The base is
+# upsampled and a genuine 2K micro layer is added on top: limestone grain, pores (vugs), pecked tool
+# striations and dark/light micro-speckle. Joints (height ~0) and carved recesses get grit instead.
+HI = 2048
+MICRO = {"masonry": 1.0, "paving": .8, "roofcap": .9, "trim": .7, "accent": .55, "monolith": 1.0,
+         "mortar": 0, "wood": 0}
+
+
+def micro_detail(rgb, h, name, seed=500):
+    k = MICRO.get(name, 0)
+    f = HI // rgb.shape[0]
+    rgb = ndimage.zoom(rgb, (f, f, 1), order=3, mode="grid-wrap")
+    h = ndimage.zoom(h, f, order=3, mode="grid-wrap")
+    if not k:
+        return rgb, h, f
+    n = HI
+    sd = seed + sum(map(ord, name))
+    face = np.clip(norm01(blur(h, 3)) * 2.2 - .25, 0, 1)            # stone faces vs joints / recesses
+    grain = noise(n, 512, sd, oct=2) - .5                            # sand-scale grain
+    grain2 = noise(n, 1024, sd + 1, oct=1) - .5
+    vug_f = noise(n, 384, sd + 2, oct=1)
+    vugs = np.clip((vug_f - .88) * 12, 0, 1) * (noise(n, 24, sd + 3, oct=2) > .45)   # patchy pores
+    # pecked tooling: short parallel diagonal strokes, in patches
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    ang = (xx + yy * .55) * (2 * np.pi * 96 / n) + noise(n, 16, sd + 4) * 6
+    tool = (np.sin(ang) * .5 + .5) ** 6 * np.clip((noise(n, 12, sd + 5) - .5) * 4, 0, 1)
+    speck_d = noise(n, 700, sd + 6, oct=1) > .86
+    speck_l = noise(n, 700, sd + 7, oct=1) < .1
+    grit = noise(n, 900, sd + 8, oct=1)
+    dh = (grain * .04 + grain2 * .015 - vugs * .1 - tool * .03) * k * face + (grit - .5) * .05 * (1 - face)
+    h = h + dh
+    lum = 1 + (grain * .07 + grain2 * .03 - tool * .04) * k * face - vugs * .3 * k * face \
+        - speck_d * .05 * k + speck_l * .04 * k * face + (grit - .5) * .2 * (1 - face)
+    return rgb * lum[..., None], h, f
+
+
 def save(name, rgb, h, strength):
     rgb = grade(rgb, name)
+    if name in RELIEF:                                  # height map, displaced into geometry (base res)
+        Image.fromarray((norm01(h) * 255).astype(np.uint8)).save(os.path.join(OUT, name + "_h.png"))
+    rgb, h, f = micro_detail(rgb, h, name)
+    strength *= f                                       # same slope per texel after upsampling
     Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(os.path.join(OUT, name + ".png"))
     Image.fromarray(normal_map(h, strength)).save(os.path.join(OUT, name + "_n.png"))
-    if name in RELIEF:                                  # height map, displaced into geometry
-        Image.fromarray((norm01(h) * 255).astype(np.uint8)).save(os.path.join(OUT, name + "_h.png"))
 
 
-RELIEF = {"accent"}
+RELIEF = {"accent", "masonry", "paving", "roofcap", "monolith"}
 
 
 def bond(n, rows, minw, maxw, seed):
@@ -141,8 +180,8 @@ def stone_field(ids, table, warp, joint, bevel, seed):
     h = prof * (0.7 + (t[..., 0] - .5) * .2 + surf)
     pits = (noise(n, 96, seed + 7, oct=2) > .8) * .2
     # short, sparse fissures: thin noise isolines gated by a patchy mask so they never close into loops
-    crack = (np.abs(noise(n, 10, seed + 8, oct=5) - .5) < .005) & (noise(n, 14, seed + 9, oct=2) > .62)
-    h = h - pits * prof * .6 - crack * .2 * prof
+    # (no painted fissures: cracks are cut into the geometry per stone - see kitlib.crack_cutters)
+    h = h - pits * prof * .6
     return h, wid, prof
 
 
@@ -342,7 +381,7 @@ def monolith():
     yy, xx = np.mgrid[0:n, 0:n].astype(float)
     surf = noise(n, 12, 90) * .3 + noise(n, 96, 91, oct=3) * .2
     peck = (noise(n, 300, 92, oct=1) > .62) * .08
-    crack = (np.abs(noise(n, 6, 93, oct=5) - .5) < .004) * .25
+    crack = np.zeros((n, n))
     pits = (noise(n, 80, 94, oct=2) > .82) * .15
     h = .7 + surf - peck - crack - pits
     lum = 0.86 + .18 * norm01(noise(n, 10, 95)) + .1 * (h - .7)
@@ -352,7 +391,24 @@ def monolith():
     return col, h, 5.0
 
 
-for name, fn in [("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
+def mortar():
+    """Lime mortar / joint packing seen inside the geometric joints: gritty, darker than the stone,
+    with sand grains, small pebbles, voids and organic staining."""
+    n = N
+    base = noise(n, 32, 110) * .4 + noise(n, 256, 111, oct=3) * .6
+    peb_f = noise(n, 160, 112, oct=1)
+    peb = np.clip((peb_f - .72) * 8, 0, 1)
+    void = np.clip((noise(n, 200, 113, oct=1) - .84) * 10, 0, 1)
+    sand = noise(n, 512, 114, oct=1)
+    h = .5 + base * .3 + peb * .35 - void * .4 + (sand - .5) * .2
+    lum = .75 + .3 * norm01(base) + (sand - .5) * .35 + peb * .25 - void * .5
+    col = np.array([82, 79, 70], float)[None, None] * lum[..., None]
+    stain = np.clip((noise(n, 6, 115) - .45) * 3, 0, 1)
+    col = mix(col, stain * .45, (58, 66, 40))
+    return col, h, 6.0
+
+
+for name, fn in [("mortar", mortar), ("masonry", masonry), ("paving", paving), ("roofcap", roofcap), ("trim", trim),
                  ("accent", accent), ("wood", wood), ("monolith", monolith)]:
     col, h, s = fn()
     save(name, col, h, s)

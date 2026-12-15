@@ -18,20 +18,24 @@ from mathutils import Vector, Matrix
 
 C = 256.0
 H = C / 2
-MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO = 0, 1, 2, 3, 4, 5, 6
-MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith"]
-TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith"]
+MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, MORT = 0, 1, 2, 3, 4, 5, 6, 7
+MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith", "Mortar"]
+TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar"]
 
 REGISTRY = {}
 
 
-def register(name, fn, desc="", weather=None, tags=(), sockets=None):
+def register(name, fn, desc="", weather=None, tags=(), sockets=None, cull=None):
     """weather: dict(chips=per-100u-of-edge density, chip_r=(rmin,rmax), chip_zmin, chip_zmax,
     cracks=count, crack_mats=(...), seed, joints=True, fret=True)
     sockets: named attachment points {name: dict(pos=(x,y,z), rot=deg, piece="MK_...", desc="")}
     in the piece's local frame. build_kit writes them to sockets.json and as SOCKET_<name> empties;
-    layout code places children with attach(parent_ref, name) so nobody hand-computes offsets."""
-    REGISTRY[name] = dict(fn=fn, desc=desc, weather=weather or {}, tags=tags, sockets=sockets or {})
+    layout code places children with attach(parent_ref, name) so nobody hand-computes offsets.
+    cull: optional {side letter: (axis 0/1/2, sign +1/-1, plane)} faces that can be buried by
+    neighbours. Layouts then reference <name>_<exposed letters> (e.g. MK_Platform_TS) and build_kit
+    builds just those variants: hidden faces deleted, no chips on buried edges."""
+    REGISTRY[name] = dict(fn=fn, desc=desc, weather=weather or {}, tags=tags, sockets=sockets or {},
+                          cull=cull or {})
     return fn
 
 
@@ -195,6 +199,29 @@ def _rand_rot(rng):
             @ Matrix.Rotation(rng.uniform(0, 6.283), 3, "X"))
 
 
+HIDDEN = []   # (axis, sign, plane) of faces buried by neighbours, set by build_kit per variant
+
+
+def _near_hidden(p, margin):
+    return any(sg * (p[ax] - pl) > -margin for ax, sg, pl in HIDDEN)
+
+
+def cull_hidden(ob, margin=3.0):
+    """Delete faces lying on (or protruding past) buried sides of a cull variant."""
+    if not HIDDEN:
+        return
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    kill = []
+    for f in bm.faces:
+        c = f.calc_center_median(); n = f.normal
+        for ax, sg, pl in HIDDEN:
+            d = sg * (c[ax] - pl)
+            if d > .5 or (d > -margin and n[ax] * sg > .3):
+                kill.append(f); break
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    bm.to_mesh(ob.data); bm.free()
+
+
 def chip_cutters(base, w, mats, rng):
     """Random convex chunks centred just outside sampled points of exposed convex edges."""
     dens = w.get("chips", 0)
@@ -216,6 +243,8 @@ def chip_cutters(base, w, mats, rng):
         n0, n1 = e.link_faces[0].normal, e.link_faces[1].normal
         if n0.angle(n1, 0) < math.radians(55):
             continue
+        if HIDDEN and _near_hidden((e.verts[0].co + e.verts[1].co) / 2, 12):
+            continue                                     # buried edge: no chips
         cand.append((e.verts[0].co.copy(), e.verts[1].co.copy(), n0.copy(), n1.copy(), e.calc_length()))
     bm.free()
     out = []
@@ -259,56 +288,167 @@ def chip_cutters(base, w, mats, rng):
     return out
 
 
-def crack_cutters(base, w, mats, rng):
-    """Jagged chains of thin V-wedges on large faces of the given materials."""
+def _face_map(me, poly):
+    """Axis-aligned face -> (fw, inv, P2, nrm): 3D <-> world-unit UV maps matching box_uv."""
+    nrm = Vector(poly.normal)
+    ax = max(range(3), key=lambda i: abs(nrm[i]))
+    if abs(nrm[ax]) < .999:
+        return None
+    sg = 1 if nrm[ax] > 0 else -1
+    plane = me.vertices[poly.vertices[0]].co[ax]
+    if ax == 2:
+        fw = lambda p: (p[0], p[1]); inv = lambda u, v: Vector((u, v, plane))
+    elif ax == 0:
+        fw = lambda p, s=sg: (s * p[1], p[2]); inv = lambda u, v, s=sg: Vector((plane, s * u, v))
+    else:
+        fw = lambda p, s=sg: (-s * p[0], p[2]); inv = lambda u, v, s=sg: Vector((-s * u, plane, v))
+    return fw, inv, [fw(me.vertices[i].co) for i in poly.vertices], nrm
+
+
+def _face_stones(J, P2, inset=2.5):
+    """Stone rectangles (u0, u1, v0, v1) of bond layout J lying wholly inside face polygon P2."""
+    u0, u1 = min(p[0] for p in P2), max(p[0] for p in P2)
+    v0, v1 = min(p[1] for p in P2), max(p[1] for p in P2)
+    out = []
+    for tv in range(math.floor(v0 / C) - 1, math.ceil(v1 / C) + 1):
+        for row in J["rows"]:
+            ra, rb = (tv + row["v0"]) * C, (tv + row["v1"]) * C
+            if rb < v0 or ra > v1:
+                continue
+            xs = sorted(row["u"])
+            if not xs:
+                continue
+            for tu in range(math.floor(u0 / C) - 1, math.ceil(u1 / C) + 1):
+                for k, x in enumerate(xs):
+                    xa = (tu + x) * C
+                    xb = (tu + (xs[k + 1] if k + 1 < len(xs) else xs[0] + 1)) * C
+                    a, b, c, d = xa + inset, xb - inset, ra + inset, rb - inset
+                    if b - a < 12 or d - c < 12:
+                        continue
+                    if all(_pip(q, P2) for q in ((a, c), (b, c), (a, d), (b, d))):
+                        out.append((xa, xb, ra, rb))
+    return out
+
+
+def _crack_chain(base, pts2, inv, nrm, mats, w0, w1, dep, rng, out, sink=None):
+    """V-wedge cutters along a 2D polyline (tapering w0 -> w1), recorded for the moss layer."""
+    n = len(pts2) - 1
+    p3 = [inv(*q) for q in pts2]
+    for k in range(n):
+        a, b = p3[k], p3[k + 1]
+        d = (b - a).normalized()
+        side = nrm.cross(d).normalized()
+        pts = []
+        for e, t in ((a - d * .7, k / n), (b + d * .7, (k + 1) / n)):
+            wd = (w0 + (w1 - w0) * t) * rng.uniform(.8, 1.15)
+            dd = dep * (1 - .4 * t)
+            pts += [e + nrm * 1.0 + side * wd, e + nrm * 1.0 - side * wd,
+                    e + nrm * .0 + side * wd * .6, e + nrm * .0 - side * wd * .6, e - nrm * dd]
+        out.append(hull_object(pts, "crack", mats))
+    FEATURES.setdefault(base.name, {}).setdefault("cracks", []).append(
+        {"pts": [[round(c, 2) for c in q] for q in p3], "n": [round(c, 3) for c in nrm]})
+
+
+def _jag(a, b, rng, n, amp):
+    """Polyline a->b with n interior points jittered sideways (fracture wander)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy) or 1
+    px, py = -dy / L, dx / L
+    pts = [a]
+    off = 0
+    for i in range(1, n + 1):
+        t = i / (n + 1) + rng.uniform(-.25, .25) / (n + 1)
+        off = off * .4 + rng.uniform(-amp, amp)
+        pts.append((a[0] + dx * t + px * off, a[1] + dy * t + py * off))
+    pts.append(b)
+    return pts
+
+
+def crack_cutters(base, w, mats, rng, joints=None):
+    """Fractures that respect the masonry: each crack lives inside ONE stone of the bond layout,
+    running joint-to-joint (split block), cutting off a corner (whose fragment is sunk/tilted
+    slightly, like a settled piece), or stopping partway in from a joint. Joints stop cracks.
+    Unjointed materials (monolith blocks) get a few edge-to-edge fractures across the face."""
     n = w.get("cracks", 0)
     if not n:
         return []
-    allowed = set(w.get("crack_mats", (MAS, TRIM, ROOF, PAV)))
+    n = int(round(n * w.get("stone_crack_scale", 1.6)))
     zmin = w.get("crack_zmin", 6)
     me = base.data
-    faces = [(p, p.area) for p in me.polygons if p.material_index in allowed and p.area > 1500
-             and p.center.z > zmin]
-    if not faces:
+    stones = []                                       # (area, rect, inv, nrm)
+    for poly in me.polygons:
+        if poly.center.z <= zmin or poly.area < 400:
+            continue
+        if HIDDEN and _near_hidden(poly.center, 1.0):
+            continue
+        key = JOINT_MATS.get(poly.material_index)
+        fm = _face_map(me, poly)
+        if not fm:
+            continue
+        fw, inv, P2, nrm = fm
+        if key and joints and key in joints:
+            for r in _face_stones(joints[key], P2):
+                stones.append(((r[1] - r[0]) * (r[3] - r[2]), r, inv, nrm))
+        elif poly.material_index == MONO and poly.area > 1500:
+            u0, u1 = min(p[0] for p in P2), max(p[0] for p in P2)
+            v0, v1 = min(p[1] for p in P2), max(p[1] for p in P2)
+            stones.append((poly.area * .5, (u0, u1, v0, v1), inv, nrm))
+    if not stones:
         return []
-    tot = sum(a for _, a in faces)
+    tot = sum(s[0] for s in stones)
     out = []
+    used = set()
     for _ in range(n):
         x = rng.uniform(0, tot)
-        for p, a in faces:
-            x -= a
+        for st in stones:
+            x -= st[0]
             if x <= 0:
                 break
-        nrm = Vector(p.normal)
-        vs = [Vector(me.vertices[i].co) for i in p.vertices]
-        # random point in polygon bounding box, projected onto plane
-        t1 = (vs[1] - vs[0]).normalized()
-        t2 = nrm.cross(t1).normalized()
-        cs = [((v - vs[0]).dot(t1), (v - vs[0]).dot(t2)) for v in vs]
-        u0, u1 = min(c[0] for c in cs), max(c[0] for c in cs)
-        v0, v1 = min(c[1] for c in cs), max(c[1] for c in cs)
-        q = vs[0] + t1 * rng.uniform(u0 + 8, max(u0 + 9, u1 - 8)) + t2 * rng.uniform(v0 + 8, max(v0 + 9, v1 - 8))
-        # mostly-vertical cracks on walls, any direction on floors
-        ang = rng.uniform(0, 6.283) if abs(nrm.z) > .7 else rng.gauss(math.pi / 2, .6)
-        segs = rng.randint(5, 10)
-        width = rng.uniform(1.6, 2.8)
-        poly = [list(map(lambda c: round(c, 2), q))]
-        for s in range(segs):
-            d = (t1 * math.cos(ang) + t2 * math.sin(ang)).normalized()
-            L = rng.uniform(6, 15)
-            q2 = q + d * L
-            side = nrm.cross(d).normalized()
-            wd = width * (1 - s / (segs + 1))
-            dep = rng.uniform(4, 8)
-            pts = []
-            for e in (q - d * 1.0, q2 + d * 1.0):
-                pts += [e + nrm * 1.0 + side * wd / 2, e + nrm * 1.0 - side * wd / 2, e - nrm * dep]
-            out.append(hull_object(pts, "crack", mats))
-            q = q2
-            poly.append(list(map(lambda c: round(c, 2), q)))
-            ang += rng.uniform(-.9, .9)
-        FEATURES.setdefault(base.name, {}).setdefault("cracks", []).append(
-            {"pts": poly, "n": [round(c, 3) for c in nrm]})
+        area, (a, b, c, d), inv, nrm = st
+        if (a, c, tuple(nrm)) in used:
+            continue
+        used.add((a, c, tuple(nrm)))
+        W, H = b - a, d - c
+
+        def edge_pt(e, t):
+            return [(a + W * t, c), (b, c + H * t), (a + W * t, d), (a, c + H * t)][e]
+        kind = rng.random()
+        w0 = rng.uniform(1.1, 1.9); dep = rng.uniform(3.5, 6)
+        if kind < .5:                                 # split block: joint to an opposite/adjacent joint
+            e0 = rng.randrange(4)
+            e1 = (e0 + 2) % 4 if rng.random() < .65 else (e0 + rng.choice((1, 3))) % 4
+            p0, p1 = edge_pt(e0, rng.uniform(.2, .8)), edge_pt(e1, rng.uniform(.2, .8))
+            L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+            pts = _jag(p0, p1, rng, max(2, int(L / 9)), min(4, L * .07))
+            _crack_chain(base, pts, inv, nrm, mats, w0, w0 * .55, dep, rng, out)
+            if rng.random() < .35:                    # secondary fracture off the main one
+                q = pts[len(pts) // 2]
+                e2 = rng.choice([e for e in range(4) if e not in (e0, e1)])
+                p2 = edge_pt(e2, rng.uniform(.25, .75))
+                L2 = math.hypot(p2[0] - q[0], p2[1] - q[1])
+                _crack_chain(base, _jag(q, p2, rng, max(1, int(L2 / 9)), min(3, L2 * .07)), inv, nrm, mats,
+                             w0 * .6, w0 * .45, dep * .7, rng, out)
+        elif kind < .78:                              # broken corner: crack across it + settled fragment
+            corner = rng.randrange(4)
+            cx, cy = (a, b, b, a)[corner], (c, c, d, d)[corner]
+            sx, sy = (1, -1, -1, 1)[corner], (1, 1, -1, -1)[corner]
+            ru, rv = W * rng.uniform(.25, .5), H * rng.uniform(.3, .6)
+            p0, p1 = (cx + sx * ru, cy), (cx, cy + sy * rv)
+            pts = _jag(p0, p1, rng, 2, min(3, (ru + rv) * .06))
+            _crack_chain(base, pts, inv, nrm, mats, w0, w0 * .8, dep, rng, out)
+            sink = rng.uniform(.8, 2.2)                # fragment sits back / tilts a little
+            tri = [(cx - sx * 2, cy - sy * 2)] + pts
+            P = []
+            for i, q in enumerate(tri):
+                tilt = sink * (1.4 if i == 0 else rng.uniform(.4, 1))
+                P += [inv(*q) + nrm * 3, inv(*q) - nrm * tilt]
+            out.append(hull_object(P, "crack", mats))
+        else:                                         # partial: from a joint, dying out inside
+            e0 = rng.randrange(4)
+            p0 = edge_pt(e0, rng.uniform(.2, .8))
+            ctr = ((a + b) / 2 + rng.uniform(-W, W) * .25, (c + d) / 2 + rng.uniform(-H, H) * .25)
+            pts = _jag(p0, ctr, rng, 2, 2.5)
+            _crack_chain(base, pts, inv, nrm, mats, w0 * .8, .25, dep * .8, rng, out)
     return out
 
 
@@ -340,6 +480,7 @@ def remove_islands(ob, min_size):
 
 
 JOINT_MATS = {MAS: "masonry", PAV: "paving", ROOF: "roofcap"}
+JOINT_SIZE = {"paving": (1.0, 2.2)}       # (half width, depth); paving is laid tight
 
 
 def _pip(pt, poly):
@@ -351,17 +492,76 @@ def _pip(pt, poly):
     return inside
 
 
-def joint_cutters(base, joints, mats, width=2.4, depth=2.6, step=2.0):
-    """Cut the texture's stone joints into the geometry: for every axis-aligned face of a
-    jointed material, map the bond layout (joints.json, UV space) back to 3D and cut a
-    V-groove along each joint segment that lies inside the face polygon."""
-    if not joints:
+def _joint_run(pa, pb, nrm, width, depth, mats, jr):
+    """One mortar joint as a chain of short overlapping cutters. Width, depth, arris wear and
+    lateral wander vary smoothly from node to node (shared by neighbouring segments, so there
+    are no steps), giving a hand-laid, worn joint rather than a machined groove."""
+    L = (pb - pa).length
+    d = (pb - pa).normalized()
+    side = nrm.cross(d).normalized()
+    nseg = max(1, int(L / jr.uniform(16, 24)))
+    nodes = []
+    for k in range(nseg + 1):
+        t = k / nseg
+        nodes.append((pa + d * (L * t) + side * jr.uniform(-.3, .3),
+                      width * jr.uniform(.8, 1.15), depth * jr.uniform(.85, 1.15), jr.uniform(1.1, 1.6)))
+    out = []
+    for k in range(nseg):
+        pts = []
+        for (e, ws, dp, fl), ext in ((nodes[k], -1.2 if k == 0 else -.4), (nodes[k + 1], 1.2 if k == nseg - 1 else .4)):
+            e = e + d * ext
+            for z, f in ((.9, fl * 1.9), (0, fl * 1.45), (-.4 * dp, .9), (-dp, .4)):
+                pts += [e + nrm * z + side * ws * f, e + nrm * z - side * ws * f]
+        out.append(hull_object(pts, "joint", mats, MORT))
+    return out
+
+
+def stone_setbacks(base, joints, w, mats, rng):
+    """Not every block was laid (or has stayed) flush: a fraction of stones on vertical jointed
+    faces are set back and slightly tilted, so the wall surface undulates block by block."""
+    frac = w.get("setback", .3)
+    if not joints or not frac:
         return []
     me = base.data
     out = []
     for poly in me.polygons:
         key = JOINT_MATS.get(poly.material_index)
+        if not key or key not in joints or poly.area < 400 or abs(poly.normal.z) > .5:
+            continue
+        if HIDDEN and _near_hidden(poly.center, 1.0):
+            continue
+        fm = _face_map(me, poly)
+        if not fm:
+            continue
+        fw, inv, P2, nrm = fm
+        for (a, b, c, d) in _face_stones(joints[key], P2, inset=0):
+            if rng.random() > frac:
+                continue
+            P = []
+            for q in ((a, c), (b, c), (a, d), (b, d)):
+                P += [inv(*q) + nrm * 3, inv(*q) - nrm * rng.uniform(.5, 1.5)]
+            ob = hull_object(P, "setback", mats, MAS)
+            for f in ob.data.polygons:           # recess walls read as the joint gap (mortar)
+                if Vector(f.normal).dot(nrm) > -.9:
+                    f.material_index = MORT
+            out.append(ob)
+    return out
+
+
+def joint_cutters(base, joints, mats, width=1.6, depth=3.6, step=2.0):
+    """Cut the texture's stone joints into the geometry: for every axis-aligned face of a
+    jointed material, map the bond layout (joints.json, UV space) back to 3D and cut a
+    worn mortar joint (see _joint_run) along each joint segment that lies inside the face polygon."""
+    if not joints:
+        return []
+    me = base.data
+    out = []
+    jr = random.Random(len(me.polygons) * 7919 + 13)
+    for poly in me.polygons:
+        key = JOINT_MATS.get(poly.material_index)
         if not key or key not in joints or poly.area < 300:
+            continue
+        if HIDDEN and _near_hidden(poly.center, 1.0):
             continue
         nrm = Vector(poly.normal)
         ax = max(range(3), key=lambda i: abs(nrm[i]))
@@ -412,12 +612,8 @@ def joint_cutters(base, joints, mats, width=2.4, depth=2.6, step=2.0):
                 if (not ins or i == k) and run is not None:
                     if math.hypot(run[1][0] - run[0][0], run[1][1] - run[0][1]) > 3:
                         pa, pb = inv(*run[0]), inv(*run[1])
-                        d = (pb - pa).normalized()
-                        side = nrm.cross(d).normalized()
-                        pts = []
-                        for e in (pa - d * 1.2, pb + d * 1.2):
-                            pts += [e + nrm * .8 + side * width, e + nrm * .8 - side * width, e - nrm * depth]
-                        out.append(hull_object(pts, "joint", mats))
+                        jw, jd = JOINT_SIZE.get(key, (width, depth))
+                        out += _joint_run(pa, pb, nrm, jw, jd, mats, jr)
                     run = None
     return out
 
@@ -542,6 +738,18 @@ def _surface_ref(ob):
     return tree, mats
 
 
+def _merge_flat(ob, mat_ids, angle=2.0):
+    """Exact booleans leave coplanar faces split into slivers; merge them back (per material,
+    UV seams kept) so detail costs triangles only where the surface actually bends."""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    fs = [f for f in bm.faces if f.material_index in mat_ids]
+    es = list({e for f in fs for e in f.edges if all(g.material_index in mat_ids for g in e.link_faces)})
+    vs = list({v for e in es for v in e.verts})
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(angle), verts=vs, edges=es,
+                             delimit={"MATERIAL", "NORMAL"})
+    bm.to_mesh(ob.data); bm.free()
+
+
 def _fix_cut_faces(ob, ref):
     """Faces created by weathering cutters inherit the material of the surface they were cut
     into, and get world-scale box UVs so texture scale/colour matches the surrounding stone."""
@@ -553,6 +761,9 @@ def _fix_cut_faces(ob, ref):
         loc, nrm, idx, d = tree.find_nearest(c)
         if idx is None or d < 0.05 or f.material_index == TRIM:
             continue                      # original surface / carved fret pocket: keep authored UVs
+        if f.material_index == MORT:
+            continue                      # joint: mortar (box UVs from the cutter); the stone's own
+                                          # pillowing (_pillow_faces) supplies the worn arris
         m = mats[idx]
         if m in (TRIM, ACC):
             m = MAS                       # banded/fitted UVs can't be box-projected
@@ -566,12 +777,101 @@ FEATURES = {}  # piece -> {"cracks": [{pts, n}], "chips": [[x,y,z,nx,ny,nz]]}; d
 RELIEF = {}   # material index -> (height array 0..1, depth units); set by build_kit from *_h.png
 
 
+PILLOW = {MAS: ("masonry", 2.4), PAV: ("paving", 2.2), ROOF: ("roofcap", 1.6), MONO: ("monolith", 1.4)}
+
+
 def load_relief(texdir):
+    """Height maps (<tex>_h.png, written by textures_stone.py) that drive real displacement:
+    ACC = carved emblem relief; PILLOW materials = dressed-stone face relief."""
     import numpy as _np
     from PIL import Image as _Im
     p = os.path.join(texdir, "accent_h.png")
     if os.path.exists(p):
         RELIEF[ACC] = (_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 7.0)
+    for mi, (tex, depth) in PILLOW.items():
+        p = os.path.join(texdir, tex + "_h.png")
+        if os.path.exists(p):
+            PILLOW_H[mi] = (_np.asarray(_Im.open(p).convert("L"), float) / 255.0, depth)
+
+
+PILLOW_H = {}
+
+
+def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=28.0):
+    """Stone faces are not flat. Every axis-aligned face of a PILLOW material is re-tessellated
+    and its vertices pushed in by (1 - h) * depth from the material's own height map (sampled
+    with the same box projection as its UVs): blocks dome, arrises roll off where the texture
+    paints the bevel, slabs tilt and undulate. Tessellation is error-driven: an edge is split
+    only where the height between its ends departs from a straight line by more than `tol`
+    units (or it is longer than lmax), so triangles go to worn edges and lumps, not flat
+    centres. Vertices on a piece's true corners stay put, keeping modules flush."""
+    if not PILLOW_H:
+        return
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+
+    def target(f):
+        if f.material_index not in PILLOW_H or f.calc_area() < 30:
+            return False
+        n = f.normal
+        return max(abs(n.x), abs(n.y), abs(n.z)) > .999
+
+    def hgt(co, n, mi):
+        hm, depth = PILLOW_H[mi]
+        u, w = box_uv(co, n)
+        H_, W_ = hm.shape
+        return (1 - hm[int((1 - (w % 1)) * (H_ - 1)), int((u % 1) * (W_ - 1))]) * depth
+
+    def needs_split(e):
+        fs = e.link_faces
+        if not fs or not all(target(g) for g in fs):
+            return False                               # joint / mortar / cut faces stay coarse
+        L = e.calc_length()
+        if L > lmax:
+            return True
+        if L < lmin:
+            return False
+        f = fs[0]; n = f.normal; mi = f.material_index
+        a, b = e.verts[0].co, e.verts[1].co
+        ha, hb = hgt(a, n, mi), hgt(b, n, mi)
+        for t in (.25, .5, .75):
+            if abs(hgt(a.lerp(b, t), n, mi) - (ha * (1 - t) + hb * t)) > tol:
+                return True
+        return False
+
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if target(f)])
+    for _ in range(9):
+        split = {e for e in {e for f in bm.faces if target(f) for e in f.edges} if needs_split(e)}
+        for f in bm.faces:                         # face interior: dips the edges don't see
+            if not target(f) or len(f.verts) != 3:
+                continue
+            n = f.normal; mi = f.material_index
+            hs = [hgt(v.co, n, mi) for v in f.verts]
+            if abs(hgt(f.calc_center_median(), n, mi) - sum(hs) / 3) > tol:
+                e = max(f.edges, key=lambda e: e.calc_length())
+                if e.calc_length() > lmin and all(target(g) for g in e.link_faces):
+                    split.add(e)
+        split = list(split)
+        if not split:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=split, cuts=1, use_grid_fill=False)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3 and target(f)])
+    moved = {}
+    for f in bm.faces:
+        if not target(f):
+            continue
+        n = f.normal.copy()
+        for v in f.verts:
+            if v.index in moved:
+                continue
+            if any(target(g) and g.normal.dot(n) < .99 for g in v.link_faces):
+                moved[v.index] = None                 # piece corner / edge between set faces: fixed
+                continue
+            moved[v.index] = (v, n, hgt(v.co, n, f.material_index))
+    for m in moved.values():
+        if m:
+            m[0].co -= m[1] * m[2]
+    bm.normal_update()
+    bm.to_mesh(ob.data); bm.free()
 
 
 def _relief_faces(ob, cell=1.9):
@@ -639,20 +939,25 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
             bv.angle_limit = math.radians(40); bv.harden_normals = True; bv.miter_outer = "MITER_ARC"
             bpy.context.view_layer.objects.active = base
             bpy.ops.object.modifier_apply(modifier="B")
-        cut = chips + crack_cutters(base, w, mats, rng) + (joint_cutters(base, joints, mats) if w.get("joints", True) else [])
+        cut = chips + stone_setbacks(base, joints, w, mats, rng) + crack_cutters(base, w, mats, rng, joints) + (joint_cutters(base, joints, mats) if w.get("joints", True) else [])
         cut += fret_cutters(base, joints, mats) if w.get("fret", True) else []
         ref = _surface_ref(base)
         apply_boolean(base, cut, "DIFFERENCE")
         remove_islands(base, w.get("min_island", 14))
         _fix_cut_faces(base, ref)
+        _merge_flat(base, (MORT,))
     if not lod:
         _relief_faces(base)
+        _pillow_faces(base, (weather or {}).get("pillow_tol", .2))
+    cull_hidden(base)
     bpy.context.view_layer.objects.active = base
     t = base.modifiers.new("T", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="T")
-    # flat-ish shading: autosmooth by angle keeps bevels soft but chips crisp
+    # smooth shading with sharp edges above 35 deg: displaced stone faces shade softly (no
+    # triangle facets) while arrises, chips and cracks stay crisp; exported as split normals
     for p in base.data.polygons:
-        p.use_smooth = False
+        p.use_smooth = True
+    base.data.set_sharp_from_angle(angle=math.radians(35))
     return base
 
 

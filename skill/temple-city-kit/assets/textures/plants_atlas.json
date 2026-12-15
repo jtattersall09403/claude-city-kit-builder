@@ -1,0 +1,21 @@
+{
+ "grid": 4,
+ "slots": [
+  "ivy_a",
+  "ivy_b",
+  "ivy_young",
+  "ivy_dead",
+  "broadleaf",
+  "fern",
+  "palm_fan",
+  "palm_feather",
+  "grass",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ]
+}

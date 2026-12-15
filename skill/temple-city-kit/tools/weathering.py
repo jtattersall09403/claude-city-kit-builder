@@ -39,75 +39,24 @@ ap.add_argument("--spacing", type=float, default=22.0, help="surface sampling sp
 ap.add_argument("--fbx", action="store_true")
 a = ap.parse_args()
 
-import trimesh  # noqa: E402
-import bpy  # noqa: E402,F401  (provides mathutils)
+from scenekit import Scene, Buf, write_gltf, gltf_to_fbx, xform, UP, DOWN, C  # noqa: E402
 from mathutils import Vector  # noqa: E402
-from mathutils.bvhtree import BVHTree  # noqa: E402
 
-C = 256.0
 SPEC = json.load(open(a.spec))
 rng = random.Random(SPEC.get("seed", 1))
 JOINTS = json.load(open(os.path.join(a.tex, "joints.json")))
 FEAT = json.load(open(os.path.join(a.kit, "features.json"))) if os.path.exists(os.path.join(a.kit, "features.json")) else {}
 ATLAS = json.load(open(os.path.join(a.tex, "weather_atlas.json")))
 LAYOUT = json.load(open(a.layout))
-MATIDX = {"Masonry": 0, "Paving": 1, "Trim": 2, "Accent": 3, "RoofCap": 4, "Wood": 5, "Monolith": 6}
-LAY = dict(drip=1, damp=1, blotch=1, lichen=1, calcite=1, soot=1, moss_film=1,
+LAY = dict(drip=1, damp=1, blotch=1, lichen=1, calcite=1, soot=1, moss_film=1, wash=1,
            moss_corner=1, moss_joint=1, moss_crack=1, moss_mat=1, moss_chip=1)
 LAY.update(SPEC.get("layers", {}))
 
-# ------------------------------------------------------------------ scene
-print("loading LOD meshes", flush=True)
-LOD = {}
-for p in sorted(set(r["p"] for r in LAYOUT)):
-    sc = trimesh.load(os.path.join(a.kit, "lod", p + "_LOD.glb"))
-    vs, fs, ms = [], [], []
-    off = 0
-    for g in sc.dump(concatenate=False) if hasattr(sc, "dump") else [sc]:
-        mname = getattr(getattr(g.visual, "material", None), "name", "Masonry") or "Masonry"
-        vs.append(np.asarray(g.vertices)); fs.append(np.asarray(g.faces) + off)
-        ms.append(np.full(len(g.faces), MATIDX.get(mname.split(".")[0], 0)))
-        off += len(g.vertices)
-    LOD[p] = (np.vstack(vs), np.vstack(fs), np.concatenate(ms))
-
-
-def xform(r):
-    a_ = math.radians(r["r"]); c, s = math.cos(a_), math.sin(a_)
-    R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) * r["s"]
-    return R, np.array([r["x"], r["y"], r["z"]])
-
-
-V, F, FM, FR = [], [], [], []
-off = 0
-for i, r in enumerate(LAYOUT):
-    v, f, m = LOD[r["p"]]
-    R, t = xform(r)
-    V.append(v @ R.T + t); F.append(f + off); FM.append(m); FR.append(np.full(len(f), i))
-    off += len(v)
-V = np.vstack(V); F = np.vstack(F); FM = np.concatenate(FM); FR = np.concatenate(FR)
-# ground plane, so the foot of every wall has a floor
-G = 60 * C
-gi = len(V)
-V = np.vstack([V, [[-G, -G, 0], [G, -G, 0], [G, G, 0], [-G, G, 0]]])
-F = np.vstack([F, [[gi, gi + 1, gi + 2], [gi, gi + 2, gi + 3]]])
-FM = np.concatenate([FM, [-1, -1]]); FR = np.concatenate([FR, [-1, -1]])
+print("loading scene", flush=True)
+SC = Scene(a.kit, LAYOUT)
+V, F, FM, FR = SC.V, SC.F, SC.FM, SC.FR
 print(f"scene: {len(LAYOUT)} refs, {len(F)} tris", flush=True)
-BVH = BVHTree.FromPolygons([tuple(x) for x in V], [tuple(x) for x in F], all_triangles=True)
-UP = Vector((0, 0, 1)); DOWN = Vector((0, 0, -1))
-
-
-def exposed(p, n):
-    """True if a surface point is not inside a solid and can see the open world."""
-    h = ray(p + n * .5, n, 4000)
-    if h[0] is not None and (h[1].dot(n) > 0 or h[3] < 3):
-        return False
-    return h[0] is None or any(ray(p + n * .5, d, 4000)[0] is None
-                               for d in ((n + UP).normalized(), UP, (n * 2 + UP).normalized()))
-
-
-def ray(o, d, dist):
-    loc, nrm, idx, dd = BVH.ray_cast(Vector(o), Vector(d), dist)
-    return (loc, nrm, idx, dd) if loc is not None else (None, None, None, None)
+ray, exposed = SC.ray, SC.exposed
 
 
 # ------------------------------------------------------------------ level field
@@ -216,18 +165,6 @@ for s in S:
 
 
 # ------------------------------------------------------------------ geometry buffers
-class Buf:
-    def __init__(self):
-        self.P, self.N, self.UV, self.Cc, self.I = [], [], [], [], []
-
-    def vert(self, p, n, uv, c):
-        self.P.append(tuple(p)); self.N.append(tuple(n)); self.UV.append(tuple(uv)); self.Cc.append(tuple(c))
-        return len(self.P) - 1
-
-    def tri(self, a_, b, c):
-        self.I.append((a_, b, c))
-
-
 CLUSTERS = {}
 
 
@@ -246,12 +183,7 @@ def frame(n):
     return t1, t2
 
 
-def conform(q, n, lift=.3, maxd=10):
-    """Project point q onto the surface along -n. Returns (point, normal) or (None, None)."""
-    h = ray(q + n * 4, -n, maxd + 4)
-    if h[0] is None or h[1].dot(n) < .85:
-        return None, None
-    return h[0] + h[1] * lift, h[1]
+conform = SC.conform
 
 
 # ------------------------------------------------------------------ decals
@@ -259,8 +191,17 @@ SLOT = {nm: i for i, nm in enumerate(ATLAS["slots"]) if nm}
 GRIDN = ATLAS["grid"]
 
 
+# Decals that read as material on the stone (moss film, crusts) follow joints/cracks/chips;
+# broad translucent films (washes, damp lines, drips, bleaching, soot) may bridge them unnoticed.
+REFINE = {"moss_film", "algae", "lichen_green", "lichen_white", "lichen_orange", "blotch", "blotch_top",
+          "calcite", "drip_algal"}
+
+
 def decal(anchor, n, slot, w, h, opacity, align="center", up_dir=None, tint=(1, 1, 1)):
-    """Surface-conforming grid. align: 'center' | 'top' (hangs down from anchor) | 'bottom'."""
+    """Surface-conforming patch. align: 'center' | 'top' (hangs down from anchor) | 'bottom'.
+    Starts from a ~22u grid and refines each cell (quadtree, down to ~5u) wherever the stone under
+    its centre drops into a joint, crack or chip (or a corner steps) - so a patch follows mortar joints, chips, cracks
+    and block-to-block steps instead of bridging them, while flat stone stays cheap."""
     if up_dir is not None:
         t2 = up_dir; t1 = n.cross(t2).normalized(); t2 = t1.cross(n).normalized()
         t1 = -t1
@@ -278,25 +219,45 @@ def decal(anchor, n, slot, w, h, opacity, align="center", up_dir=None, tint=(1, 
     ins = .004
     flip = rng.random() < .5
     b = buf("WX", "WeatherDecal", anchor)
-    idx = {}
-    for j in range(ny + 1):
-        for i in range(nx + 1):
-            q = o + t1 * (w * i / nx) + t2 * (h * j / ny)
-            cp, cn = conform(q, n, lift=.35)
-            alpha = opacity
-            if cp is None:
-                cp, cn, alpha = q + n * .35, n, 0.0
-            u = i / nx if not flip else 1 - i / nx
-            v = j / ny
-            U = (c_ + ins + u * (1 - 2 * ins)) / GRIDN
-            Vv = 1 - (r_ + ins + (1 - v) * (1 - 2 * ins)) / GRIDN      # glTF/Blender v
-            idx[i, j] = b.vert(cp, cn, (U, Vv), (*tint, alpha))
+    cache = {}
+
+    def vtx(u, v):
+        k = (round(u, 6), round(v, 6))
+        if k in cache:
+            return cache[k]
+        q = o + t1 * (w * u) + t2 * (h * v)
+        cp, cn = conform(q, n, lift=.35, maxd=12, mindot=.5)
+        alpha = opacity
+        hit = cp is not None
+        if not hit:
+            cp, cn, alpha = q + n * .35, n, 0.0
+        uu = u if not flip else 1 - u
+        U = (c_ + ins + uu * (1 - 2 * ins)) / GRIDN
+        Vv = 1 - (r_ + ins + (1 - v) * (1 - 2 * ins)) / GRIDN      # glTF/Blender v
+        cache[k] = (b.vert(cp, cn, (U, Vv), (*tint, alpha)), cp, hit)
+        return cache[k]
+
+    def cell(u0, v0, u1, v1, depth):
+        c = [vtx(u0, v0), vtx(u1, v0), vtx(u1, v1), vtx(u0, v1)]
+        if all(b.Cc[x[0]][3] == 0 for x in c) and depth == 0:
+            return
+        size = max((u1 - u0) * w, (v1 - v0) * h)
+        if size > 5.0 and slot in REFINE:
+            m = vtx((u0 + u1) / 2, (v0 + v1) / 2)
+            avg = (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4
+            if (not m[2]) != (not all(x[2] for x in c)) or abs((m[1] - avg).dot(n)) > 1.4 or \
+                    max(x[1].dot(n) for x in c) - min(x[1].dot(n) for x in c) > 2.0:
+                um, vm = (u0 + u1) / 2, (v0 + v1) / 2
+                for a0, b0, a1, b1 in ((u0, v0, um, vm), (um, v0, u1, vm), (um, vm, u1, v1), (u0, vm, um, v1)):
+                    cell(a0, b0, a1, b1, depth + 1)
+                return
+        if all(b.Cc[x[0]][3] == 0 for x in c):
+            return
+        b.tri(c[0][0], c[1][0], c[2][0]); b.tri(c[0][0], c[2][0], c[3][0])
+
     for j in range(ny):
         for i in range(nx):
-            q = [idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]]
-            if all(b.Cc[k][3] == 0 for k in q):
-                continue
-            b.tri(q[0], q[1], q[2]); b.tri(q[0], q[2], q[3])
+            cell(i / nx, j / ny, (i + 1) / nx, (j + 1) / ny, 0)
 
 
 # ------------------------------------------------------------------ moss pieces
@@ -660,63 +621,6 @@ for i, r in enumerate(LAYOUT):
 print("placed:", json.dumps(cnt), flush=True)
 
 
-# ------------------------------------------------------------------ export (glTF json, embedded)
-def write_gltf(path, mats):
-    binv = bytearray(); views = []; accs = []; meshes_prims = []; materials = []
-    def add(arr, target, comp, typ, minmax=False, normalized=False, stride=None):
-        nonlocal binv
-        while len(binv) % 4:
-            binv += b"\0"
-        off = len(binv)
-        if stride:                                   # pad each element to a 4-byte stride
-            k = arr.shape[1]; padded = np.zeros((arr.shape[0], stride), arr.dtype); padded[:, :k] = arr
-            data = padded.tobytes()
-        else:
-            data = arr.tobytes()
-        binv += data
-        bv = {"buffer": 0, "byteOffset": off, "byteLength": len(data)}
-        if target:
-            bv["target"] = target
-        if stride:
-            bv["byteStride"] = stride
-        views.append(bv)
-        acc = {"bufferView": len(views) - 1, "componentType": comp, "count": int(arr.shape[0]), "type": typ}
-        if normalized:
-            acc["normalized"] = True
-        if minmax:
-            acc["min"] = arr.min(0).tolist(); acc["max"] = arr.max(0).tolist()
-        accs.append(acc)
-        return len(accs) - 1
-    for mi, (mname, b) in enumerate(mats.items()):
-        if not b.I:
-            continue
-        P = np.array(b.P, np.float32); N = np.array(b.N, np.float32)
-        N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
-        UV = np.array(b.UV, np.float32); UV[:, 1] = 1 - UV[:, 1]          # Blender v -> glTF v
-        Cc = np.array(b.Cc, np.float32); Cc[:, 3] = np.clip(Cc[:, 3] * 1.25, 0, 1.25)
-        I = np.array(b.I, np.uint32).reshape(-1)
-        N8 = np.round(N * 127).astype(np.int8)                         # KHR_mesh_quantization
-        C8 = np.round(np.clip(Cc / 1.25, 0, 1) * 255).astype(np.uint8)  # tints up to 1.25 -> viewer x1.25
-        attrs = {"POSITION": add(P, 34962, 5126, "VEC3", True),
-                 "NORMAL": add(N8, 34962, 5120, "VEC3", normalized=True, stride=4),
-                 "TEXCOORD_0": add(UV, 34962, 5126, "VEC2"),
-                 "COLOR_0": add(C8, 34962, 5121, "VEC4", normalized=True)}
-        ind = add(I, 34963, 5125, "SCALAR")
-        materials.append({"name": mname, "alphaMode": "BLEND" if mname == "WeatherDecal" else "MASK",
-                          "doubleSided": mname == "MossFringe"})
-        meshes_prims.append({"attributes": attrs, "indices": ind, "material": len(materials) - 1})
-    if not meshes_prims:
-        return 0
-    g = {"asset": {"version": "2.0", "generator": "temple-city-kit weathering.py"},
-         "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": os.path.basename(path)}],
-         "meshes": [{"primitives": meshes_prims, "name": os.path.basename(path)}], "materials": materials,
-         "buffers": [{"byteLength": len(binv), "uri": "data:application/octet-stream;base64," + base64.b64encode(bytes(binv)).decode()}],
-         "bufferViews": views, "accessors": accs, "extensionsUsed": ["KHR_mesh_quantization"],
-         "extensionsRequired": ["KHR_mesh_quantization"]}
-    json.dump(g, open(path + ".gltf.json", "w"), separators=(",", ":"))
-    return sum(len(b.I) for b in mats.values())
-
-
 os.makedirs(a.out, exist_ok=True)
 index = []
 tot = 0
@@ -731,14 +635,7 @@ json.dump({"spec": os.path.basename(a.spec), "counts": cnt, "files": index, "tri
 print(f"wrote {len(index)} cluster files, {tot} tris", flush=True)
 
 if a.fbx:
-    import bpy as _b
     for e in index:
-        _b.ops.wm.read_factory_settings(use_empty=True)
         src = os.path.join(a.out, e["file"])
-        tmp = src.replace(".gltf.json", ".gltf")
-        open(tmp, "w").write(open(src).read())
-        _b.ops.import_scene.gltf(filepath=tmp)
-        _b.ops.export_scene.fbx(filepath=src.replace(".gltf.json", ".fbx"), use_selection=False,
-                                colors_type="LINEAR")
-        os.remove(tmp)
+        gltf_to_fbx(src, src.replace(".gltf.json", ".fbx"))
     print("fbx written", flush=True)

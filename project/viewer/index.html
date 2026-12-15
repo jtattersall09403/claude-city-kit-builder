@@ -42,10 +42,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <button id="bMan" aria-pressed="false">1.75 m figure</button>
     <button id="bFly" aria-pressed="false">Walk</button>
     <button id="bWx" aria-pressed="true">Weathering</button>
+    <button id="bPl" aria-pressed="true">Plants</button>
+    <button id="bCol" aria-pressed="false">Collision</button>
   </div>
   <div id="kit"></div>
 </div>
-<div id="help">Drag to orbit · right-drag to pan · wheel to zoom · Walk: WASD + drag to look, Q/E down/up, Shift fast</div>
+<div id="help">Drag to orbit · right-drag to pan · wheel to zoom · Walk: WASD + drag to look, Shift run (on the collision mesh; free flight with Q/E if none)</div>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
@@ -53,18 +55,10 @@ import {OrbitControls} from './lib/OrbitControls.js';
 {
 const Q = new URLSearchParams(location.search);
 const CELL = 256;
-const PIECES = ['MK_Platform','MK_Stair','MK_StairCheek','MK_Wall','MK_WallDoor','MK_Door','MK_DoorSteps','MK_Column','MK_Roof','MK_RingTier'];
-const INFO = {
-  MK_Platform:'Ashlar cube: terraces, plaza, pyramid tiers, stair fill; at 3/8 scale the gate posts',
-  MK_Stair:'16-step flight, rises one cell over one cell',
-  MK_StairCheek:'Sloped balustrade for either side of any flight',
-  MK_Wall:'Wall bay with frieze and ochre roundel',
-  MK_WallDoor:'Wall bay with framed doorway',
-  MK_Door:'Separate plank door leaf, hinged; placed on the doorway socket',
-  MK_DoorSteps:'Three entrance steps up onto a house plinth, with low cheeks',
-  MK_Column:'Square pier with capital for open halls',
-  MK_Roof:'Roof or floor slab with carved frieze edge',
-  MK_RingTier:'Round tier; nested at 3 scales it is the tree dais, alone the fire-pit kerb'};
+// Kit catalogue comes from kit/kit_stats.json (written by build_kit.py): base pieces only;
+// cull variants (variant_of) are loaded on demand from the layout.
+let PIECES = [];
+const INFO = {};
 
 const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -142,7 +136,7 @@ man.visible = false; world.add(man);
 // ---------- kit
 const texLoader = new THREE.TextureLoader();
 const TEX = {}, NRM = {};
-for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','weather_atlas','moss','moss_fringe']) {
+for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','mortar','weather_atlas','moss','moss_fringe','plants_atlas','bark']) {
   const t = texLoader.load(`textures/${n}.png`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   TEX[n] = t;
@@ -158,6 +152,7 @@ const MATS = {
   Wood: new THREE.MeshStandardMaterial({map: TEX.wood, normalMap: NRM.wood, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
   RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
   Monolith: new THREE.MeshStandardMaterial({map: TEX.monolith, normalMap: NRM.monolith, normalScale: new THREE.Vector2(1.0,1.0), roughness: .92}),
+  Mortar: new THREE.MeshStandardMaterial({map: TEX.mortar, normalMap: NRM.mortar, normalScale: new THREE.Vector2(1.2,1.2), roughness: 1}),
 };
 // weathering layer (separate from the kit): decals blend over the stone, moss is real geometry
 MATS.WeatherDecal = new THREE.MeshStandardMaterial({map: TEX.weather_atlas, normalMap: NRM.weather_atlas, vertexColors: true,
@@ -165,6 +160,11 @@ MATS.WeatherDecal = new THREE.MeshStandardMaterial({map: TEX.weather_atlas, norm
 MATS.Moss = new THREE.MeshStandardMaterial({color: 0xffffff, map: TEX.moss, normalMap: NRM.moss, normalScale: new THREE.Vector2(1.2,1.2), vertexColors: true, roughness: 1});
 MATS.MossFringe = new THREE.MeshStandardMaterial({map: TEX.moss_fringe, normalMap: NRM.moss_fringe, vertexColors: true,
   alphaTest: .45, side: THREE.DoubleSide, roughness: 1});
+// plant layer: alpha-tested two-sided leaves, bark stems (no collision)
+MATS.Leaves = new THREE.MeshStandardMaterial({map: TEX.plants_atlas, normalMap: NRM.plants_atlas, vertexColors: true,
+  alphaTest: .5, side: THREE.DoubleSide, roughness: .55});
+MATS.Bark = new THREE.MeshStandardMaterial({map: TEX.bark, normalMap: NRM.bark, vertexColors: true, roughness: .9});
+MATS.Leaves.color.setScalar(1.25); MATS.Bark.color.setScalar(1.25);
 MATS.Moss.color.setScalar(1.25); MATS.MossFringe.color.setScalar(1.25); MATS.WeatherDecal.color.setScalar(1.25);
 const loader = new GLTFLoader();
 const geoms = {};  // piece -> [{geometry, material}]
@@ -193,6 +193,27 @@ async function loadPiece(p){
 
 const cityGroup = new THREE.Group(); world.add(cityGroup);
 const wxGroup = new THREE.Group(); world.add(wxGroup);
+const plGroup = new THREE.Group(); world.add(plGroup);
+const PL_PIECES = [];
+async function loadPlants(){
+  let idx; try { idx = await (await fetch('plants/plants.json')).json(); } catch(e){ return; }
+  const refs = await (await fetch('plants/plants_layout.json')).json().catch(()=>[]);
+  for (const name of Object.keys(idx.lib)) { PL_PIECES.push(name); INFO[name] = idx.lib[name].desc; }
+  await Promise.all(Object.keys(idx.lib).map(async name=>{
+    const g = await loadGLTF(`plants/lib/${name}.gltf.json`); const parts = [];
+    g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false); const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+      parts.push({geometry: geo, material: MATS[o.material.name] || MATS.Leaves}); }});
+    geoms[name] = parts;
+  }));
+  const by = {}; for (const r of refs) (by[r.p] ||= []).push(r);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0,0,1), s = new THREE.Vector3(), v = new THREE.Vector3();
+  for (const [p, list] of Object.entries(by)) { counts[p] = list.length;
+    for (const part of geoms[p] || []) { const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+      list.forEach((r,i)=>{ q.setFromAxisAngle(z, r.r*Math.PI/180); s.setScalar(r.s); v.set(r.x,r.y,r.z); m.compose(v,q,s); im.setMatrixAt(i,m); });
+      im.castShadow = im.receiveShadow = true; plGroup.add(im); } }
+  await Promise.all(idx.ivy.map(async f=>{ const g = await loadGLTF('plants/' + f.file);
+    g.scene.traverse(o=>{ if(o.isMesh){ o.material = MATS[o.material.name] || MATS.Leaves; o.castShadow = o.receiveShadow = true; plGroup.add(o.clone()); }}); }));
+}
 async function loadWeathering(){
   let idx; try { idx = await (await fetch('weather/weathering.json')).json(); } catch(e){ return 0; }
   await Promise.all(idx.files.map(async f=>{
@@ -202,6 +223,16 @@ async function loadWeathering(){
       if (o.material === MATS.WeatherDecal) o.renderOrder = 2; wxGroup.add(o.clone()); }});
   }));
   return idx.tris;
+}
+// Scene collision (collision.py): overlay + the surface the Walk mode stands on. Plants/moss have none.
+const colGroup = new THREE.Group(); colGroup.visible = false; world.add(colGroup);
+let colMesh = null;
+async function loadCollision(){
+  try { const g = await loadGLTF('collision/scene_col.gltf.json');
+    g.scene.traverse(o=>{ if(o.isMesh && !colMesh){ colMesh = o.clone();
+      colMesh.material = new THREE.MeshBasicMaterial({color:0xff3355, wireframe:true, transparent:true, opacity:.45, depthTest:false});
+      colMesh.renderOrder = 5; colGroup.add(colMesh); }});
+  } catch(e) {}
 }
 const kitGroup = new THREE.Group(); kitGroup.visible = false; world.add(kitGroup);
 let counts = {};
@@ -222,7 +253,7 @@ function buildCity(layout){
 }
 const labels = [];
 function buildKitView(){
-  PIECES.forEach((p,i)=>{
+  [...PIECES, ...PL_PIECES].forEach((p,i)=>{
     const x = (i%4 - 1.5)*700, y = (Math.floor(i/4) - .5)*-800 + 40*CELL;
     for (const part of geoms[p]) { const me = new THREE.Mesh(part.geometry, part.material); me.position.set(x,y,0); me.castShadow = me.receiveShadow = true; kitGroup.add(me); }
     const el = document.createElement('div'); el.className='lbl'; el.textContent = p.replace('MK_',''); el.hidden = true; document.body.append(el);
@@ -253,7 +284,7 @@ vbox.addEventListener('click', e=>{ if(e.target.tagName==='BUTTON'){ fly(false);
 function toggle(btn, on){ btn.setAttribute('aria-pressed', on); }
 const bKit = document.getElementById('bKit'), bGrid = document.getElementById('bGrid'), bMan = document.getElementById('bMan'), bFly = document.getElementById('bFly');
 function showKit(on){
-  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on; wxGroup.visible = !on && bWx.getAttribute('aria-pressed') === 'true';
+  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on; wxGroup.visible = !on && bWx.getAttribute('aria-pressed') === 'true'; plGroup.visible = !on && bPl.getAttribute('aria-pressed') === 'true';
   document.getElementById('kit').style.display = on ? 'block':'none';
   labels.forEach(l=>l.el.hidden = !on);
   if(on){ const sx = innerWidth > 800 ? -380 : 0; controls.target.set(sx, 40*CELL+100, 60); camera.position.set(sx, 40*CELL - 4300, 2700); controls.update(); }
@@ -264,14 +295,41 @@ bMan.onclick = ()=>{ man.visible = !man.visible; toggle(bMan, man.visible); };
 
 // ---------- walk / fly mode
 let flying = false, yaw = 0, pitch = -0.2; const keys = {};
+// Walk: with a collision mesh the camera is a player (eye 120u, gravity, 45u step-up, blocked by
+// hulls at knee and chest height); without one it flies freely (Q/E up/down).
+const feet = new THREE.Vector3(); let vz = 0; const EYE = 120, STEP = 45;
+const rc = new THREE.Raycaster(); const DOWNV = new THREE.Vector3(0,0,-1);
+function floorAt(p, from){ rc.set(new THREE.Vector3(p.x, p.y, from), DOWNV); rc.far = 8000;
+  const h = colMesh ? rc.intersectObject(colMesh, false)[0] : null; return h ? h.point.z : 0; }
 function fly(on){
   flying = on; toggle(bFly, on); controls.enabled = !on;
-  if(on){ camera.position.set(0, -14*CELL, 170); yaw = Math.PI/2; pitch = 0.05; }
+  if(on){ camera.position.set(0, -14*CELL, 170); yaw = Math.PI/2; pitch = 0.05;
+    feet.set(camera.position.x, camera.position.y, floorAt(camera.position, 8000)); vz = 0; }
+}
+function walkStep(dt){
+  const sp = (keys.ShiftLeft||keys.ShiftRight ? 700 : 330)*dt;
+  const h = new THREE.Vector3(Math.cos(yaw), Math.sin(yaw), 0), r = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
+  const mv = new THREE.Vector3();
+  if(keys.KeyW) mv.add(h); if(keys.KeyS) mv.sub(h); if(keys.KeyD) mv.add(r); if(keys.KeyA) mv.sub(r);
+  if(mv.lengthSq() > 0){ mv.normalize().multiplyScalar(sp);
+    let blocked = false;
+    for(const k of [STEP + 5, 100]){ rc.set(feet.clone().setZ(feet.z + k), mv.clone().normalize()); rc.far = sp + 22;
+      if(rc.intersectObject(colMesh, false).length){ blocked = true; break; } }
+    if(!blocked){ const nx = feet.clone().add(mv); const fz = floorAt(nx, feet.z + STEP + 10);
+      if(fz - feet.z <= STEP) feet.copy(nx); } }
+  const fz = floorAt(feet, feet.z + STEP + 10);
+  if(feet.z - fz > 2){ vz -= 1800*dt; feet.z = Math.max(fz, feet.z + vz*dt); } else { feet.z = fz; vz = 0; }
+  camera.position.set(feet.x, feet.y, feet.z + EYE);
 }
 bFly.onclick = ()=>fly(!flying);
 const bWx = document.getElementById('bWx');
 bWx.onclick = ()=>{ const on = bWx.getAttribute('aria-pressed') !== 'true'; toggle(bWx, on); wxGroup.visible = on; };
 if (Q.get('wx') === '0') { toggle(bWx, false); wxGroup.visible = false; }
+const bCol = document.getElementById('bCol');
+bCol.onclick = ()=>{ const on = bCol.getAttribute('aria-pressed') !== 'true'; toggle(bCol, on); colGroup.visible = on; };
+const bPl = document.getElementById('bPl');
+bPl.onclick = ()=>{ const on = bPl.getAttribute('aria-pressed') !== 'true'; toggle(bPl, on); plGroup.visible = on; };
+if (Q.get('pl') === '0') { toggle(bPl, false); plGroup.visible = false; }
 addEventListener('keydown', e=>{ keys[e.code] = true; });
 addEventListener('keyup', e=>{ keys[e.code] = false; });
 let drag = null;
@@ -282,7 +340,10 @@ addEventListener('pointermove', e=>{ if(flying && drag){ yaw -= (e.clientX-drag[
 const clock = new THREE.Clock();
 function frame(){
   const dt = Math.min(clock.getDelta(), .05);
-  if(flying){
+  if(flying && colMesh){
+    walkStep(dt);
+    camera.lookAt(camera.position.clone().add(new THREE.Vector3(Math.cos(yaw)*Math.cos(pitch), Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch))));
+  } else if(flying){
     const sp = (keys.ShiftLeft||keys.ShiftRight ? 2400 : 700)*dt;
     const f = new THREE.Vector3(Math.cos(yaw)*Math.cos(pitch), Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch));
     const r = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
@@ -301,14 +362,22 @@ function frame(){
 addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 (async ()=>{ try {
-  const layout = await (await fetch('layout.json')).json();
-  await Promise.all(PIECES.map(loadPiece));
-  buildCity(layout); buildKitView();
-  await loadWeathering();
   const stats = await (await fetch('kit/kit_stats.json')).json().catch(()=>({}));
+  for (const [k, v] of Object.entries(stats)) if (!v.variant_of) { PIECES.push(k); INFO[k] = (v.desc||'').split('. ')[0]; }
+  const layout = await (await fetch('layout.json')).json();
+  // cull variants (MK_Platform_TNE etc.) are separate meshes of a base piece: load whatever the layout uses
+  const VARIANTS = [...new Set(layout.map(r => r.p))].filter(p => !PIECES.includes(p));
+  await Promise.all([...PIECES, ...VARIANTS].map(loadPiece));
+  buildCity(layout);
+  await loadWeathering();
+  await loadPlants();
+  await loadCollision();
+  if (Q.get('col') === '1') { toggle(bCol, true); colGroup.visible = true; }
+  if (Q.get('walk') === '1') fly(true);
+  buildKitView();
   const total = Object.values(counts).reduce((a,b)=>a+b,0);
-  document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${counts[p]||0}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
-  document.getElementById('sum').textContent = `Every stone surface here is one of 8 modular pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references.`;
+  document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${Object.keys(counts).filter(k=>k===p||k.startsWith(p+'_')).reduce((a,k)=>a+counts[k],0)}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
+  document.getElementById('sum').textContent = `Every stone surface here is one of ${PIECES.length} modular pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references.`;
   document.getElementById('load').remove();
   setView(Q.get('view') || 'South');
   if(Q.get('cam')){ const c=Q.get('cam').split(',').map(Number), t=Q.get('tgt').split(',').map(Number); camera.position.set(c[0]*CELL,c[1]*CELL,c[2]*CELL); controls.target.set(t[0]*CELL,t[1]*CELL,t[2]*CELL); controls.update(); }

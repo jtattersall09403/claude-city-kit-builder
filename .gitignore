@@ -2,3 +2,10 @@ project/viewer/weather/
 project/kit/
 project/textures/
 __pycache__/
+# generated (reproducible with tools/build.py): kit meshes, textures, place outputs
+skill/temple-city-kit/assets/kit/**
+!skill/temple-city-kit/assets/kit/*.json
+skill/temple-city-kit/assets/textures/*.png
+project/places/*/viewer/
+project/viewer/plants/
+project/skill/

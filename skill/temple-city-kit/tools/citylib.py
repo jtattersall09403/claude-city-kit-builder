@@ -1,0 +1,229 @@
+"""citylib - the layout DSL. A layout script imports this, places kit pieces like Skyrim object
+references, then calls save(). Coordinates are in grid cells (1 cell = 256 u = 3.66 m);
++X east, +Y north, Z up; levels (z) in cells. Output layout.json:
+    [{p: piece, x, y, z (units), r: degrees CCW about Z, s: uniform scale}, ...]
+
+Primitives: put, attach (sockets), fill (platform masses), stairway, building, pavilion, gate,
+dais, plinth. Platform blocks are collected by fill()/stairway()/plinth() and emitted by save(),
+which drops fully buried blocks.
+"""
+import json, os, sys, math
+from collections import Counter
+
+CELL = 256
+refs = []
+blocks = {}  # occupancy of MK_Platform (key on 0.5-cell lattice) -> ref
+
+
+def put(p, x, y, z, r=0, s=1.0):
+    refs.append({"p": p, "x": round(x * CELL, 2), "y": round(y * CELL, 2), "z": round(z * CELL, 2),
+                 "r": r % 360, "s": s})
+    return refs[-1]
+
+
+_SOCK = os.environ.get("KIT_SOCKETS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                                                       "assets", "kit", "sockets.json")
+SOCKETS = json.load(open(_SOCK)) if os.path.exists(_SOCK) else {}
+
+
+def attach(parent, socket, piece=None):
+    """Place a child piece on a parent's named socket (see sockets.json), e.g.
+    attach(door_wall_ref, "door") -> MK_Door exactly in the doorway, hinged correctly."""
+    sk = SOCKETS[parent["p"]][socket]
+    a = math.radians(parent["r"]); s = parent["s"]
+    px, py, pz = (v * s for v in sk["pos"])
+    x = parent["x"] + px * math.cos(a) - py * math.sin(a)
+    y = parent["y"] + px * math.sin(a) + py * math.cos(a)
+    refs.append({"p": piece or sk["piece"], "x": round(x, 2), "y": round(y, 2), "z": round(parent["z"] + pz, 2),
+                 "r": (parent["r"] + sk["rot"]) % 360, "s": s})
+    return refs[-1]
+
+
+def blk(x, y, z):
+    k = (round(x * 2), round(y * 2), round(z * 2))
+    if k not in blocks:
+        blocks[k] = (x, y, z)
+
+
+def fill(x0, x1, y0, y1, top):
+    """Platform blocks covering [x0,x1]x[y0,y1] (cell edges) with their tops at `top` (cells).
+    Blocks are stacked downward until they reach the ground; sinking blocks gives any height."""
+    nx, ny = int(round(x1 - x0)), int(round(y1 - y0))
+    for i in range(nx):
+        for j in range(ny):
+            t = top
+            while t > 1e-6:
+                blk(x0 + i + .5, y0 + j + .5, t - 1)
+                t -= 1
+
+
+# ascend direction -> rotation of MK_Stair (default ascends +Y)
+ROT = {"N": 0, "W": 90, "S": 180, "E": -90}
+DV = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}
+
+
+def stairway(cx, cy, z0, n, width, d, cheeks=True, support=True):
+    """Flight of n MK_Stair segments ascending in direction d. (cx,cy) = centre of the bottom
+    edge of the flight, z0 = bottom level (cells). width in cells."""
+    dx, dy = DV[d]
+    lx, ly = -dy, dx  # lateral axis
+    for i in range(n):
+        ax, ay = cx + dx * (i + .5), cy + dy * (i + .5)
+        for w in range(width):
+            o = w - (width - 1) / 2
+            px, py = ax + lx * o, ay + ly * o
+            put("MK_Stair", px, py, z0 + i, ROT[d])
+            if support:
+                t = z0 + i
+                while t > 1e-6:
+                    blk(px, py, t - 1)
+                    t -= 1
+        if cheeks:
+            for sgn in (-1, 1):
+                o = sgn * (width / 2 + 20 / CELL)
+                put("MK_StairCheek", ax + lx * o, ay + ly * o, z0 + i, ROT[d])
+
+
+# wall rotations: outer face direction
+WROT = {"S": 0, "N": 180, "W": -90, "E": 90}
+
+
+PLINTH = 0.2  # 51u = 0.73 m: house plinth made from MK_Platform sunk into the terrace
+
+
+def plinth(x0, y0, w, d, z):
+    for i in range(w):
+        for j in range(d):
+            blk(x0 + i + .5, y0 + j + .5, z + PLINTH - 1)
+    return z + PLINTH
+
+
+def building(x0, y0, w, d, z, doors=(), open_sides="", storeys=1, roof=True, piece_wall="MK_Wall", base=True):
+    """Rectangular building on cell rectangle [x0,x0+w]x[y0,y0+d] at level z (cells).
+    doors: list of (side, index) e.g. ("S",1). open_sides: sides built as colonnades."""
+    z_ground = z
+    if base:
+        z = plinth(x0, y0, w, d, z)
+    zz = z
+    for st in range(storeys):
+        dset = set(tuple(t) for t in doors) if st == 0 else set()
+        for side in "SNWE":
+            n = w if side in "SN" else d
+            for i in range(n):
+                if side == "S":
+                    px, py = x0 + i + .5, y0
+                elif side == "N":
+                    px, py = x0 + i + .5, y0 + d
+                elif side == "W":
+                    px, py = x0, y0 + i + .5
+                else:
+                    px, py = x0 + w, y0 + i + .5
+                if side in open_sides and st == 0:
+                    continue
+                pc = "MK_WallDoor" if (side, i) in dset else "MK_Wall"
+                ref = put(pc, px, py, zz, WROT[side])
+                if pc == "MK_WallDoor":
+                    attach(ref, "door")                       # separate, openable leaf
+                    if base and st == 0:
+                        attach(ref, "steps")                  # steps down to the ground
+        # colonnades: columns on every grid point of the open side
+        if st == 0:
+            for side in open_sides:
+                n = w if side in "SN" else d
+                inset = 38 / CELL
+                for i in range(n + 1):
+                    if side == "S":
+                        px, py = x0 + i, y0 + inset
+                    elif side == "N":
+                        px, py = x0 + i, y0 + d - inset
+                    elif side == "W":
+                        px, py = x0 + inset, y0 + i
+                    else:
+                        px, py = x0 + w - inset, y0 + i
+                    px = min(max(px, x0 + inset), x0 + w - inset)
+                    py = min(max(py, y0 + inset), y0 + d - inset)
+                    put("MK_Column", px, py, zz)
+        if roof:
+            for i in range(w):
+                for j in range(d):
+                    put("MK_Roof", x0 + i + .5, y0 + j + .5, zz + 1)
+        zz += 1 + 48 / CELL
+
+
+def pavilion(x0, y0, w, d, z, walled=""):
+    """Open hall: columns on all grid points of the perimeter, optional walled sides."""
+    z = plinth(x0, y0, w, d, z)
+    inset = 38 / CELL
+    pts = set()
+    for i in range(w + 1):
+        for j in (0, d):
+            pts.add((i, j))
+    for j in range(d + 1):
+        for i in (0, w):
+            pts.add((i, j))
+    for i, j in pts:
+        on_wall = (("S" in walled and j == 0) or ("N" in walled and j == d) or
+                   ("W" in walled and i == 0) or ("E" in walled and i == w))
+        if on_wall:
+            continue
+        px = x0 + min(max(i, inset), w - inset)
+        py = y0 + min(max(j, inset), d - inset)
+        put("MK_Column", px, py, z)
+    for side in walled:
+        n = w if side in "SN" else d
+        for i in range(n):
+            px, py = {"S": (x0 + i + .5, y0), "N": (x0 + i + .5, y0 + d),
+                      "W": (x0, y0 + i + .5), "E": (x0 + w, y0 + i + .5)}[side]
+            put("MK_Wall", px, py, z, WROT[side])
+    for i in range(w):
+        for j in range(d):
+            put("MK_Roof", x0 + i + .5, y0 + j + .5, z + 1)
+
+
+def gate(cx, cy, along="x"):
+    """Trilithon gate from MK_Platform at 3/8 scale (96u = 1.37 m cubes): two 3-high posts and a
+    5-long lintel; clear opening 3 x 3 small blocks (4.1 m x 4.1 m)."""
+    s = 0.375
+    for k in range(5):
+        o = (k - 2) * s
+        px, py = (cx + o, cy) if along == "x" else (cx, cy + o)
+        put("MK_Platform", px, py, 3 * s, 0, s)
+        if k in (0, 4):
+            for h in range(3):
+                put("MK_Platform", px, py, h * s, 0, s)
+
+
+def dais(cx, cy, z, base=1.0):
+    """Three nested MK_RingTier refs (scales b, .75b, .5625b) -> stepped round tree dais."""
+    h = 40 / CELL
+    for i, s in enumerate((1.0, .75, .5625)):
+        put("MK_RingTier", cx, cy, z + i * h * base, 0, round(s * base, 4))
+
+
+# ---------------------------------------------------------------- platform culling
+def neighbours_full(k):
+    x, y, z = k
+    nb = [(x + 2, y, z), (x - 2, y, z), (x, y + 2, z), (x, y - 2, z), (x, y, z + 2)]
+    return all(n in blocks for n in nb)
+
+
+def platform_variant(k):
+    """MK_Platform_<exposed sides> (T top, N E S W): buried faces are culled at build time.
+    A block exposed on every side is plain MK_Platform."""
+    x, y, z = k
+    nb = {"T": (x, y, z + 2), "N": (x, y + 2, z), "E": (x + 2, y, z), "S": (x, y - 2, z), "W": (x - 2, y, z)}
+    vis = "".join(s for s in "TNESW" if nb[s] not in blocks)
+    return "MK_Platform" if vis == "TNESW" else "MK_Platform_" + vis
+
+
+def save(out=None):
+    """Emit platform blocks (skipping fully buried ones) and write layout.json."""
+    for k, (x, y, z) in blocks.items():
+        if neighbours_full(k):
+            continue  # fully buried: no reference needed
+        put(platform_variant(k), x, y, z)
+    out = out or (sys.argv[1] if len(sys.argv) > 1 else "layout.json")
+    json.dump(refs, open(out, "w"), separators=(",", ":"))
+    c = Counter(r["p"] for r in refs)
+    print(len(refs), "refs", dict(c))
+    return refs

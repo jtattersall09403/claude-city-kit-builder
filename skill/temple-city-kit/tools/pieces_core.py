@@ -21,7 +21,8 @@ register("MK_Platform", platform_block,
          "a cornice where tiers step back). Terraces, plaza, pyramid tiers, plinths, stair fill; "
          "scaled 0.375 = gate posts/lintels.",
          weather=dict(chips=1.8, chip_r=(10, 26), chip_zmin=60, cracks=3, crack_mats=(MAS,),
-                      seed=11))
+                      seed=11),
+         cull={"T": (2, 1, C), "N": (1, 1, H), "E": (0, 1, H), "S": (1, -1, -H), "W": (0, -1, -H)})
 
 
 def stair(b):
@@ -106,6 +107,8 @@ def door_leaf(b):
     xs = [0, 21, 40, 61, 80, 100]
     for i in range(5):                                     # planks, slightly uneven tops
         b.box(xs[i] + .6, xs[i + 1] - .6, -6, 0, 0, h - (i % 3) * 1.5, top=WOOD, side=WOOD, bottom=WOOD)
+    # tongue-and-groove core: the plank seams are 1.5u grooves on each face, never see-through
+    b.box(.6, w - .6, -4.5, -1.5, 0, h - 3, top=WOOD, side=WOOD, bottom=WOOD)
     for z0 in (20, 116):                                   # battens on both faces
         b.box(4, 96, 0, 4, z0, z0 + 14, top=WOOD, side=WOOD, bottom=WOOD)
         b.box(3, 97, -11, -6, z0 - 1, z0 + 15, top=WOOD, side=WOOD, bottom=WOOD)
