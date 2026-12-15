@@ -1,7 +1,8 @@
 # Authoring a kit piece
 
-Add a piece only when the gap analysis (SKILL.md §2) shows that no combination of existing
-pieces reads right at game distance and close up. A new piece must meet the same standard as
+Add a piece only when the decision ladder (SKILL.md §B1) shows that no arrangement, transform
+or option of existing pieces reads right at game distance and close up, and only as part of the
+smallest set designed in §B2. A new piece must meet the same standard as
 the core pieces in `tools/pieces_core.py`. That file is the model: read the piece nearest to
 yours before writing.
 
@@ -93,6 +94,14 @@ sockets={"door": dict(pos=(-50, 20, 16), rot=0, piece="MK_DoorStone", desc="hing
 ```
 
 - Layouts call `attach(ref, "door")`: nobody hand-computes offsets.
+- **Light sockets** mark where a light fixture naturally sits on the piece. They carry a kind
+  instead of a piece:
+  ```python
+  sockets={"light_L": dict(pos=(-96, 0, 150), rot=0, light="sconce_wall", desc="sconce left of the door")}
+  ```
+  The kinds are `sconce_wall`, `brazier_post`, `brazier_standing` and `lamp_hanging`. A new
+  kind needs an entry in `citylib.LIGHT_KINDS`, a rule in `lights()` (or a `light()` call in a
+  layout) and a row in the project's `lights_map.json` (`references/lighting.md`).
 - Variant frames must keep the opening, the sockets and the footprint, so they swap freely
   (`MK_WallDoor`, `_Carved`, `_Corbel`).
 - Leaves are solid: a carved stone slab (`MK_DoorStone`), or planks over a solid core
@@ -155,6 +164,7 @@ Budgets (full detail; Skyrim SE equivalent pieces on a mid GPU with community sh
 | stair flight | ~35k |
 | platform variants | 10–30k |
 | carved door leaf | ~14k |
+| parapet, post, roof rim, riprap strip | 3.5–5k |
 | town gate | ~55k |
 
 LODs are the plain unions (`_LOD`, tens to hundreds of tris). If a piece is far over, lower
@@ -167,4 +177,8 @@ Review every new piece:
 3. The `col=1` overlay.
 4. In situ, next to the core pieces, so the colour, wear and scale match.
 
-Add it to `references/kit_catalog.md` (`catalog.py`).
+Then:
+- regenerate `references/kit_catalog.md` with `catalog.py`;
+- if the piece recurs by a rule, add the rule to `citylib` (SKILL.md §B4);
+- once it is accepted, move its `register()` calls into `tools/pieces_core.py`, so every place
+  gets it.

@@ -130,6 +130,8 @@ EDGE_CELLS = set() # terrace cells whose exposed edges get parapets / riprap (fi
 STAIR_HEADS = []   # (x0, x1, y0, y1) strips at the top of each flight: parapet openings
 STAIR_RECTS = []   # flight footprints (+ cheeks): no riprap there
 FOOTPRINTS = []    # (x0, x1, y0, y1, z) buildings and pavilions
+PAVILIONS = []     # (x0, y0, w, d) open halls: hanging lamps
+DAISES = []        # (cx, cy, z, base): standing braziers around
 
 
 def blk(x, y, z):
@@ -179,11 +181,12 @@ def stairway(cx, cy, z0, n, width, d, cheeks=True, support=True):
     hw = width / 2 + 44 / CELL                          # half width incl. cheeks
     tx, ty = cx + dx * n, cy + dy * n
     rect = lambda a0, a1, b0, b1: (min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1))
+    ho = width / 2 - .02                                 # parapet opening: the flight's width
     if dx:
-        STAIR_HEADS.append(rect(tx - .05 * dx, tx + .3 * dx, ty - hw, ty + hw))
+        STAIR_HEADS.append(rect(tx - .05 * dx, tx + .3 * dx, ty - ho, ty + ho))
         STAIR_RECTS.append(rect(cx - .3 * dx, tx, cy - hw, cy + hw))
     else:
-        STAIR_HEADS.append(rect(tx - hw, tx + hw, ty - .05 * dy, ty + .3 * dy))
+        STAIR_HEADS.append(rect(tx - ho, tx + ho, ty - .05 * dy, ty + .3 * dy))
         STAIR_RECTS.append(rect(cx - hw, cx + hw, cy - .3 * dy, ty))
     for i in range(n):
         ax, ay = cx + dx * (i + .5), cy + dy * (i + .5)
@@ -307,6 +310,7 @@ def pavilion(x0, y0, w, d, z, walled=""):
     on_ground = TERRAIN is not None and z == 0
     z = site_level(x0, y0, w, d, z)
     FOOTPRINTS.append((x0, x0 + w, y0, y0 + d, z))
+    PAVILIONS.append((x0, y0, w, d))
     z = plinth(x0, y0, w, d, z, on_ground)
     inset = 38 / CELL
     pts = set()
@@ -356,6 +360,7 @@ def gate(cx, cy, along="x", style="blocks"):
 def dais(cx, cy, z, base=1.0):
     """Three nested MK_RingTier refs (scales b, .75b, .5625b) -> stepped round tree dais."""
     h = 40 / CELL
+    DAISES.append((cx, cy, z, base))
     for i, s in enumerate((1.0, .75, .5625)):
         put("MK_RingTier", cx, cy, z + i * h * base, 0, round(s * base, 4))
 
@@ -462,9 +467,84 @@ def edges(min_drop=.4):
     return len(segs), len(posts)
 
 
-def save(out=None, edge=True):
-    """Emit terrace edges (see edges()) and platform blocks (skipping fully buried ones), write
-    layout.json."""
+# ---------------------------------------------------------------- lighting points
+LIGHT_KINDS = {   # suggested Skyrim light per kind (radius u, colour, shadow); the asset map picks models
+    "sconce_wall":      {"radius": 384, "color": [255, 168, 92], "shadow": False},
+    "brazier_post":     {"radius": 512, "color": [255, 150, 70], "shadow": False},
+    "brazier_standing": {"radius": 768, "color": [255, 150, 70], "shadow": True},
+    "lamp_hanging":     {"radius": 448, "color": [255, 186, 120], "shadow": False},
+}
+LIGHTS = []
+
+
+def socket_xf(parent, socket):
+    """World (layout-local) position and facing of a parent ref's socket."""
+    sk = SOCKETS[parent["p"]][socket]
+    a = math.radians(parent["r"]); s = parent["s"]
+    px, py, pz = (v * s for v in sk["pos"])
+    return (parent["x"] + px * math.cos(a) - py * math.sin(a), parent["y"] + px * math.sin(a) + py * math.cos(a),
+            parent["z"] + pz, (parent["r"] + sk.get("rot", 0)) % 360)
+
+
+def light(kind, x, y, z, r=0, host=None, socket=None, **kw):
+    """Record one light point (units, layout-local). kind: a LIGHT_KINDS key."""
+    d = {"kind": kind, "x": round(x, 2), "y": round(y, 2), "z": round(z, 2), "r": round(r, 2),
+         **LIGHT_KINDS[kind], **kw}
+    if host is not None:
+        d.update(host=host, socket=socket)
+    LIGHTS.append(d)
+    return d
+
+
+def lights(doors="both", gates=True, posts=3.0, halls=True, daises=4):
+    """Pick light points from the kit's light sockets and a few layout rules:
+    doors  "both" | "one" | "none": sconces either side of every doorway (one = the left only);
+    gates  sconces on both piers of every town gate (shadow-casting: the key lights);
+    posts  braziers on parapet posts at stair heads, plus any post at least `posts` cells from
+           every other chosen light (0 = stair heads only, None = no post braziers);
+    halls  a hanging lamp under every other roof cell of each pavilion;
+    daises standing braziers on the diagonals round each dais (count 0..4).
+    Writes nothing itself: save() puts the result in lights.json beside layout.json."""
+    idx = {id(r): i for i, r in enumerate(refs)}
+    for r in refs:
+        sk = SOCKETS.get(r["p"], {})
+        if r["p"].startswith("MK_WallDoor") and doors != "none":
+            for s in (("light_L", "light_R") if doors == "both" else ("light_L",)):
+                if s in sk:
+                    x, y, z, rr = socket_xf(r, s); light(sk[s]["light"], x, y, z, rr, idx[id(r)], s)
+        if r["p"].startswith("MK_Gate_") and gates:
+            for s in ("light_L", "light_R"):
+                if s in sk:
+                    x, y, z, rr = socket_xf(r, s); light(sk[s]["light"], x, y, z, rr, idx[id(r)], s, shadow=True)
+    for (cx, cy, z, base) in DAISES[:]:
+        R = (256 * base + 72) / CELL
+        for k in range(min(daises, 4)):
+            a = math.radians(45 + 90 * k)
+            light("brazier_standing", (cx + R * math.cos(a)) * CELL, (cy + R * math.sin(a)) * CELL, z * CELL)
+    if halls:
+        for (x0, y0, w, d) in PAVILIONS:
+            for r in refs:
+                if r["p"] == "MK_Roof" and x0 * CELL < r["x"] < (x0 + w) * CELL and y0 * CELL < r["y"] < (y0 + d) * CELL:
+                    i, j = int(r["x"] / CELL - x0), int(r["y"] / CELL - y0)
+                    if (i + j) % 2 == 0 and "light" in SOCKETS.get("MK_Roof", {}):
+                        x, y, z, rr = socket_xf(r, "light"); light("lamp_hanging", x, y, z - 4, rr, idx[id(r)], "light")
+    if posts is not None:
+        heads = [r for r in refs if r["p"] == "MK_ParapetPost" and
+                 _hits((r["x"] / CELL - .35, r["x"] / CELL + .35, r["y"] / CELL - .35, r["y"] / CELL + .35), STAIR_HEADS)]
+        rest = [r for r in refs if r["p"] == "MK_ParapetPost" and r not in heads]
+        for r in heads + (rest if posts > 0 else []):
+            x, y, z, rr = socket_xf(r, "light")
+            if r in rest and any(math.hypot(x - L["x"], y - L["y"]) < posts * CELL and abs(z - L["z"]) < CELL
+                                 for L in LIGHTS):
+                continue
+            light("brazier_post", x, y, z, rr, idx[id(r)], "light")
+    return LIGHTS
+
+
+def save(out=None, edge=True, lit=True):
+    """Emit terrace edges (see edges(); edge=False to skip) and platform blocks (skipping fully
+    buried ones); pick light points (lights() with default rules unless it was called already;
+    lit=False to skip) into lights.json; write layout.json (+ terrain_report.json on terrain)."""
     if TERRAIN is not None:
         step_out_of_ground()
     if edge:
@@ -477,6 +557,11 @@ def save(out=None, edge=True):
             continue  # every face buried (neighbours / terrain)
         put(v, x, y, z)
     out = out or (sys.argv[1] if len(sys.argv) > 1 else "layout.json")
+    if lit and not LIGHTS and SOCKETS:
+        lights()                                     # default rules; call lights(...) before save() to change them
+    if LIGHTS:
+        json.dump(LIGHTS, open(os.path.join(os.path.dirname(os.path.abspath(out)), "lights.json"), "w"), indent=0)
+        print("lights:", dict(Counter(L["kind"] for L in LIGHTS)))
     json.dump(refs, open(out, "w"), separators=(",", ":"))
     if TERRAIN is not None:
         wet = []

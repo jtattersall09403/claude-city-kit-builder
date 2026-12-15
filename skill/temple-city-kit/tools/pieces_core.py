@@ -9,6 +9,16 @@ import math, random
 from kitlib import (register, C, H, MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, CARV, RUB)
 
 
+# Light sockets: named mounting points with a light "kind" (see references/lighting.md). The
+# layout's lights() pass picks which ones are lit; a downstream agent maps each kind to real
+# Skyrim sconce / brazier / lamp records. pos = the point on the stone where the fixture mounts,
+# rot = the direction the mount faces (0 = -Y, like a wall's outer face).
+DOOR_LIGHTS = {"light_L": dict(pos=(-96, 0, 150), rot=0, light="sconce_wall",
+                               desc="wall sconce left of the doorway, on the infill face beside the jamb"),
+               "light_R": dict(pos=(96, 0, 150), rot=0, light="sconce_wall",
+                               desc="wall sconce right of the doorway")}
+
+
 def platform_block(b):
     b.box(-H, H, -H, H, 0, C, top=PAV)
     m = 7
@@ -127,7 +137,8 @@ register("MK_WallDoor", lambda b: wall(b, True),
                                desc="hinge line of the leaf (MK_DoorStone, or MK_Door for a plank "
                                     "leaf); leaf swings inward (+Y) about local Z"),
                   "steps": dict(pos=(0, 0, -51.2), rot=0, piece="MK_DoorSteps",
-                                desc="foot of the entrance steps when the building sits on a 51u plinth")})
+                                desc="foot of the entrance steps when the building sits on a 51u plinth"),
+                  **DOOR_LIGHTS})
 
 for _style, _desc in (("carved", "carved jambs (glyph and serpent-scale registers), a deep carved lintel "
                                   "(mask between glyph rows over an X-band) and a mask boss breaking the frieze"),
@@ -139,7 +150,8 @@ for _style, _desc in (("carved", "carved jambs (glyph and serpent-scale register
              sockets={"door": dict(pos=(-50, 20, 16), rot=0, piece="MK_DoorStone",
                                    desc="hinge line of the leaf (MK_DoorStone or MK_Door)"),
                       "steps": dict(pos=(0, 0, -51.2), rot=0, piece="MK_DoorSteps",
-                                    desc="foot of the entrance steps when the building sits on a 51u plinth")})
+                                    desc="foot of the entrance steps when the building sits on a 51u plinth"),
+                      **DOOR_LIGHTS})
 
 
 def door_leaf(b):
@@ -205,7 +217,9 @@ def roof(b):
 
 register("MK_Roof", roof,
          "Roof/floor slab 256x256x48, carved frieze edge, 12u joint between neighbouring slabs.",
-         weather=dict(chips=1.8, chip_r=(6, 14), chip_zmin=30, cracks=5, crack_mats=(ROOF,), seed=17))
+         weather=dict(chips=1.8, chip_r=(6, 14), chip_zmin=30, cracks=5, crack_mats=(ROOF,), seed=17),
+         sockets={"light": dict(pos=(0, 0, 0), rot=0, light="lamp_hanging",
+                                desc="hanging lamp from the slab's underside (open halls / pavilions)")})
 
 
 def ring(b):
@@ -299,16 +313,24 @@ def gate(b, style):
     b.col_box(-264, 264, -60, 60, z - 64 if style == "carved" else z - 48, z + 30)
 
 
+GATE_LIGHTS = {"light_L": dict(pos=(-144, 0, 160), rot=90, light="sconce_wall",
+                               desc="sconce on the west pier's passage face, facing +X into the passage"),
+               "light_R": dict(pos=(144, 0, 160), rot=-90, light="sconce_wall",
+                               desc="sconce on the east pier's passage face, facing -X")}
+
+
 register("MK_Gate_Carved", lambda b: gate(b, "carved"),
          "Town gate option (standalone portal, 528x120x402): carved trilithon - two piers faced with "
          "Argonian wardens, a lintel with glyph/serpent panels round a central mask, stepped cornice. "
          "288u clear passage along Y; origin at the passage's bottom centre. citylib gate(style='carved').",
-         weather=dict(chips=1.4, chip_r=(5, 12), chip_zmin=24, cracks=3, crack_mats=(MONO,), seed=31))
+         weather=dict(chips=1.4, chip_r=(5, 12), chip_zmin=24, cracks=3, crack_mats=(MONO,), seed=31),
+         sockets=GATE_LIGHTS)
 register("MK_Gate_Corbel", lambda b: gate(b, "corbel"),
          "Town gate option (standalone portal, 528x120x422): Labna-style corbel arch - piers with glyph "
          "panels, six 24u corbel steps closing at 344u, fret frieze with a mask boss, stepped cornice. "
          "288u passage along Y; origin at the passage's bottom centre. citylib gate(style='corbel').",
-         weather=dict(chips=1.4, chip_r=(5, 12), chip_zmin=24, cracks=3, crack_mats=(MONO,), seed=32))
+         weather=dict(chips=1.4, chip_r=(5, 12), chip_zmin=24, cracks=3, crack_mats=(MONO,), seed=32),
+         sockets=GATE_LIGHTS)
 
 
 def parapet(b):
@@ -335,7 +357,9 @@ def parapet_post(b):
 
 register("MK_ParapetPost", parapet_post,
          "Square parapet post 64 wide, 90 high, origin at its centre: corners, run ends and stair heads.",
-         weather=dict(chips=2.4, chip_r=(5, 10), chip_zmin=12, cracks=1, crack_mats=(MAS,), seed=22))
+         weather=dict(chips=2.4, chip_r=(5, 10), chip_zmin=12, cracks=1, crack_mats=(MAS,), seed=22),
+         sockets={"light": dict(pos=(0, 0, 90), rot=0, light="brazier_post",
+                                desc="small fire bowl on the post's cap")})
 
 
 def roof_rim(b):

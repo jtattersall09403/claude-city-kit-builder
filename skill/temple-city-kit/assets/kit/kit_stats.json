@@ -611,7 +611,7 @@
    0.71,
    3.66
   ],
-  "tris": 27340,
+  "tris": 26980,
   "tris_lod": 304,
   "collision_hulls": 3,
   "desc": "Doorway option, swaps for MK_WallDoor (same opening, sockets and footprint): carved jambs (glyph and serpent-scale registers), a deep carved lintel (mask between glyph rows over an X-band) and a mask boss breaking the frieze."
@@ -659,7 +659,7 @@
    1.73,
    6.03
   ],
-  "tris": 52717,
+  "tris": 52747,
   "tris_lod": 260,
   "collision_hulls": 15,
   "desc": "Town gate option (standalone portal, 528x120x422): Labna-style corbel arch - piers with glyph panels, six 24u corbel steps closing at 344u, fret frieze with a mask boss, stepped cornice. 288u passage along Y; origin at the passage's bottom centre. citylib gate(style='corbel')."

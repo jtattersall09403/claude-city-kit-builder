@@ -19,6 +19,28 @@
    "rot": 0,
    "piece": "MK_DoorSteps",
    "desc": "foot of the entrance steps when the building sits on a 51u plinth"
+  },
+  "light_L": {
+   "pos": [
+    -96,
+    0,
+    150
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "wall sconce left of the doorway, on the infill face beside the jamb"
+  },
+  "light_R": {
+   "pos": [
+    96,
+    0,
+    150
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "wall sconce right of the doorway"
   }
  },
  "MK_WallDoor_Carved": {
@@ -41,6 +63,28 @@
    "rot": 0,
    "piece": "MK_DoorSteps",
    "desc": "foot of the entrance steps when the building sits on a 51u plinth"
+  },
+  "light_L": {
+   "pos": [
+    -96,
+    0,
+    150
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "wall sconce left of the doorway, on the infill face beside the jamb"
+  },
+  "light_R": {
+   "pos": [
+    96,
+    0,
+    150
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "wall sconce right of the doorway"
   }
  },
  "MK_WallDoor_Corbel": {
@@ -63,6 +107,102 @@
    "rot": 0,
    "piece": "MK_DoorSteps",
    "desc": "foot of the entrance steps when the building sits on a 51u plinth"
+  },
+  "light_L": {
+   "pos": [
+    -96,
+    0,
+    150
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "wall sconce left of the doorway, on the infill face beside the jamb"
+  },
+  "light_R": {
+   "pos": [
+    96,
+    0,
+    150
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "wall sconce right of the doorway"
+  }
+ },
+ "MK_Roof": {
+  "light": {
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "lamp_hanging",
+   "desc": "hanging lamp from the slab's underside (open halls / pavilions)"
+  }
+ },
+ "MK_Gate_Carved": {
+  "light_L": {
+   "pos": [
+    -144,
+    0,
+    160
+   ],
+   "rot": 90,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "sconce on the west pier's passage face, facing +X into the passage"
+  },
+  "light_R": {
+   "pos": [
+    144,
+    0,
+    160
+   ],
+   "rot": -90,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "sconce on the east pier's passage face, facing -X"
+  }
+ },
+ "MK_Gate_Corbel": {
+  "light_L": {
+   "pos": [
+    -144,
+    0,
+    160
+   ],
+   "rot": 90,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "sconce on the west pier's passage face, facing +X into the passage"
+  },
+  "light_R": {
+   "pos": [
+    144,
+    0,
+    160
+   ],
+   "rot": -90,
+   "piece": null,
+   "light": "sconce_wall",
+   "desc": "sconce on the east pier's passage face, facing -X"
+  }
+ },
+ "MK_ParapetPost": {
+  "light": {
+   "pos": [
+    0,
+    0,
+    90
+   ],
+   "rot": 0,
+   "piece": null,
+   "light": "brazier_post",
+   "desc": "small fire bowl on the post's cap"
   }
  }
 }

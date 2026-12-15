@@ -1,0 +1,6 @@
+{"_doc": "Copy to <place>/viewer/lights_map.json (beside layout.json) and fill in from the project's own Skyrim assets. model: the fixture (sconce, fire bowl, standing brazier, hanging lamp) as a .nif path or EditorID; light: the LIGH record placed with it; offset: fixture origin from the kit's mount point, in the mount's frame (y negative = out from the wall). assemble.py turns every light point into these rows.",
+ "sconce_wall":      {"model": "REPLACE_wall_sconce", "light": "REPLACE_torch_light",   "offset": [0, -12, 0]},
+ "brazier_post":     {"model": "REPLACE_small_firebowl", "light": "REPLACE_fire_light", "offset": [0, 0, 0]},
+ "brazier_standing": {"model": "REPLACE_standing_brazier", "light": "REPLACE_fire_light_shadow", "offset": [0, 0, 0]},
+ "lamp_hanging":     {"model": "REPLACE_hanging_lamp", "light": "REPLACE_lamp_light",   "offset": [0, 0, -8]}
+}

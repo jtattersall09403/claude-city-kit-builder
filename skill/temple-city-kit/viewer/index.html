@@ -44,6 +44,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <button id="bWx" aria-pressed="true">Weathering</button>
     <button id="bPl" aria-pressed="true">Plants</button>
     <button id="bCol" aria-pressed="false">Collision</button>
+    <button id="bLit" aria-pressed="true">Lights</button>
   </div>
   <label class="row" style="gap:8px;align-items:center">Plants <input id="plAmt" type="range" min="0" max="100" value="100" style="flex:1"> <span id="plPct">100%</span></label>
   <div id="kit"></div>
@@ -314,11 +315,11 @@ function setupTimelapse(layout){
   const byPiece = {}; let k = 0;
   for (const [p] of Object.entries(sorted.reduce((o,r)=>(o[r.p]=1,o),{}))) byPiece[p] = ims.slice(k, k += geoms[p].length);
   const N = sorted.length, TAIL = 75, cx = 0, cy = 5*CELL;
-  wxGroup.visible = false; for (const im of PL_INST) im.count = 0;
+  wxGroup.visible = false; litGroup.visible = false; for (const im of PL_INST) im.count = 0;
   let done = 0;
   window.__tl = { frames: N + TAIL, frame(f){
     while (done < Math.min(f, N)) { const r = sorted[done]; for (const im of byPiece[r.p]) im.count = pos[done]; done++; }
-    if (f > N) { wxGroup.visible = true; const g = Math.min(1, (f - N) / (TAIL * .6));
+    if (f > N) { wxGroup.visible = true; litGroup.visible = f > N + TAIL * .3; const g = Math.min(1, (f - N) / (TAIL * .6));
       for (const im of PL_INST) im.count = Math.round(im.userData.full * g); }
     const t = f / (N + TAIL), a = THREE.MathUtils.degToRad(-120 + 75 * t);
     camera.position.set(cx + Math.cos(a) * 30*CELL, cy + Math.sin(a) * 30*CELL, 17*CELL);
@@ -326,6 +327,28 @@ function setupTimelapse(layout){
     renderer.render(scene, camera);
     return renderer.domElement.toDataURL('image/jpeg', .88);
   }};
+}
+// Light points (lights.json from citylib.lights()): a glowing marker per point, coloured by kind,
+// with a thin stem showing which way the mount faces. They mark where the Skyrim fixtures go.
+const litGroup = new THREE.Group(); world.add(litGroup);
+const LIT_COL = {sconce_wall: 0xffa04a, brazier_post: 0xff7a2a, brazier_standing: 0xff5a1a, lamp_hanging: 0xffd27a};
+async function loadLights(){
+  let L; try { const r = await fetch('lights.json'); if (!r.ok) return; L = await r.json(); } catch(e){ return; }
+  const by = {}; for (const l of L) (by[l.kind] ||= []).push(l);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0,0,1), s = new THREE.Vector3(1,1,1), v = new THREE.Vector3();
+  for (const [k, list] of Object.entries(by)) {
+    const mat = new THREE.MeshBasicMaterial({color: LIT_COL[k] || 0xffaa55});
+    const ball = new THREE.InstancedMesh(new THREE.SphereGeometry(k === 'brazier_standing' ? 16 : 10, 12, 8), mat, list.length);
+    const stem = new THREE.InstancedMesh(new THREE.BoxGeometry(3, 18, 3).translate(0, -9, 0), mat, list.length);
+    list.forEach((l, i)=>{ q.setFromAxisAngle(z, l.r * Math.PI/180);
+      const off = k === 'sconce_wall' ? 18 : k === 'lamp_hanging' ? -24 : 14;      // fixture body sits off the mount
+      const dir = new THREE.Vector3(0, -1, 0).applyQuaternion(q);
+      v.set(l.x, l.y, l.z); if (k === 'sconce_wall') v.addScaledVector(dir, off); else v.z += off;
+      m.compose(v, q, s); ball.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(l.x, l.y, l.z), q, s); stem.setMatrixAt(i, m); });
+    litGroup.add(ball, stem);
+  }
+  litGroup.userData.n = L.length;
 }
 const labels = [];
 function buildKitView(){
@@ -403,6 +426,9 @@ bWx.onclick = ()=>{ const on = bWx.getAttribute('aria-pressed') !== 'true'; togg
 if (Q.get('wx') === '0') { toggle(bWx, false); wxGroup.visible = false; }
 const bCol = document.getElementById('bCol');
 bCol.onclick = ()=>{ const on = bCol.getAttribute('aria-pressed') !== 'true'; toggle(bCol, on); colGroup.visible = on; };
+const bLit = document.getElementById('bLit');
+bLit.onclick = ()=>{ const on = bLit.getAttribute('aria-pressed') !== 'true'; toggle(bLit, on); litGroup.visible = on; };
+if (Q.get('lit') === '0') { toggle(bLit, false); litGroup.visible = false; }
 const bPl = document.getElementById('bPl');
 bPl.onclick = ()=>{ const on = bPl.getAttribute('aria-pressed') !== 'true'; toggle(bPl, on); plGroup.visible = on; };
 if (Q.get('pl') === '0') { toggle(bPl, false); plGroup.visible = false; }
@@ -463,6 +489,7 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
   status('Adding weathering and moss…'); await loadWeathering();
   status('Adding plants…'); await loadPlants();
   status('Adding collision…'); await loadCollision();
+  await loadLights();
   status('');
   if (Q.get('col') === '1') { toggle(bCol, true); colGroup.visible = true; }
   if (Q.get('walk') === '1') fly(true);

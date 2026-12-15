@@ -23,7 +23,7 @@ for k, v in base.items():
 L += ["", "## Sockets", "", "Place children with `citylib.attach(parent_ref, socket)`.", ""]
 for k, ss in so.items():
     for n, s in ss.items():
-        L.append(f"- **{k}.{n}** -> {s.get('piece')} at {s['pos']} rot {s.get('rot', 0)}: {s.get('desc', '')}")
+        L.append(f"- **{k}.{n}** -> {s.get('piece') or 'light: ' + s.get('light', '?')} at {s['pos']} rot {s.get('rot', 0)}: {s.get('desc', '')}")
 L += ["", "## Cull variants", "",
       "Built on demand (`build_kit.py --layout`) for the variants a layout references; named",
       "`<piece>_<exposed sides>` (T top, N E S W). Buried faces removed, no chips on buried edges.", ""]

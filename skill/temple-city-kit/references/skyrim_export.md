@@ -42,7 +42,7 @@ For each `assets/kit/<P>.fbx` (or `.obj`):
 plain unions, so they cost almost nothing.
 
 Sockets (`sockets.json`, also `SOCKET_*` empties in `kit.blend`) are layout-time helpers and are
-not exported.
+not exported. Light sockets reach the game only as rows in `placements.csv`.
 
 ## 3. Doors and other separate pieces
 
@@ -74,6 +74,9 @@ python3 tools/assemble.py assets/kit <place>/viewer/layout.json <place>/export
 This writes `place.blend` (the whole place from linked duplicates, for a final look) and
 `placements.csv`:
 - one row per reference: kit pieces, plants and ivy refs, and the unique layer clusters;
+- two rows per light point (fixture model and LIGH record) from `lights.json`, mapped through
+  the project's `lights_map.json` (`references/lighting.md`); unmapped kinds come out as
+  `LIGHT_<kind>`;
 - positions in **world** units (the terrain site transform is applied when the place was laid
   out on terrain);
 - the CCW angle and `ck_rot_z = (360 − r) % 360` (the CK's Z rotation is clockwise);

@@ -77,7 +77,7 @@ for idx, (name, spec, hidden) in enumerate(JOBS):
     if hidden:
         stats[name]["variant_of"] = name.rsplit("_", 1)[0]
     sockj[name] = {k: {"pos": list(v["pos"]), "rot": v.get("rot", 0), "piece": v.get("piece"),
-                       "desc": v.get("desc", "")} for k, v in spec["sockets"].items()}
+                       **({"light": v["light"]} if v.get("light") else {}), "desc": v.get("desc", "")} for k, v in spec["sockets"].items()}
     if not sockj[name]:
         sockj.pop(name)
     for k, v in spec["sockets"].items():          # visible in kit.blend for artists / agents

@@ -58,7 +58,7 @@ for p in sorted(pieces):
     if os.path.exists(P("kit", p + ".gltf.json")):
         glb(P("kit", p + ".gltf.json"), os.path.join(O, "kit", p + ".glb"))
 shutil.copy(P("kit", "kit_stats.json"), os.path.join(O, "kit"))
-for f in ("layout.json", "terrain_site.json", "terrain_report.json"):
+for f in ("layout.json", "lights.json", "terrain_site.json", "terrain_report.json"):
     if os.path.exists(P(f)):
         shutil.copy(P(f), O)
 # layers

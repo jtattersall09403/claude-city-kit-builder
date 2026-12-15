@@ -6,7 +6,8 @@ placements.csv for the Creation Kit.
 placements.csv: one row per reference, in Skyrim WORLD units:
     ref, model, pos_x, pos_y, pos_z, rot_z_deg_ccw, ck_rot_z (clockwise, as the CK wants), scale
 Kit pieces come from layout.json. Plant refs come from <layout dir>/plants/plants_layout.json and
-the ivy library from <layout dir>/plants/lib when present. Weathering, moss and grown-ivy
+the ivy library from <layout dir>/plants/lib when present; light points from lights.json
+(mapped to real fixtures by lights_map.json, see below). Weathering, moss and grown-ivy
 clusters (WX_/MX_/IV_) are unique statics at the local origin.
 With terrain (<layout dir>/terrain_site.json, written by citylib), local coordinates are turned
 into world ones with the site transform (x, y, rot, datum); without it, local = world.
@@ -51,10 +52,27 @@ for d, pre in ((os.path.join(here, "weather"), ("WX_", "MX_")), (os.path.join(he
     if os.path.isdir(d):
         rows += [(f.split(".")[0], {"x": 0, "y": 0, "z": 0, "r": 0, "s": 1}) for f in sorted(os.listdir(d))
                  if f.startswith(pre) and f.endswith(".gltf.json")]
+# light points (citylib lights() -> lights.json). <layout dir>/lights_map.json, written once per
+# project from its own Skyrim assets, maps each kind to a fixture model and a LIGH record:
+#   {"sconce_wall": {"model": "<fixture .nif or EditorID>", "light": "<LIGH EditorID>",
+#                    "offset": [0, -18, 0]}, ...}      offset: fixture origin from the mount (local)
+# Unmapped kinds are written as LIGHT_<kind> rows for the dressing agent to resolve.
+lp, mp = os.path.join(here, "lights.json"), os.path.join(here, "lights_map.json")
+LMAP = json.load(open(mp)) if os.path.exists(mp) else {}
+if os.path.exists(lp):
+    for L in json.load(open(lp)):
+        m = LMAP.get(L["kind"], {})
+        ox, oy, oz = m.get("offset", (0, 0, 0)); a_ = math.radians(L["r"])
+        P = {"x": L["x"] + ox * math.cos(a_) - oy * math.sin(a_), "y": L["y"] + ox * math.sin(a_) + oy * math.cos(a_),
+             "z": L["z"] + oz, "r": L["r"], "s": 1}
+        rows.append((m.get("model", "LIGHT_" + L["kind"]), P))
+        if m.get("light"):
+            rows.append((m["light"], P))
 with open(os.path.join(out, "placements.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["ref", "model", "pos_x", "pos_y", "pos_z", "rot_z_deg_ccw", "ck_rot_z", "scale"])
     for i, (p, r) in enumerate(rows):
         x, y, z, rr = world(r)
-        w.writerow([i, p + ".nif", x, y, z, rr, round((360 - rr) % 360, 2), r.get("s", 1)])
+        model = p if (p.endswith(".nif") or p.startswith("LIGHT_") or not p.startswith(("MK_", "PL_", "WX_", "MX_", "IV_"))) else p + ".nif"
+        w.writerow([i, model, x, y, z, rr, round((360 - rr) % 360, 2), r.get("s", 1)])
 print("placed", len(layout), "kit refs;", len(rows), "rows in placements.csv")
