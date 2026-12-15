@@ -59,13 +59,16 @@
  ],
  "rooms": {
   "A": {
-   "use": "hearth room"
+   "use": "hearth room",
+   "style": "stucco"
   },
   "B": {
-   "use": "sleeping room"
+   "use": "sleeping room",
+   "style": "niche"
   },
   "K": {
-   "use": "cellar store"
+   "use": "cellar store",
+   "style": "plain"
   }
  }
 }

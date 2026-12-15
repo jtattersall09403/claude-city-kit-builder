@@ -1,77 +1,77 @@
 {
  "back_terrace_house_e": {
   "mesh": "lod",
-  "tris": 10160,
+  "tris": 6590,
   "points": 8,
   "leaks": 0,
   "first": []
  },
  "back_terrace_house_w": {
   "mesh": "lod",
-  "tris": 4632,
+  "tris": 2970,
   "points": 4,
   "leaks": 0,
   "first": []
  },
  "east_terrace_hall": {
-  "mesh": "lod",
-  "tris": 12856,
-  "points": 10,
+  "mesh": "full",
+  "tris": 92902,
+  "points": 4,
   "leaks": 0,
   "first": []
  },
  "east_terrace_house": {
   "mesh": "lod",
-  "tris": 7576,
+  "tris": 7312,
   "points": 6,
   "leaks": 0,
   "first": []
  },
  "forecourt_house": {
   "mesh": "lod",
-  "tris": 14360,
+  "tris": 10642,
   "points": 13,
   "leaks": 0,
   "first": []
  },
  "forge_store": {
-  "mesh": "full",
-  "tris": 17036,
+  "mesh": "lod",
+  "tris": 1322,
   "points": 1,
   "leaks": 0,
   "first": []
  },
  "market_undercroft": {
-  "mesh": "lod",
-  "tris": 7456,
+  "mesh": "full",
+  "tris": 41971,
   "points": 6,
   "leaks": 0,
   "first": []
  },
  "shrine": {
-  "mesh": "full",
-  "tris": 29008,
+  "mesh": "lod",
+  "tris": 3502,
   "points": 2,
   "leaks": 0,
   "first": []
  },
  "smith_house": {
-  "mesh": "lod",
-  "tris": 10160,
+  "mesh": "full",
+  "tris": 76423,
   "points": 8,
   "leaks": 0,
   "first": []
  },
  "temple_pyramid": {
   "mesh": "lod",
-  "tris": 63408,
-  "points": 65,
+  "tris": 73556,
+  "points": 68,
   "leaks": 0,
   "first": []
  },
  "west_terrace_house": {
   "mesh": "lod",
-  "tris": 7576,
+  "tris": 6960,
   "points": 6,
   "leaks": 0,
   "first": []

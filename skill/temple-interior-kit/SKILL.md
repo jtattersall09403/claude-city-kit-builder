@@ -1,6 +1,6 @@
 ---
 name: temple-interior-kit
-description: Give every building of a settlement laid with the temple-city exterior kit (Maya / Argonian stone) its Skyrim-style teleport-to-enter interior. Starts from the settlement's layout.json (the placed exterior pieces), finds each enclosed building, its storeys and door bays, and builds matching unfurnished interior cells from six snapping pieces, with markers for lights, doors and water, a walkable viewer, Skyrim SE NIF meshes with collision and DDS textures. Use when asked for interiors for a settlement, to redo them after the exterior changed, to shape one interior by hand (cellars, halls, chambers inside a pyramid), or to add a piece or texture to the interior kit.
+description: Give every building of a settlement laid with the temple-city exterior kit (Maya / Argonian stone) its Skyrim-style teleport-to-enter interior. Starts from the settlement's layout.json (the placed exterior pieces), finds each enclosed building, its storeys and door bays, and builds matching unfurnished interior cells from a small set of snapping pieces (rooms in five wall styles, tall halls with galleries, columns and corbel vaults), with markers for lights, doors and water, a walkable viewer, Skyrim SE NIF meshes with collision and DDS textures. Use when asked for interiors for a settlement, to redo them after the exterior changed, to shape one interior by hand (cellars, great halls, chambers inside a pyramid), to choose how rooms look, or to add a piece or texture to the interior kit.
 ---
 
 # Temple-city interior kit (MKI)
@@ -57,6 +57,8 @@ per extra storey. Then make the choices only you can make, in `plan.json`, and r
 |---|---|
 | `buildings.<key>.id`, `name` | The cell's file name and display name |
 | `use`, `use_b` | What the main and side rooms are for; the furnishing agent reads these |
+| `style`, `style_b`, `style_up`, `style_cellar` | Wall style of the main room, side room, upper floors and cellar (table below). Unset rooms are `carved`; cellars are `plain` |
+| `hall: {"vault": .., "columns": ..}` | Make the main room a hall. In a two-storey building it rises through both storeys, with an open stair to a gallery along the upper floor; in a one-storey building it only takes the columns |
 | `cellar: true` | Add a cellar and its stair |
 | `partition: false`, `skip: true` | No side room; no interior at all |
 | `manual: [ids]` | Specs you write yourself; `plan` never touches them |
@@ -64,6 +66,19 @@ per extra storey. Then make the choices only you can make, in `plan.json`, and r
 
 `plan` reports anything it could not lay out (`to write by hand`) and any loose door still leading
 nowhere.
+
+**Choose the styles on purpose.** A style is a look, not a function; pick by who lives there and
+how much they would spend on the room, and vary them across a settlement so that neighbouring
+doors open onto different rooms. Every style has the same outline, so any two meet at a
+partition, a pier or a doorway.
+
+| Style | Looks like | Reads as |
+|---|---|---|
+| `carved` | Painted dado, carved sun panel in a gilt frame, glyph frieze | Ceremony, rank, wealth |
+| `stucco` | Painted dado, pale plaster between timber battens, painted band | A kept, comfortable room |
+| `timber` | Plank wainscot to head height, posts, bare stone above | Warm, worked, everyday |
+| `niche` | Stone dado, three plastered niches with sills per bay, glyph frieze | Keeping and showing things |
+| `plain` | Bare dressed stone, one string course | Service, storage, below ground, the poor |
 
 ### 3. Shape the cells that need it
 
@@ -101,10 +116,40 @@ outside (a pyramid's chambers, reached from the building on top by a stair and b
 - `pools`: cells whose floor is sunk 48 (a `water` marker is written). `skylights`: cells with
   solid above that get a light well in place of a ceiling. `columns`: free-standing piers, given
   as grid corners.
+- `rooms.<letter>`: `use` and `note` for the furnishing agent, `style` for the walls (the spec's
+  own `"style"` sets the default), and `overlooks` (below).
 - `exterior`: the building this cell belongs to. `origin_cell` is the grid cell of its
   south-west corner and `level` the spec level its ground floor is. Those storeys must equal the
   footprint, and every exterior door bay must have its load door. Levels the exterior cannot show
   are free; `"envelope": {"<level>": [x0, y0, x1, y1]}` keeps them inside a known mass.
+
+**Halls.** A hall is a room taller than one storey. Name its letter under `halls` and repeat the
+letter on the levels above its floor: there it means open air, not a floor.
+
+```json
+"levels": {"1": ["RRRRR", "RHHHR", "RHHHR", "RRRRR"],
+           "0": ["HHHHH", "HHHHH", "HHHHH", "HHHHH"]},
+"halls":  {"H": {"vault": "flat", "columns": "ring"}},
+"rooms":  {"R": {"use": "gallery", "overlooks": "H"}}
+```
+
+- The air may cover the whole floor (a plain tall hall) or part of it (above: a low aisle all
+  round a two-storey middle). Each air cell must stand over a cell of the same hall, so a hall can
+  step in as it rises but never out. Stack as many levels as the mass allows.
+- A room on an upper level beside the air is walled off from it, unless it `overlooks` the hall:
+  then it gets a parapet and is a gallery. A room over part of the hall's own floor is a
+  mezzanine. A stair whose second cell is under air is an open flight inside the hall; its head
+  is left free of parapet.
+- `vault`: `flat` keeps the slab ceiling; `corbel` steps the top of the two long walls 98 into
+  the hall, the corbelled vault of the temple cities. `axis` (`x` or `y`) says which way the
+  vault runs when the floor is not clearly longer one way.
+- `columns`: `grid` (every inner grid corner: a hypostyle), `aisles` (a row one bay in from each
+  long wall), `ring` (round the edge of the raised middle, carrying the galleries), or `none`.
+  Corners inside a flight are skipped; `columns` entries add more. A column runs the full height
+  of the air beside it.
+- What makes a hall read as a hall, and what to vary from one to the next: height, the vault, the
+  column pattern, galleries or none, a pool, a light well, how you arrive (at the floor, or on a
+  balcony above it). Enter a great one from above when the building allows.
 
 ### 4. Compile
 
@@ -113,9 +158,11 @@ python3 tools/interior.py compile <work>/specs <work> --buildings <work>/buildin
 ```
 
 Fix every `ERROR` (each names its cell) until it prints `0 spec(s) failed`. A cell that compiles
-is guaranteed: every room walkable from the first load door; load doors face solid and never open
-onto a stair, a hole or a pool; every stair has its foot, hole and landing; the storeys the
-exterior shows match its footprint and door bays; every piece on its lattice, none doubled.
+is guaranteed: every room walkable from the first load door (list the main way in first; it is
+marked `main` and is where a visitor arrives); load doors face solid and never open onto a stair,
+a hole, a pool or a hall's air; every stair has its foot, hole and landing; every hall stands on
+its own floor; the storeys the exterior shows match its footprint and door bays; every piece on
+its lattice, none doubled.
 
 Written to `<work>`:
 
@@ -128,9 +175,11 @@ Written to `<work>`:
 
 Cells are unfurnished. Markers say where things go: `load_door`, `inner_door` (a passage that may
 take a leaf), `sconce` (on a pier face, 150 above the floor), `ceiling_light` (under the slab's
-bronze boss), `skylight` (in a light well: sun-beam and key light), `water`, `stair` (foot and
-head to keep clear), `room` (centre and `use`), and `room_bound` / `portal` (a box per room and a
-plane per opening, for room-by-room culling).
+bronze boss; `above_floor` says how far it hangs over a hall floor), `niche_light` (the lamp niche
+in each upper wall bay of a hall), `skylight` (in a light well: sun-beam and key light), `water`,
+`stair` (foot and head to keep clear), `room` (centre, `use`, `style`, and for a hall its height
+and vault), and `room_bound` / `portal` (boxes per room and a plane per opening, for room-by-room
+culling).
 
 ### 5. Walk through it
 
@@ -167,31 +216,39 @@ door that opens onto a wall or a stair, a room with no reason to exist, a hall t
 - **Say what was not tested.** These tools check the files; they do not run the game. Unless
   someone has opened a NIF in NifSkope or the Creation Kit and walked a cell in game, say so.
 
-## The six pieces
+## The pieces
 
 | Piece | What it is | Snap |
 |---|---|---|
 | `MKI_Slab` | Floor and ceiling, 256 x 256 x 48: inlaid flags on top; girders, joists, stucco and a bronze lamp boss underneath | cell centre, top at floor level |
-| `MKI_Wall` | Inner wall skin, 256 wide, 32 deep: plinth, painted dado, carved panel, glyph frieze, cornice | middle of a cell edge, face into the room |
-| `MKI_WallDoor` | The same skin with a 96 x 168 doorway | as the wall |
+| `MKI_Wall` + style | Inner wall skin, 256 wide, 32 deep. `MKI_Wall` is `carved`; `MKI_WallPlain`, `MKI_WallStucco`, `MKI_WallTimber`, `MKI_WallNiche` are the other styles | middle of a cell edge, face into the room |
+| `MKI_WallDoor` + style | The same skin with a 96 x 168 doorway, one per style | as the wall |
 | `MKI_Pier` | 88 x 88 pier with bronze band and glyph capital | grid corner |
 | `MKI_Stair` | 16 steps climbing one storey inside two cells; collision is a 38-degree ramp | centre of its first cell |
 | `MKI_Door` | Plank door leaf with bronze straps; a DOOR record in game | in its doorway |
+| `MKI_WallHigh` | Upper wall of a hall: string course, glyph band, gilt lamp niche between painted fields | as the wall, on a hall's upper levels |
+| `MKI_Vault` | Corbel course: the same skin stepping 98 into the hall under the ceiling | as the wall, top level, the two long sides |
+| `MKI_Rail` | Gallery parapet, 54 high, a post at one end | middle of a cell edge, on the grid line |
 
 Cell 256, storey pitch 304 (the exterior's 256 wall and 48 roof slab), clear height 256. A wall
 skin takes 32 inside the grid line, so a `w x d` building has `(256w - 64) x (256d - 64)` of clear
 floor: the inside of its exterior shell. `assets/kit/kit.json` describes every piece for a
 machine: snap rule, anchors for hanging things, collision shapes, materials and files.
 
-The six do more than their names: the slab is also roof, pool basin and light-well cap; two wall
-skins back to back are a partition; a pier alone is a hall column; four skins round an empty cell
-are a light well. Add a seventh only when no arrangement of these makes the shape.
+The pieces do more than their names: the slab is also roof, pool basin and light-well cap; two
+wall skins back to back are a partition; piers stacked are a hall column; four skins round an
+empty cell are a light well. Add a piece only when no arrangement of these makes the shape, and a
+wall style only when a kind of room has no look of its own.
 
 ## Changing the kit
 
-A new piece is a function in `tools/pieces_interior.py`: origin on the lattice, closed boxes,
-collision as `col_box` / `col_hull`, anchors, nothing coplanar with a neighbour's visible face.
-Teach `interior.py` where to place it. A new material is a slot in `tools/kitlib.py` and a
+A new piece is a function in `tools/pieces_interior.py`: origin on the lattice, closed boxes
+(none of zero width, none whose face lies in another's), collision as `col_box` / `col_hull`,
+anchors, nothing coplanar with a neighbour's visible face. Teach `interior.py` where to place it.
+A new wall style is an entry in `STYLES` there and in `interior.py`, with its bands in `_lower`,
+`_field` and `_upper`; it must keep the shared outline, plinth and collision. Wall heads stop at
+278 and pier heads at 268, inside the slab above and under the top steps of a flight that lands
+over them: keep new pieces below that line too. A new material is a slot in `tools/kitlib.py` and a
 generator in `tools/textures_interior.py`; never repaint an existing slot for one settlement.
 Then rebuild, in this order:
 

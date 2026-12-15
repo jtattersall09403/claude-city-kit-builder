@@ -32,10 +32,29 @@
    [
     48.0,
     48.0,
-    300.0
+    268.0
    ]
   ],
   "bytes": 82864
+ },
+ "mki_rail.nif": {
+  "blocks": 14,
+  "shapes": 3,
+  "tris": 858,
+  "hulls": 1,
+  "bounds": [
+   [
+    -144.0,
+    -17.0,
+    -4.01
+   ],
+   [
+    128.0,
+    17.0,
+    68.0
+   ]
+  ],
+  "bytes": 64568
  },
  "mki_slab.nif": {
   "blocks": 23,
@@ -75,10 +94,29 @@
   ],
   "bytes": 271569
  },
+ "mki_vault.nif": {
+  "blocks": 16,
+  "shapes": 3,
+  "tris": 1198,
+  "hulls": 2,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    130.0,
+    278.0
+   ]
+  ],
+  "bytes": 88600
+ },
  "mki_wall.nif": {
   "blocks": 20,
   "shapes": 5,
-  "tris": 2240,
+  "tris": 2138,
   "hulls": 1,
   "bounds": [
    [
@@ -89,28 +127,199 @@
    [
     128.0,
     40.0,
-    300.0
+    278.0
    ]
   ],
-  "bytes": 142305
+  "bytes": 134441
  },
  "mki_walldoor.nif": {
   "blocks": 17,
   "shapes": 3,
-  "tris": 2902,
+  "tris": 3053,
   "hulls": 3,
   "bounds": [
    [
     -128.0,
-    -2.72,
+    0.0,
     -56.0
    ],
    [
     128.0,
     40.0,
-    300.0
+    278.0
    ]
   ],
-  "bytes": 190338
+  "bytes": 236884
+ },
+ "mki_walldoorniche.nif": {
+  "blocks": 14,
+  "shapes": 2,
+  "tris": 3161,
+  "hulls": 3,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    40.0,
+    278.0
+   ]
+  ],
+  "bytes": 243254
+ },
+ "mki_walldoorplain.nif": {
+  "blocks": 11,
+  "shapes": 1,
+  "tris": 2012,
+  "hulls": 3,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    40.0,
+    278.0
+   ]
+  ],
+  "bytes": 134231
+ },
+ "mki_walldoorstucco.nif": {
+  "blocks": 20,
+  "shapes": 4,
+  "tris": 1581,
+  "hulls": 3,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    41.0,
+    278.0
+   ]
+  ],
+  "bytes": 95395
+ },
+ "mki_walldoortimber.nif": {
+  "blocks": 14,
+  "shapes": 2,
+  "tris": 2745,
+  "hulls": 3,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    43.0,
+    278.0
+   ]
+  ],
+  "bytes": 160423
+ },
+ "mki_wallhigh.nif": {
+  "blocks": 17,
+  "shapes": 4,
+  "tris": 1951,
+  "hulls": 1,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    40.0,
+    278.0
+   ]
+  ],
+  "bytes": 119195
+ },
+ "mki_wallniche.nif": {
+  "blocks": 17,
+  "shapes": 4,
+  "tris": 3302,
+  "hulls": 1,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    40.0,
+    278.0
+   ]
+  ],
+  "bytes": 243456
+ },
+ "mki_wallplain.nif": {
+  "blocks": 8,
+  "shapes": 1,
+  "tris": 1416,
+  "hulls": 1,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    37.0,
+    278.0
+   ]
+  ],
+  "bytes": 102893
+ },
+ "mki_wallstucco.nif": {
+  "blocks": 17,
+  "shapes": 4,
+  "tris": 827,
+  "hulls": 1,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    39.0,
+    278.0
+   ]
+  ],
+  "bytes": 48537
+ },
+ "mki_walltimber.nif": {
+  "blocks": 11,
+  "shapes": 2,
+  "tris": 2706,
+  "hulls": 1,
+  "bounds": [
+   [
+    -128.0,
+    0.0,
+    -56.0
+   ],
+   [
+    128.0,
+    43.0,
+    278.0
+   ]
+  ],
+  "bytes": 168011
  }
 }

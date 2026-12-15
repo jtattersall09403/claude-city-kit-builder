@@ -30,7 +30,7 @@
   },
   {
    "key": "east_terrace_house.2",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -39,7 +39,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace house: wall skin with doorway, level 0"
+   "why": "East terrace house: wall skin with doorway (timber), level 0"
   },
   {
    "key": "east_terrace_house.3",
@@ -56,7 +56,7 @@
   },
   {
    "key": "east_terrace_house.4",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -65,7 +65,7 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_house.5",
@@ -95,7 +95,7 @@
   },
   {
    "key": "east_terrace_house.7",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -104,11 +104,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_house.8",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -117,7 +117,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_house.9",
@@ -147,7 +147,7 @@
   },
   {
    "key": "east_terrace_house.11",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -156,11 +156,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (stucco), level 0"
   },
   {
    "key": "east_terrace_house.12",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -169,11 +169,11 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (stucco), level 0"
   },
   {
    "key": "east_terrace_house.13",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -182,7 +182,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (stucco), level 0"
   },
   {
    "key": "east_terrace_house.14",
@@ -212,7 +212,7 @@
   },
   {
    "key": "east_terrace_house.16",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -221,11 +221,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_house.17",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -234,7 +234,7 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace house: wall skin with doorway, level 0"
+   "why": "East terrace house: wall skin with doorway (timber), level 0"
   },
   {
    "key": "east_terrace_house.18",
@@ -277,7 +277,7 @@
   },
   {
    "key": "east_terrace_house.21",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -286,11 +286,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_house.22",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorTimber",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -299,7 +299,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace house: wall skin with doorway, level 0"
+   "why": "East terrace house: wall skin with doorway (timber), level 0"
   },
   {
    "key": "east_terrace_house.23",
@@ -329,7 +329,7 @@
   },
   {
    "key": "east_terrace_house.25",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -338,11 +338,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (stucco), level 0"
   },
   {
    "key": "east_terrace_house.26",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorStucco",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -351,11 +351,11 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace house: wall skin with doorway, level 0"
+   "why": "East terrace house: wall skin with doorway (stucco), level 0"
   },
   {
    "key": "east_terrace_house.27",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHouse",
    "pos": [
@@ -364,7 +364,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace house: wall skin, level 0"
+   "why": "East terrace house: wall skin (stucco), level 0"
   },
   {
    "key": "east_terrace_house.28",

@@ -3,17 +3,17 @@
   "dims_units": [
    256.0,
    40.0,
-   356.0
+   334.0
   ],
   "dims_m": [
    3.66,
    0.57,
-   5.09
+   4.77
   ],
-  "tris": 2240,
-  "tris_lod": 332,
+  "tris": 2138,
+  "tris_lod": 328,
   "collision_hulls": 1,
-  "desc": "Inner wall skin 256 x 32: plinth, painted dado, rail, carved sun-serpent panel in a stone frame, glyph frieze, cornice. Face looks +Y; same position and rotation as the exterior wall.",
+  "desc": "Inner wall skin 256 x 32, style 'carved': painted dado, rail, carved sun-serpent panel in a gilt-edged stone frame, glyph frieze, corbelled cornice. Face looks +Y; same position and rotation as the exterior wall it backs.",
   "anchors": [
    {
     "type": "wall_hang",
@@ -29,18 +29,18 @@
  "MKI_WallDoor": {
   "dims_units": [
    256.0,
-   42.7,
-   356.0
+   40.0,
+   334.0
   ],
   "dims_m": [
    3.66,
-   0.61,
-   5.09
+   0.57,
+   4.77
   ],
-  "tris": 2902,
-  "tris_lod": 338,
+  "tris": 3053,
+  "tris_lod": 344,
   "collision_hulls": 3,
-  "desc": "Inner wall skin with a 96 x 168 doorway (jambs, carved lintel, threshold). Alone on the perimeter it frames a load door (add MKI_Door); back to back it is a 64u-deep passage.",
+  "desc": "Inner wall skin with a 96 x 168 doorway, style 'carved'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
   "anchors": [
    {
     "type": "door",
@@ -57,12 +57,12 @@
   "dims_units": [
    96.0,
    96.0,
-   356.0
+   324.0
   ],
   "dims_m": [
    1.37,
    1.37,
-   5.09
+   4.63
   ],
   "tris": 1070,
   "tris_lod": 108,
@@ -175,6 +175,301 @@
   "tris_lod": 114,
   "collision_hulls": 1,
   "desc": "Door leaf for the 96 x 168 doorway: dark planks, two bronze straps, pull. Same position and rotation as its MKI_WallDoor. Stand-in for the DOOR record (load door or room door).",
+  "anchors": []
+ },
+ "MKI_WallPlain": {
+  "dims_units": [
+   256.0,
+   37.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.53,
+   4.77
+  ],
+  "tris": 1416,
+  "tris_lod": 118,
+  "collision_hulls": 1,
+  "desc": "Inner wall skin 256 x 32, style 'plain': bare dressed ashlar: plinth, one string course, square cornice. Face looks +Y; same position and rotation as the exterior wall it backs.",
+  "anchors": [
+   {
+    "type": "wall_hang",
+    "pos": [
+     0,
+     36,
+     156
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallDoorPlain": {
+  "dims_units": [
+   256.0,
+   40.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.57,
+   4.77
+  ],
+  "tris": 2012,
+  "tris_lod": 174,
+  "collision_hulls": 3,
+  "desc": "Inner wall skin with a 96 x 168 doorway, style 'plain'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+  "anchors": [
+   {
+    "type": "door",
+    "pos": [
+     0,
+     11,
+     0
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallStucco": {
+  "dims_units": [
+   256.0,
+   39.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.56,
+   4.77
+  ],
+  "tris": 827,
+  "tris_lod": 136,
+  "collision_hulls": 1,
+  "desc": "Inner wall skin 256 x 32, style 'stucco': painted dado, pale stucco field between timber battens, painted band under a timber wall plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
+  "anchors": [
+   {
+    "type": "wall_hang",
+    "pos": [
+     0,
+     36,
+     156
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallDoorStucco": {
+  "dims_units": [
+   256.0,
+   41.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.59,
+   4.77
+  ],
+  "tris": 1581,
+  "tris_lod": 280,
+  "collision_hulls": 3,
+  "desc": "Inner wall skin with a 96 x 168 doorway, style 'stucco'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+  "anchors": [
+   {
+    "type": "door",
+    "pos": [
+     0,
+     11,
+     0
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallTimber": {
+  "dims_units": [
+   256.0,
+   43.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.61,
+   4.77
+  ],
+  "tris": 2706,
+  "tris_lod": 416,
+  "collision_hulls": 1,
+  "desc": "Inner wall skin 256 x 32, style 'timber': plank wainscot to head height between timber posts, bare stone above, timber wall plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
+  "anchors": [
+   {
+    "type": "wall_hang",
+    "pos": [
+     0,
+     36,
+     156
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallDoorTimber": {
+  "dims_units": [
+   256.0,
+   43.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.61,
+   4.77
+  ],
+  "tris": 2745,
+  "tris_lod": 456,
+  "collision_hulls": 3,
+  "desc": "Inner wall skin with a 96 x 168 doorway, style 'timber'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+  "anchors": [
+   {
+    "type": "door",
+    "pos": [
+     0,
+     11,
+     0
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallNiche": {
+  "dims_units": [
+   256.0,
+   40.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.57,
+   4.77
+  ],
+  "tris": 3302,
+  "tris_lod": 360,
+  "collision_hulls": 1,
+  "desc": "Inner wall skin 256 x 32, style 'niche': stone dado, three stucco-backed niches with sills in a bronze-edged frame, glyph frieze. Face looks +Y; same position and rotation as the exterior wall it backs.",
+  "anchors": [
+   {
+    "type": "niche",
+    "pos": [
+     -80,
+     20,
+     104
+    ],
+    "facing": 0
+   },
+   {
+    "type": "niche",
+    "pos": [
+     0,
+     20,
+     104
+    ],
+    "facing": 0
+   },
+   {
+    "type": "niche",
+    "pos": [
+     80,
+     20,
+     104
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallDoorNiche": {
+  "dims_units": [
+   256.0,
+   40.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.57,
+   4.77
+  ],
+  "tris": 3161,
+  "tris_lod": 340,
+  "collision_hulls": 3,
+  "desc": "Inner wall skin with a 96 x 168 doorway, style 'niche'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+  "anchors": [
+   {
+    "type": "door",
+    "pos": [
+     0,
+     11,
+     0
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_WallHigh": {
+  "dims_units": [
+   256.0,
+   40.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   0.57,
+   4.77
+  ],
+  "tris": 1951,
+  "tris_lod": 268,
+  "collision_hulls": 1,
+  "desc": "Upper register of a hall wall (every storey of a hall above its first): string course, glyph band, lamp niche with a gilt back between painted fields, frieze and cornice. Stacks on any wall style.",
+  "anchors": [
+   {
+    "type": "niche_light",
+    "pos": [
+     0,
+     22,
+     110
+    ],
+    "facing": 0
+   }
+  ]
+ },
+ "MKI_Vault": {
+  "dims_units": [
+   256.0,
+   130.0,
+   334.0
+  ],
+  "dims_m": [
+   3.66,
+   1.86,
+   4.77
+  ],
+  "tris": 1198,
+  "tris_lod": 92,
+  "collision_hulls": 2,
+  "desc": "Corbelled vault course: the top register of a hall's long walls. Seven courses step 98u into the hall under the ceiling, so two facing rows close a tall hall to a narrow stone sky.",
+  "anchors": []
+ },
+ "MKI_Rail": {
+  "dims_units": [
+   272.0,
+   34.0,
+   72.0
+  ],
+  "dims_m": [
+   3.89,
+   0.49,
+   1.03
+  ],
+  "tris": 858,
+  "tris_lod": 76,
+  "collision_hulls": 1,
+  "desc": "Gallery parapet 54 high on a cell edge, centred on the grid line, with one post on the vertex at its -X end (a run of them posts every vertex). Where an upper room overlooks a hall.",
   "anchors": []
  }
 }

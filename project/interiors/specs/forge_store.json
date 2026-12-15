@@ -38,7 +38,8 @@
  "stairs": [],
  "rooms": {
   "A": {
-   "use": "smith's store"
+   "use": "smith's store",
+   "style": "plain"
   }
  }
 }

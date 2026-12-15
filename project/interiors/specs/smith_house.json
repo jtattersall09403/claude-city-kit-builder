@@ -52,10 +52,12 @@
  ],
  "rooms": {
   "A": {
-   "use": "hearth room"
+   "use": "hearth room",
+   "style": "timber"
   },
   "K": {
-   "use": "cellar store"
+   "use": "cellar store",
+   "style": "plain"
   }
  }
 }

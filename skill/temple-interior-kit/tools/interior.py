@@ -23,6 +23,8 @@ OPP = {"N": "S", "S": "N", "E": "W", "W": "E"}
 WROT = {"S": 0, "N": 180, "W": -90, "E": 90}        # wall on that side of a cell (as exterior WROT)
 SROT = {"N": 0, "W": 90, "S": 180, "E": -90}        # stair ascending that way (as exterior ROT)
 FACE = {"N": 0, "W": 90, "S": 180, "E": 270}        # facing, degrees CCW from +Y
+STYLES = {"carved": "", "plain": "Plain", "stucco": "Stucco", "timber": "Timber", "niche": "Niche"}   # wall style -> piece suffix
+VAULTS, COLUMNS = ("flat", "corbel"), ("none", "grid", "aisles", "ring")
 
 
 # ============================================================ extract
@@ -152,6 +154,53 @@ class Spec:
             s["L"] = (s["x"] + 2 * dx, s["y"] + 2 * dy)
             self.holes.add((s["level"] + 1,) + s["c2"])
             self.stair_cells |= {(s["level"],) + s["c1"], (s["level"],) + s["c2"]}
+        # halls: a room letter under "halls" is one tall room. Its lowest level is the floor; the
+        # same letter repeated on the levels above is the hall's open air (no floor in between).
+        self.info = d.get("rooms", {})
+        self.halls = d.get("halls", {})
+        self.base, self.top, self.axis = {}, {}, {}
+        for k, x, y, r in self.cells():
+            if r in self.halls:
+                self.base[r] = min(k, self.base.get(r, k)); self.top[r] = max(k, self.top.get(r, k))
+        self.air = {(k, x, y) for k, x, y, r in self.cells() if r in self.halls and k > self.base[r]}
+        both = lambda k, x, y, sd: {(k, x, y, sd), (k, x + DV[sd][0], y + DV[sd][1], OPP[sd])}
+        self.rail, self.gap = set(), set()          # parapet edges; edges left open at a stair head
+        for (k, x, y) in self.air:
+            for sd, (dx, dy) in DV.items():
+                nb = self.room(k, x + dx, y + dy)
+                if nb and (k, x + dx, y + dy) not in self.air:
+                    ov = self.info.get(nb, {}).get("overlooks", [])
+                    if self.room(k, x, y) in ([ov] if isinstance(ov, str) else ov) or (k, x, y, sd) in self.open:
+                        self.rail |= both(k, x, y, sd)
+        for s in self.stairs:
+            if (s["level"] + 1,) + s["c2"] in self.air:
+                self.gap |= both(s["level"] + 1, *s["c2"], s["dir"])
+        self.rail -= self.gap
+        self.open -= self.rail | self.gap
+        for h, o in self.halls.items():
+            if h not in self.base:
+                continue
+            k = self.base[h]
+            B = {(x, y) for kk, x, y, r in self.cells() if kk == k and r == h}
+            wx = max(c[0] for c in B) - min(c[0] for c in B); wy = max(c[1] for c in B) - min(c[1] for c in B)
+            self.axis[h] = o.get("axis") or ("x" if wx >= wy else "y")
+            around = lambda v: [(v[0] - 1, v[1] - 1), (v[0], v[1] - 1), (v[0] - 1, v[1]), (v[0], v[1])]
+            inner = {(c[0] + i, c[1] + j) for c in B for i in (0, 1) for j in (0, 1)}
+            inner = {v for v in inner if all(c in B for c in around(v))}
+            px, py = (0, 1) if self.axis[h] == "x" else (1, 0)
+            pat = o.get("columns", "none")
+            pick = (inner if pat == "grid" else
+                    {v for v in inner if (v[0] + px, v[1] + py) not in inner or (v[0] - px, v[1] - py) not in inner}
+                    if pat == "aisles" else
+                    {v for v in inner if 0 < sum((k + 1,) + c in self.air for c in around(v)) < 4}
+                    if pat == "ring" else set())
+            for s in self.stairs:                   # no column in a flight
+                if s["level"] == k:
+                    pick -= {(s["c2"][0] + i, s["c2"][1] + j) for i in (0, 1) for j in (0, 1)}
+            self.columns |= {(k,) + v for v in pick}
+
+    def style(self, r):
+        return self.info.get(r, {}).get("style") or self.d.get("style") or "carved"
 
     def room(self, k, x, y):
         """Room letter of a cell, or None for void. y counts north; grid rows are listed north first."""
@@ -170,10 +219,16 @@ class Spec:
                         yield k, x, y, r
 
     def edge(self, k, x, y, side):
-        """'none' | 'wall' | 'door' | 'load' for the edge of a room cell."""
+        """'none' | 'wall' | 'door' | 'load' | 'high' (upper wall of a hall) | 'rail' for the edge of a cell."""
         me = self.room(k, x, y)
         dx, dy = DV[side]
         nb = self.room(k, x + dx, y + dy)
+        if (k, x, y, side) in self.gap:
+            return "none"
+        if (k, x, y, side) in self.rail:
+            return "rail"
+        if (k, x, y) in self.air:
+            return "none" if nb == me else "high"
         dr = self.door_at.get((k, x, y, side))
         if nb is None:
             return "load" if dr else "wall"
@@ -189,12 +244,32 @@ def validate(sp, buildings=None):
     err, warn = [], []
     E = lambda m: err.append(f"{sp.id}: {m}")
     cells = {(k, x, y) for k, x, y, _ in sp.cells()}
+    for h, o in sp.halls.items():
+        if h not in sp.base:
+            E(f"hall {h} is not on any level"); continue
+        if o.get("vault", "flat") not in VAULTS or o.get("columns", "none") not in COLUMNS or o.get("axis", "x") not in "xy":
+            E(f"hall {h}: vault is one of {VAULTS}, columns one of {COLUMNS}, axis x or y")
+        if o.get("vault") == "corbel" and sp.top[h] == sp.base[h]:
+            E(f"hall {h}: a corbel vault needs the hall to be at least two levels high")
+    for (k, x, y) in sorted(sp.air):
+        if sp.room(k - 1, x, y) != sp.room(k, x, y):
+            E(f"hall air {k, x, y} must stand over a cell of the same hall")
+    for r, i in sp.info.items():
+        if i.get("style") and i["style"] not in STYLES:
+            E(f"room {r}: style is one of {sorted(STYLES)}")
+        for h in ([i["overlooks"]] if isinstance(i.get("overlooks"), str) else i.get("overlooks", [])):
+            if h not in sp.halls:
+                E(f"room {r} overlooks {h}, which is not a hall")
+    if sp.d.get("style") and sp.d["style"] not in STYLES:
+        E(f"style is one of {sorted(STYLES)}")
     for dr in sp.doors:
         k, x, y, s = dr["level"], dr["x"], dr["y"], dr["side"]
         if (k, x, y) not in cells:
             E(f"door on a void cell {k, x, y, s}"); continue
         dx, dy = DV[s]
         nb = sp.room(k, x + dx, y + dy)
+        if (k, x, y) in sp.air or (k, x + dx, y + dy) in sp.air:
+            E(f"door {k, x, y, s} opens into the air of a hall"); continue
         if dr.get("type", "inner") == "load":
             if nb is not None:
                 E(f"load door {k, x, y, s} must face void")
@@ -209,13 +284,13 @@ def validate(sp, buildings=None):
     for s in sp.stairs:
         k = s["level"]
         r1, r2 = sp.room(k, *s["c1"]), sp.room(k, *s["c2"])
-        if not r1 or r1 != r2:
-            E(f"stair {s['c1']}->{s['c2']} needs two cells of one room on level {k}")
+        if not r1 or r1 != r2 or (k,) + s["c1"] in sp.air or (k,) + s["c2"] in sp.air:
+            E(f"stair {s['c1']}->{s['c2']} needs two floor cells of one room on level {k}")
         if not sp.room(k + 1, *s["c2"]):
             E(f"stair hole {s['c2']} must be a room cell on level {k + 1}")
-        if not sp.room(k + 1, *s["L"]):
-            E(f"stair landing {s['L']} must be a room cell on level {k + 1}")
-        elif sp.edge(k + 1, *s["c2"], s["dir"]) == "wall":
+        if not sp.room(k + 1, *s["L"]) or (k + 1,) + s["L"] in sp.air:
+            E(f"stair landing {s['L']} must be a floor cell on level {k + 1}")
+        elif sp.edge(k + 1, *s["c2"], s["dir"]) != "none":
             E(f"a wall closes the top of stair {s['c1']}->{s['c2']}")
         if (k + 1,) + s["L"] in sp.holes or (k + 1,) + s["L"] in sp.pools:
             E(f"stair landing {s['L']} is a hole or a pool")
@@ -226,7 +301,7 @@ def validate(sp, buildings=None):
                or (t["level"],) + t["c2"] in ((k,) + s["c1"], (k,) + s["c2"])) > 1:
             E(f"stairs overlap at {s['c1']}")
     for p in sp.pools:
-        if p not in cells:
+        if p not in cells or p in sp.air:
             E(f"pool on void {p}")
         if sp.room(p[0] - 1, p[1], p[2]):
             warn.append(f"{sp.id}: pool {p} lowers the ceiling of the room below by 48u")
@@ -240,7 +315,7 @@ def validate(sp, buildings=None):
             if sp.edge(k, x, y, s) in ("none", "door") and sp.room(k, x + dx, y + dy):
                 a, b = (k, x, y), (k, x + dx, y + dy)
                 # the solid upper half of a stair blocks walking through c2; a hole cannot be crossed
-                if a in sp.holes or b in sp.holes:
+                if a in sp.holes or b in sp.holes or a in sp.air or b in sp.air:
                     continue
                 if any((t["level"],) + t["c2"] in (a, b) for t in sp.stairs):
                     continue
@@ -259,7 +334,7 @@ def validate(sp, buildings=None):
                 if n not in seen:
                     seen.add(n); q.append(n)
         solid = sp.holes | {(t["level"],) + t["c2"] for t in sp.stairs}
-        lost = sorted(c for c in cells - seen - solid)
+        lost = sorted(c for c in cells - seen - solid - sp.air)
         if lost:
             E(f"cells not reachable from the load door: {lost[:8]}{'...' if len(lost) > 8 else ''}")
     # exterior match
@@ -316,18 +391,33 @@ def compile_spec(sp, buildings=None):
     def put_edge(k, x, y, side, kind, door=None):
         ex, ey = edge_pos(x, y, side)
         z = k * PITCH
-        P("MKI_Wall" if kind == "wall" else "MKI_WallDoor", ex, ey, z, WROT[side])
-        for v in edge_verts(x, y, side):
-            piers.add((k,) + v); walls[(k,) + v].add((x, y, side))
-        if kind == "wall":
-            return
         dx, dy = DV[side]
         inward = FACE[OPP[side]]
+        r = sp.room(k, x, y)
+        if kind == "rail":                         # one parapet per edge, laid from the gallery side
+            if (k, x, y) not in sp.air:
+                P("MKI_Rail", ex, ey, z, WROT[side])
+                M("portal", ex, ey, z + 128, inward, level=k, rooms=[r, sp.room(k, x + dx, y + dy)], size=[CELL, 256])
+            return
+        if kind == "high":                         # upper register of a hall wall
+            corbel = (sp.halls[r].get("vault") == "corbel" and (k + 1, x, y) not in sp.air
+                      and side in ("NS" if sp.axis[r] == "x" else "EW"))
+            P("MKI_Vault" if corbel else "MKI_WallHigh", ex, ey, z, WROT[side])
+            if not corbel:
+                M("niche_light", ex - dx * 22, ey - dy * 22, z + 110, inward, level=k, room=r,
+                  note="lamp niche high on the hall wall")
+        else:
+            P(("MKI_Wall" if kind == "wall" else "MKI_WallDoor") + STYLES[sp.style(r)], ex, ey, z, WROT[side])
+        for v in edge_verts(x, y, side):
+            piers.add((k,) + v); walls[(k,) + v].add((x, y, side))
+        if kind in ("wall", "high"):
+            return
         if kind == "load":
             P("MKI_Door", ex, ey, z, WROT[side])
             M("load_door", ex, ey, z, inward, room=sp.room(k, x, y), level=k,
               arrive=[round(ex - dx * 96, 1), round(ey - dy * 96, 1), z],
-              to=door.get("to_cell") or "exterior", ext=door.get("ext"), door_id=door.get("id"))
+              to=door.get("to_cell") or "exterior", ext=door.get("ext"), door_id=door.get("id"),
+              main=door is next(d for d in sp.doors if d.get("type") == "load"))
         elif side in ("S", "W"):                   # one marker per passage (emit from one side only)
             M("inner_door", ex, ey, z, inward, level=k, rooms=[sp.room(k, x, y), sp.room(k, x + dx, y + dy)],
               note="open passage 96x168x64; optional door leaf (MKI_Door or a vanilla DOOR)")
@@ -339,7 +429,7 @@ def compile_spec(sp, buildings=None):
         z = k * PITCH
         room_cells[(k, r)].append((x, y))
         # floor
-        if (k, x, y) in sp.holes:
+        if (k, x, y) in sp.holes or (k, x, y) in sp.air:
             pass
         elif (k, x, y) in sp.pools:
             P("MKI_Slab", cx(x), cx(y), z - 48)
@@ -384,8 +474,11 @@ def compile_spec(sp, buildings=None):
         M("stair", cx(s["c1"][0]) - dx * 64, cx(s["c1"][1]) - dy * 64, z, FACE[s["dir"]], level=k,
           top=[cx(s["L"][0]) - dx * 64, cx(s["L"][1]) - dy * 64, z + PITCH],
           note="foot of the flight; keep the 128u approach and the landing clear of furniture")
-    for (k, vx, vy) in sp.columns:
+    for (k, vx, vy) in sp.columns:               # a column runs up for as long as it stands in hall air
         piers.add((k, vx, vy))
+        kk = k + 1
+        while any((kk, a, b) in sp.air for a in (vx - 1, vx) for b in (vy - 1, vy)):
+            piers.add((kk, vx, vy)); kk += 1
     for (k, vx, vy) in sorted(piers):
         P("MKI_Pier", vx * CELL, vy * CELL, k * PITCH)
         # sconce points: a pier face looking into a room across a straight run of wall, or any
@@ -399,7 +492,7 @@ def compile_spec(sp, buildings=None):
                 ca, cb = (vx - 1, vy + (0 if ny > 0 else -1)), (vx, vy + (0 if ny > 0 else -1))
                 back = OPP[f]
             ra, rb = sp.room(k, *ca), sp.room(k, *cb)
-            if not ra or ra != rb or (k,) + ca in sp.holes or (k,) + cb in sp.holes:
+            if not ra or ra != rb or (k,) + ca in sp.holes or (k,) + cb in sp.holes or (k,) + ca in sp.air:
                 continue
             ea, eb = sp.edge(k, *ca, back), sp.edge(k, *cb, back)
             free = (k, vx, vy) in sp.columns and not walls.get((k, vx, vy))
@@ -434,22 +527,27 @@ def compile_spec(sp, buildings=None):
               rooms=[sp.room(k, x, y), sp.room(k, x + dx, y + dy)], size=[CELL, 256])
     for s in sp.stairs:
         k = s["level"]
+        if (k + 1,) + s["c2"] in sp.air:           # an open flight inside a hall: no floor to pass
+            continue
         M("portal", cx(s["c2"][0]), cx(s["c2"][1]), (k + 1) * PITCH - 24, None, level=k, horizontal=True,
           rooms=[sp.room(k, *s["c2"]), sp.room(k + 1, *s["c2"])], levels=[k, k + 1], size=[CELL, CELL])
     for (k, r), cs in sorted(room_cells.items()):
         mx = sum(c[0] for c in cs) / len(cs); my = sum(c[1] for c in cs) / len(cs)
-        ok = [c for c in cs if (k,) + c not in sp.holes and (k,) + c not in sp.sky
+        ok = [c for c in cs if (k,) + c not in sp.holes and (k,) + c not in sp.sky and (k + 1,) + c not in sp.air
               and not any((t["level"],) + t["c2"] == (k,) + c for t in sp.stairs)]
-        if not ok:
-            continue
         ok.sort(key=lambda c: (c[0] - mx) ** 2 + (c[1] - my) ** 2)
-        lights = [ok[0]] + [c for c in ok[1:] if len(cs) > 6 and (c[0] - ok[0][0]) % 2 == 0 and (c[1] - ok[0][1]) % 2 == 0]
+        lights = ok[:1] + [c for c in ok[1:] if len(cs) > 6 and (c[0] - ok[0][0]) % 2 == 0 and (c[1] - ok[0][1]) % 2 == 0]
+        drop = (k - sp.base[r]) * PITCH + 256 if r in sp.halls else 256
         for c in lights:
-            M("ceiling_light", cx(c[0]), cx(c[1]), k * PITCH + 256 - 2, None, level=k, room=r,
+            M("ceiling_light", cx(c[0]), cx(c[1]), k * PITCH + 256 - 2, None, level=k, room=r, above_floor=drop,
               note="hang from the bronze boss of the slab above")
-        info = sp.d.get("rooms", {}).get(r, {})
+        if (k,) + cs[0] in sp.air:
+            continue
+        info = sp.info.get(r, {})
+        hall = dict(sp.halls[r], levels=sp.top[r] - k + 1, axis=sp.axis[r]) if r in sp.halls else None
         M("room", cx(mx), cx(my), k * PITCH, None, level=k, room=r, cells=len(cs),
-          clear_height=256, use=info.get("use", ""), note=info.get("note", ""))
+          clear_height=256 + (PITCH * (hall["levels"] - 1) if hall else 0), style=sp.style(r), hall=hall,
+          use=info.get("use", ""), note=info.get("note", ""))
     return refs, marks
 
 
@@ -467,7 +565,7 @@ def check_refs(cid, refs):
               "MKI_Pier": fx == 0 and fy == 0}.get(r["p"], sorted((fx, fy)) == [0, 128])
         if not on or r["r"] % 90 or (r["z"] % PITCH not in (0, PITCH - 48)):
             err.append(f"{cid}: off-grid {k}")
-        if r["p"] == "MKI_Door" and ("MKI_WallDoor",) + k[1:] not in seen | {(q["p"], q["x"], q["y"], q["z"], q["r"]) for q in refs}:
+        if r["p"] == "MKI_Door" and not any(q["p"].startswith("MKI_WallDoor") and (q["x"], q["y"], q["z"], q["r"]) == k[1:] for q in refs):
             err.append(f"{cid}: door leaf without a doorway {k}")
     return err
 
@@ -616,8 +714,15 @@ def auto_spec(b, opt):
                     return ["".join(fn(x, D - 1 - r) for x in range(W)) for r in range(D)]
                 B = lambda x, y: "B" if pc and x == pc[0] else "A"
                 g["0"] = grid(lambda x, y: B(x, y) if (x, y) in foot else ".")
+                hall = opt.get("hall")
+                hall = {} if hall is True else hall
+                gal = set()
+                if hall is not None and st == 2:     # the main room rises through both storeys; the
+                    L, dr = up[0][3], up[0][4]       # upper floor is a gallery along the stair head
+                    gal = {c for c in foot if (c[1] == L[1] if dr in "NS" else c[0] == L[0]) or (pc and c[0] == pc[0])}
                 for k in range(1, st):
-                    g[str(k)] = grid(lambda x, y, k=k: chr(ord("C") + k - 1) if (x, y) in foot else ".")
+                    g[str(k)] = grid(lambda x, y, k=k: "." if (x, y) not in foot else
+                                     "A" if gal and (x, y) not in gal else chr(ord("C") + k - 1))
                 doors = [dict(l) for l in loads]
                 stairs = []
                 if pc:
@@ -632,12 +737,20 @@ def auto_spec(b, opt):
                     g["-1"] = grid(lambda x, y: "K" if (x, y) in cel else ".")
                     stairs.append(dict(level=-1, x=dn[1][0], y=dn[1][1], dir=dn[4]))
                 rooms = {"A": dict(use=opt.get("use", "main room")), "B": dict(use=opt.get("use_b", "side room")),
-                         "K": dict(use="cellar store"), "C": dict(use="upper room")}
+                         "K": dict(use="cellar store", style=opt.get("style_cellar", "plain")),
+                         "C": dict(use="gallery", overlooks="A") if gal else dict(use="upper room")}
+                for r_, key in (("A", "style"), ("B", "style_b"), ("C", "style_up")):
+                    if opt.get(key) or opt.get("style"):
+                        rooms[r_]["style"] = opt.get(key) or opt["style"]
+                for k in range(2, st):
+                    rooms[chr(ord("C") + k - 1)] = dict(rooms["C"])
                 letters = {c for row in sum(g.values(), []) for c in row if c != "."}
                 spec = dict(id=opt["id"], name=opt.get("name", opt["id"]), generated=True,
                             exterior=dict(key=b["key"], w=w, d=d, storeys=st, doors=b["doors"], origin_cell=[M, M], level=0),
                             levels=g, doors=doors, stairs=stairs,
                             rooms={k: v for k, v in rooms.items() if k in letters})
+                if hall is not None and (gal or st == 1):
+                    spec["halls"] = {"A": dict(hall) if gal else {k: v for k, v in hall.items() if k != "vault"}}
                 err, _ = validate(Spec(json.loads(json.dumps(spec))))
                 if not err:
                     return spec
@@ -653,7 +766,8 @@ def plan(buildings_json, plan_json, specs_dir):
     auto_id = lambda b: "bldg_" + b["key"].replace(",", "_").replace(".", "p").replace("-", "m")
     if not os.path.exists(plan_json):
         json.dump({"about": "buildings: options per enclosed building, keyed 'x0,y0' in cells: id, name, use, "
-                            "use_b (second room), partition, upstairs, cellar, skip. manual: spec ids written by "
+                            "use_b (second room), partition, cellar, style / style_b / style_up / style_cellar "
+                            "(carved, plain, stucco, timber, niche), hall ({vault, columns}), skip. manual: spec ids written by "
                             "hand (plan leaves them alone). interior_only: rooms with no massing outside, entered "
                             "by a loose door bay: {x0, y0, w, d, z, storeys, doors}.",
                    "buildings": {b["key"]: {"id": auto_id(b), "name": "", "use": ""} for b in found},

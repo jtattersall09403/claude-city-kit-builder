@@ -1,5 +1,5 @@
 {
- "about": "Choices for the jungle city interiors. buildings: options per enclosed building, keyed 'x0,y0' in cells: id, name, use, use_b (second room), partition, upstairs, cellar, skip. manual: spec ids in specs/ written by hand (plan leaves them alone). interior_only: rooms with no massing outside, entered by a loose door bay: {x0, y0, w, d, z, storeys, doors}.",
+ "about": "Choices for the jungle city interiors. buildings: options per enclosed building, keyed 'x0,y0' in cells: id, name, use, use_b (second room), partition, cellar, style / style_b / style_up / style_cellar (carved, plain, stucco, timber, niche), hall ({vault, columns}), skip. manual: spec ids in specs/ written by hand (plan leaves them alone). interior_only: rooms with no massing outside, entered by a loose door bay: {x0, y0, w, d, z, storeys, doors}.",
  "manual": [
   "temple_pyramid",
   "shrine"
@@ -15,55 +15,75 @@
    "id": "smith_house",
    "name": "Smith's house",
    "cellar": true,
-   "use": "hearth room"
+   "use": "hearth room",
+   "style": "timber"
   },
   "-8.5,-1.5": {
    "id": "west_terrace_house",
    "name": "West terrace house",
    "use": "hearth room",
-   "use_b": "sleeping room"
+   "use_b": "sleeping room",
+   "style": "stucco",
+   "style_b": "timber"
   },
   "-11.5,4": {
    "id": "back_terrace_house_w",
    "name": "Back terrace house (west)",
-   "use": "one-room home"
+   "use": "one-room home",
+   "style": "plain"
   },
   "-9,4.5": {
    "id": "back_terrace_house_e",
    "name": "Back terrace house (east)",
    "cellar": true,
-   "use": "one-room home"
+   "use": "one-room home",
+   "style": "stucco"
   },
   "6.5,5": {
    "id": "east_terrace_hall",
-   "name": "East terrace hall (two storeys)",
+   "name": "East terrace hall",
    "use": "common room",
-   "use_b": "kitchen"
+   "use_b": "kitchen",
+   "style": "carved",
+   "style_b": "timber",
+   "style_up": "stucco",
+   "hall": {
+    "vault": "corbel"
+   }
   },
   "7,2": {
    "id": "east_terrace_house",
    "name": "East terrace house",
    "use": "hearth room",
-   "use_b": "sleeping room"
+   "use_b": "sleeping room",
+   "style": "timber",
+   "style_b": "stucco"
   },
   "-4.5,-5": {
    "id": "forecourt_house",
    "name": "Forecourt house",
    "use": "hearth room",
    "use_b": "sleeping room",
-   "cellar": true
+   "cellar": true,
+   "style": "stucco",
+   "style_b": "niche"
   },
   "-11.5,-2.5": {
    "id": "forge_store",
    "name": "Forge back room",
    "use": "smith's store",
-   "partition": false
+   "partition": false,
+   "style": "plain"
   },
   "1.5,-3": {
    "id": "market_undercroft",
    "name": "Market undercroft",
    "use": "traders' store",
-   "use_b": "strong room"
+   "partition": false,
+   "style": "plain",
+   "hall": {
+    "columns": "grid"
+   }
   }
  },
  "interior_only": [

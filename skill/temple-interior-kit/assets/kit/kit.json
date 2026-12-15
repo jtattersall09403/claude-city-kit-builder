@@ -11,6 +11,14 @@
   168
  ],
  "wall_thickness": 32,
+ "wall_styles": {
+  "carved": "",
+  "plain": "Plain",
+  "stucco": "Stucco",
+  "timber": "Timber",
+  "niche": "Niche"
+ },
+ "wall_style_rule": "MKI_Wall + suffix and MKI_WallDoor + suffix; a room uses one style, any two styles back each other",
  "rotation": "degrees about Z, counter-clockwise seen from above (CSV also gives Skyrim's clockwise value)",
  "anchor_facing": "degrees CCW from the piece's local +Y; null = no direction",
  "exterior_match": "a room of w x d cells is the inside of an exterior building of w x d cells: interior wall faces sit 32u inside the grid line, exactly where the exterior MK_Wall's back is, so the clear floor is (256w - 64) x (256d - 64)",
@@ -90,14 +98,14 @@
  ],
  "pieces": {
   "MKI_Wall": {
-   "desc": "Inner wall skin 256 x 32: plinth, painted dado, rail, carved sun-serpent panel in a stone frame, glyph frieze, cornice. Face looks +Y; same position and rotation as the exterior wall.",
+   "desc": "Inner wall skin 256 x 32, style 'carved': painted dado, rail, carved sun-serpent panel in a gilt-edged stone frame, glyph frieze, corbelled cornice. Face looks +Y; same position and rotation as the exterior wall it backs.",
    "dims_units": [
     256.0,
     40.0,
-    356.0
+    334.0
    ],
-   "tris": 2240,
-   "tris_lod": 332,
+   "tris": 2138,
+   "tris_lod": 328,
    "files": {
     "render": [
      "MKI_Wall.glb",
@@ -132,20 +140,20 @@
      "max": [
       128.0,
       32,
-      300
+      278
      ]
     }
    ]
   },
   "MKI_WallDoor": {
-   "desc": "Inner wall skin with a 96 x 168 doorway (jambs, carved lintel, threshold). Alone on the perimeter it frames a load door (add MKI_Door); back to back it is a 64u-deep passage.",
+   "desc": "Inner wall skin with a 96 x 168 doorway, style 'carved'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
    "dims_units": [
     256.0,
-    42.7,
-    356.0
+    40.0,
+    334.0
    ],
-   "tris": 2902,
-   "tris_lod": 338,
+   "tris": 3053,
+   "tris_lod": 344,
    "files": {
     "render": [
      "MKI_WallDoor.glb",
@@ -180,7 +188,7 @@
      "max": [
       -48,
       32,
-      300
+      278
      ]
     },
     {
@@ -193,7 +201,7 @@
      "max": [
       128.0,
       32,
-      300
+      278
      ]
     },
     {
@@ -206,7 +214,7 @@
      "max": [
       48,
       32,
-      300
+      278
      ]
     }
    ]
@@ -216,7 +224,7 @@
    "dims_units": [
     96.0,
     96.0,
-    356.0
+    324.0
    ],
    "tris": 1070,
    "tris_lod": 108,
@@ -231,7 +239,7 @@
    },
    "nif": "meshes/mki/mki_pier.nif",
    "nif_file": "nif/mki_pier.nif",
-   "snap": "origin on a grid vertex (x, y multiples of 256), z = level*304; any rotation of 90",
+   "snap": "origin on a grid vertex (x, y multiples of 256), z = level*304; any rotation of 90; one per level stacked for a hall column",
    "anchors": [
     {
      "type": "sconce",
@@ -281,7 +289,7 @@
      "max": [
       44,
       44,
-      300
+      268
      ]
     }
    ]
@@ -447,6 +455,681 @@
       47,
       15,
       168
+     ]
+    }
+   ]
+  },
+  "MKI_WallPlain": {
+   "desc": "Inner wall skin 256 x 32, style 'plain': bare dressed ashlar: plinth, one string course, square cornice. Face looks +Y; same position and rotation as the exterior wall it backs.",
+   "dims_units": [
+    256.0,
+    37.0,
+    334.0
+   ],
+   "tris": 1416,
+   "tris_lod": 118,
+   "files": {
+    "render": [
+     "MKI_WallPlain.glb",
+     "MKI_WallPlain.fbx",
+     "MKI_WallPlain.obj"
+    ],
+    "lod": "lod/MKI_WallPlain_LOD.glb",
+    "collision_mesh": "col/MKI_WallPlain_COL.glb"
+   },
+   "nif": "meshes/mki/mki_wallplain.nif",
+   "nif_file": "nif/mki_wallplain.nif",
+   "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
+   "anchors": [
+    {
+     "type": "wall_hang",
+     "pos": [
+      0,
+      36,
+      156
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallDoorPlain": {
+   "desc": "Inner wall skin with a 96 x 168 doorway, style 'plain'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+   "dims_units": [
+    256.0,
+    40.0,
+    334.0
+   ],
+   "tris": 2012,
+   "tris_lod": 174,
+   "files": {
+    "render": [
+     "MKI_WallDoorPlain.glb",
+     "MKI_WallDoorPlain.fbx",
+     "MKI_WallDoorPlain.obj"
+    ],
+    "lod": "lod/MKI_WallDoorPlain_LOD.glb",
+    "collision_mesh": "col/MKI_WallDoorPlain_COL.glb"
+   },
+   "nif": "meshes/mki/mki_walldoorplain.nif",
+   "nif_file": "nif/mki_walldoorplain.nif",
+   "snap": "as MKI_Wall",
+   "anchors": [
+    {
+     "type": "door",
+     "pos": [
+      0,
+      11,
+      0
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      -48,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      48,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      -48,
+      0,
+      168
+     ],
+     "max": [
+      48,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallStucco": {
+   "desc": "Inner wall skin 256 x 32, style 'stucco': painted dado, pale stucco field between timber battens, painted band under a timber wall plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
+   "dims_units": [
+    256.0,
+    39.0,
+    334.0
+   ],
+   "tris": 827,
+   "tris_lod": 136,
+   "files": {
+    "render": [
+     "MKI_WallStucco.glb",
+     "MKI_WallStucco.fbx",
+     "MKI_WallStucco.obj"
+    ],
+    "lod": "lod/MKI_WallStucco_LOD.glb",
+    "collision_mesh": "col/MKI_WallStucco_COL.glb"
+   },
+   "nif": "meshes/mki/mki_wallstucco.nif",
+   "nif_file": "nif/mki_wallstucco.nif",
+   "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
+   "anchors": [
+    {
+     "type": "wall_hang",
+     "pos": [
+      0,
+      36,
+      156
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallDoorStucco": {
+   "desc": "Inner wall skin with a 96 x 168 doorway, style 'stucco'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+   "dims_units": [
+    256.0,
+    41.0,
+    334.0
+   ],
+   "tris": 1581,
+   "tris_lod": 280,
+   "files": {
+    "render": [
+     "MKI_WallDoorStucco.glb",
+     "MKI_WallDoorStucco.fbx",
+     "MKI_WallDoorStucco.obj"
+    ],
+    "lod": "lod/MKI_WallDoorStucco_LOD.glb",
+    "collision_mesh": "col/MKI_WallDoorStucco_COL.glb"
+   },
+   "nif": "meshes/mki/mki_walldoorstucco.nif",
+   "nif_file": "nif/mki_walldoorstucco.nif",
+   "snap": "as MKI_Wall",
+   "anchors": [
+    {
+     "type": "door",
+     "pos": [
+      0,
+      11,
+      0
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      -48,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      48,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      -48,
+      0,
+      168
+     ],
+     "max": [
+      48,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallTimber": {
+   "desc": "Inner wall skin 256 x 32, style 'timber': plank wainscot to head height between timber posts, bare stone above, timber wall plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
+   "dims_units": [
+    256.0,
+    43.0,
+    334.0
+   ],
+   "tris": 2706,
+   "tris_lod": 416,
+   "files": {
+    "render": [
+     "MKI_WallTimber.glb",
+     "MKI_WallTimber.fbx",
+     "MKI_WallTimber.obj"
+    ],
+    "lod": "lod/MKI_WallTimber_LOD.glb",
+    "collision_mesh": "col/MKI_WallTimber_COL.glb"
+   },
+   "nif": "meshes/mki/mki_walltimber.nif",
+   "nif_file": "nif/mki_walltimber.nif",
+   "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
+   "anchors": [
+    {
+     "type": "wall_hang",
+     "pos": [
+      0,
+      36,
+      156
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallDoorTimber": {
+   "desc": "Inner wall skin with a 96 x 168 doorway, style 'timber'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+   "dims_units": [
+    256.0,
+    43.0,
+    334.0
+   ],
+   "tris": 2745,
+   "tris_lod": 456,
+   "files": {
+    "render": [
+     "MKI_WallDoorTimber.glb",
+     "MKI_WallDoorTimber.fbx",
+     "MKI_WallDoorTimber.obj"
+    ],
+    "lod": "lod/MKI_WallDoorTimber_LOD.glb",
+    "collision_mesh": "col/MKI_WallDoorTimber_COL.glb"
+   },
+   "nif": "meshes/mki/mki_walldoortimber.nif",
+   "nif_file": "nif/mki_walldoortimber.nif",
+   "snap": "as MKI_Wall",
+   "anchors": [
+    {
+     "type": "door",
+     "pos": [
+      0,
+      11,
+      0
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      -48,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      48,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      -48,
+      0,
+      168
+     ],
+     "max": [
+      48,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallNiche": {
+   "desc": "Inner wall skin 256 x 32, style 'niche': stone dado, three stucco-backed niches with sills in a bronze-edged frame, glyph frieze. Face looks +Y; same position and rotation as the exterior wall it backs.",
+   "dims_units": [
+    256.0,
+    40.0,
+    334.0
+   ],
+   "tris": 3302,
+   "tris_lod": 360,
+   "files": {
+    "render": [
+     "MKI_WallNiche.glb",
+     "MKI_WallNiche.fbx",
+     "MKI_WallNiche.obj"
+    ],
+    "lod": "lod/MKI_WallNiche_LOD.glb",
+    "collision_mesh": "col/MKI_WallNiche_COL.glb"
+   },
+   "nif": "meshes/mki/mki_wallniche.nif",
+   "nif_file": "nif/mki_wallniche.nif",
+   "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
+   "anchors": [
+    {
+     "type": "niche",
+     "pos": [
+      -80,
+      20,
+      104
+     ],
+     "facing": 0
+    },
+    {
+     "type": "niche",
+     "pos": [
+      0,
+      20,
+      104
+     ],
+     "facing": 0
+    },
+    {
+     "type": "niche",
+     "pos": [
+      80,
+      20,
+      104
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallDoorNiche": {
+   "desc": "Inner wall skin with a 96 x 168 doorway, style 'niche'. Alone on the perimeter it frames a load door (add MKI_Door); back to back, in any two styles, it is a 64u-deep passage.",
+   "dims_units": [
+    256.0,
+    40.0,
+    334.0
+   ],
+   "tris": 3161,
+   "tris_lod": 340,
+   "files": {
+    "render": [
+     "MKI_WallDoorNiche.glb",
+     "MKI_WallDoorNiche.fbx",
+     "MKI_WallDoorNiche.obj"
+    ],
+    "lod": "lod/MKI_WallDoorNiche_LOD.glb",
+    "collision_mesh": "col/MKI_WallDoorNiche_COL.glb"
+   },
+   "nif": "meshes/mki/mki_walldoorniche.nif",
+   "nif_file": "nif/mki_walldoorniche.nif",
+   "snap": "as MKI_Wall",
+   "anchors": [
+    {
+     "type": "door",
+     "pos": [
+      0,
+      11,
+      0
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      -48,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      48,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "box",
+     "min": [
+      -48,
+      0,
+      168
+     ],
+     "max": [
+      48,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_WallHigh": {
+   "desc": "Upper register of a hall wall (every storey of a hall above its first): string course, glyph band, lamp niche with a gilt back between painted fields, frieze and cornice. Stacks on any wall style.",
+   "dims_units": [
+    256.0,
+    40.0,
+    334.0
+   ],
+   "tris": 1951,
+   "tris_lod": 268,
+   "files": {
+    "render": [
+     "MKI_WallHigh.glb",
+     "MKI_WallHigh.fbx",
+     "MKI_WallHigh.obj"
+    ],
+    "lod": "lod/MKI_WallHigh_LOD.glb",
+    "collision_mesh": "col/MKI_WallHigh_COL.glb"
+   },
+   "nif": "meshes/mki/mki_wallhigh.nif",
+   "nif_file": "nif/mki_wallhigh.nif",
+   "snap": "as MKI_Wall, on every level of a hall above its first",
+   "anchors": [
+    {
+     "type": "niche_light",
+     "pos": [
+      0,
+      22,
+      110
+     ],
+     "facing": 0
+    }
+   ],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    }
+   ]
+  },
+  "MKI_Vault": {
+   "desc": "Corbelled vault course: the top register of a hall's long walls. Seven courses step 98u into the hall under the ceiling, so two facing rows close a tall hall to a narrow stone sky.",
+   "dims_units": [
+    256.0,
+    130.0,
+    334.0
+   ],
+   "tris": 1198,
+   "tris_lod": 92,
+   "files": {
+    "render": [
+     "MKI_Vault.glb",
+     "MKI_Vault.fbx",
+     "MKI_Vault.obj"
+    ],
+    "lod": "lod/MKI_Vault_LOD.glb",
+    "collision_mesh": "col/MKI_Vault_COL.glb"
+   },
+   "nif": "meshes/mki/mki_vault.nif",
+   "nif_file": "nif/mki_vault.nif",
+   "snap": "as MKI_Wall, on the top level of a hall, on the two sides its vault springs from",
+   "anchors": [],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -128.0,
+      0,
+      0
+     ],
+     "max": [
+      128.0,
+      32,
+      278
+     ]
+    },
+    {
+     "type": "convex",
+     "points": [
+      [
+       -128.0,
+       0,
+       88
+      ],
+      [
+       -128.0,
+       32,
+       88
+      ],
+      [
+       -128.0,
+       130,
+       256
+      ],
+      [
+       -128.0,
+       0,
+       256
+      ],
+      [
+       128.0,
+       0,
+       88
+      ],
+      [
+       128.0,
+       32,
+       88
+      ],
+      [
+       128.0,
+       130,
+       256
+      ],
+      [
+       128.0,
+       0,
+       256
+      ]
+     ]
+    }
+   ]
+  },
+  "MKI_Rail": {
+   "desc": "Gallery parapet 54 high on a cell edge, centred on the grid line, with one post on the vertex at its -X end (a run of them posts every vertex). Where an upper room overlooks a hall.",
+   "dims_units": [
+    272.0,
+    34.0,
+    72.0
+   ],
+   "tris": 858,
+   "tris_lod": 76,
+   "files": {
+    "render": [
+     "MKI_Rail.glb",
+     "MKI_Rail.fbx",
+     "MKI_Rail.obj"
+    ],
+    "lod": "lod/MKI_Rail_LOD.glb",
+    "collision_mesh": "col/MKI_Rail_COL.glb"
+   },
+   "nif": "meshes/mki/mki_rail.nif",
+   "nif_file": "nif/mki_rail.nif",
+   "snap": "origin on the midpoint of a cell edge, z = level*304 of the gallery floor; rotation as a wall on that side of the gallery cell (the post is then at the start of each edge going round the gallery)",
+   "anchors": [],
+   "collision": [
+    {
+     "type": "box",
+     "min": [
+      -142,
+      -13,
+      0
+     ],
+     "max": [
+      128.0,
+      13,
+      54
      ]
     }
    ]

@@ -30,7 +30,7 @@
   },
   {
    "key": "forecourt_house.2",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -39,11 +39,11 @@
     -304
    ],
    "rot_z": 0.0,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.3",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -52,7 +52,7 @@
     -304
    ],
    "rot_z": 1.5708,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.4",
@@ -82,7 +82,7 @@
   },
   {
    "key": "forecourt_house.6",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -91,7 +91,7 @@
     -304
    ],
    "rot_z": 0.0,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.7",
@@ -121,7 +121,7 @@
   },
   {
    "key": "forecourt_house.9",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -130,11 +130,11 @@
     -304
    ],
    "rot_z": 0.0,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.10",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -143,7 +143,7 @@
     -304
    ],
    "rot_z": 4.7124,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.11",
@@ -160,7 +160,7 @@
   },
   {
    "key": "forecourt_house.12",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -169,7 +169,7 @@
     -304
    ],
    "rot_z": 1.5708,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.13",
@@ -199,7 +199,7 @@
   },
   {
    "key": "forecourt_house.15",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -208,7 +208,7 @@
     -304
    ],
    "rot_z": 4.7124,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.16",
@@ -225,7 +225,7 @@
   },
   {
    "key": "forecourt_house.17",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -234,11 +234,11 @@
     -304
    ],
    "rot_z": 3.1416,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.18",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -247,7 +247,7 @@
     -304
    ],
    "rot_z": 1.5708,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.19",
@@ -264,7 +264,7 @@
   },
   {
    "key": "forecourt_house.20",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -273,7 +273,7 @@
     -304
    ],
    "rot_z": 3.1416,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.21",
@@ -290,7 +290,7 @@
   },
   {
    "key": "forecourt_house.22",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -299,11 +299,11 @@
     -304
    ],
    "rot_z": 3.1416,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.23",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -312,7 +312,7 @@
     -304
    ],
    "rot_z": 4.7124,
-   "why": "Forecourt house: wall skin, level -1"
+   "why": "Forecourt house: wall skin (plain), level -1"
   },
   {
    "key": "forecourt_house.24",
@@ -329,7 +329,7 @@
   },
   {
    "key": "forecourt_house.25",
-   "base": "MKI_Wall",
+   "base": "MKI_WallNiche",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -338,11 +338,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (niche), level 0"
   },
   {
    "key": "forecourt_house.26",
-   "base": "MKI_Wall",
+   "base": "MKI_WallNiche",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -351,11 +351,11 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (niche), level 0"
   },
   {
    "key": "forecourt_house.27",
-   "base": "MKI_Wall",
+   "base": "MKI_WallNiche",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -364,7 +364,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (niche), level 0"
   },
   {
    "key": "forecourt_house.28",
@@ -394,7 +394,7 @@
   },
   {
    "key": "forecourt_house.30",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -403,7 +403,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Forecourt house: wall skin with doorway, level 0"
+   "why": "Forecourt house: wall skin with doorway (stucco), level 0"
   },
   {
    "key": "forecourt_house.31",
@@ -420,7 +420,7 @@
   },
   {
    "key": "forecourt_house.32",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -429,7 +429,7 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (stucco), level 0"
   },
   {
    "key": "forecourt_house.33",
@@ -459,7 +459,7 @@
   },
   {
    "key": "forecourt_house.35",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -468,11 +468,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (stucco), level 0"
   },
   {
    "key": "forecourt_house.36",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -481,7 +481,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (stucco), level 0"
   },
   {
    "key": "forecourt_house.37",
@@ -511,7 +511,7 @@
   },
   {
    "key": "forecourt_house.39",
-   "base": "MKI_Wall",
+   "base": "MKI_WallNiche",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -520,11 +520,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (niche), level 0"
   },
   {
    "key": "forecourt_house.40",
-   "base": "MKI_Wall",
+   "base": "MKI_WallNiche",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -533,11 +533,11 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (niche), level 0"
   },
   {
    "key": "forecourt_house.41",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorNiche",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -546,7 +546,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "Forecourt house: wall skin with doorway, level 0"
+   "why": "Forecourt house: wall skin with doorway (niche), level 0"
   },
   {
    "key": "forecourt_house.42",
@@ -576,7 +576,7 @@
   },
   {
    "key": "forecourt_house.44",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -585,11 +585,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (stucco), level 0"
   },
   {
    "key": "forecourt_house.45",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -598,7 +598,7 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "Forecourt house: wall skin with doorway, level 0"
+   "why": "Forecourt house: wall skin with doorway (stucco), level 0"
   },
   {
    "key": "forecourt_house.46",
@@ -628,7 +628,7 @@
   },
   {
    "key": "forecourt_house.48",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -637,11 +637,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (stucco), level 0"
   },
   {
    "key": "forecourt_house.49",
-   "base": "MKI_Wall",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIForecourtHouse",
    "pos": [
@@ -650,7 +650,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "Forecourt house: wall skin, level 0"
+   "why": "Forecourt house: wall skin (stucco), level 0"
   },
   {
    "key": "forecourt_house.50",

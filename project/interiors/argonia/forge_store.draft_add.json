@@ -30,7 +30,7 @@
   },
   {
    "key": "forge_store.2",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorPlain",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
@@ -39,7 +39,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Forge back room: wall skin with doorway, level 0"
+   "why": "Forge back room: wall skin with doorway (plain), level 0"
   },
   {
    "key": "forge_store.3",
@@ -56,7 +56,7 @@
   },
   {
    "key": "forge_store.4",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
@@ -65,11 +65,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "Forge back room: wall skin, level 0"
+   "why": "Forge back room: wall skin (plain), level 0"
   },
   {
    "key": "forge_store.5",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
@@ -78,11 +78,11 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "Forge back room: wall skin, level 0"
+   "why": "Forge back room: wall skin (plain), level 0"
   },
   {
    "key": "forge_store.6",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
@@ -91,7 +91,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "Forge back room: wall skin, level 0"
+   "why": "Forge back room: wall skin (plain), level 0"
   },
   {
    "key": "forge_store.7",

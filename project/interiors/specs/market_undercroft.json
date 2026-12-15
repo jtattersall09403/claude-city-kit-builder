@@ -23,8 +23,8 @@
  "levels": {
   "0": [
    ".....",
-   ".BAA.",
-   ".BAA.",
+   ".AAA.",
+   ".AAA.",
    "....."
   ]
  },
@@ -35,22 +35,18 @@
    "y": 1,
    "side": "S",
    "type": "load"
-  },
-  {
-   "level": 0,
-   "x": 1,
-   "y": 2,
-   "side": "E",
-   "type": "inner"
   }
  ],
  "stairs": [],
  "rooms": {
   "A": {
-   "use": "traders' store"
-  },
-  "B": {
-   "use": "strong room"
+   "use": "traders' store",
+   "style": "plain"
+  }
+ },
+ "halls": {
+  "A": {
+   "columns": "grid"
   }
  }
 }

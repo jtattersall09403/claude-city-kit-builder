@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Temple interiors walkthrough</title>
-<meta name="claude:search" content="A first-person walkthrough of eleven unfurnished stone temple-city interiors built from a six-piece modular kit. Walk with WASD and the mouse, climb stairs, use doors to move between cells, and switch to an overview with level cutaways. Dark torch-lit 3D scene with coloured placeholder markers for lights, doors and water.">
+<meta name="claude:search" content="A first-person walkthrough of eleven unfurnished stone temple-city interiors built from a small modular kit, with tall halls, galleries and five wall styles. Walk with WASD and the mouse, climb stairs, use doors to move between cells, and switch to an overview with level cutaways. Dark torch-lit 3D scene with coloured placeholder markers for lights, doors and water.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -47,8 +47,23 @@ dt{color:var(--ink);font-variant-numeric:tabular-nums} dd{margin:0}
 #pad i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:var(--lamp);opacity:.8}
 #tbtn{position:fixed;right:18px;bottom:18px;display:none;gap:8px;flex-direction:column}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);background:var(--void)}
-@media (pointer:coarse){#pad{display:block}#tbtn{display:flex}.keys{display:none}}
-@media (max-width:520px){#hud{left:16px;top:16px}}
+#start .touch,.touch{display:none}
+@media (pointer:coarse){
+  #pad{display:block;left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
+  #tbtn{display:flex;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
+  #tbtn button{min-height:48px;min-width:92px;background:rgba(39,35,27,.85)}
+  .keys,.mouse,#start .mouse{display:none} .touch,#start .touch{display:block}
+  #prompt{bottom:auto;top:calc(72px + env(safe-area-inset-top));font-size:13px}
+  #hud.min ~ #prompt{top:calc(72px + env(safe-area-inset-top))}
+}
+@media (max-width:640px), (max-height:520px){
+  #hud{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:min(330px,calc(100% - 20px));
+    max-height:calc(100% - 170px);padding:8px 10px;gap:6px}
+  #hud.min{width:auto} h1{font-size:17px} .legend,#stats{font-size:11.5px}
+  button,select{min-height:44px}
+}
+@media (max-height:520px){#hud{max-height:calc(100% - 20px);z-index:2}}
+html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
@@ -80,20 +95,21 @@ dt{color:var(--ink);font-variant-numeric:tabular-nums} dd{margin:0}
 <div id="prompt"></div>
 <div id="pad"><i></i></div>
 <div id="tbtn"><button id="tUse">Use door</button><button id="tJump">Jump</button></div>
-<div id="start"><div><strong>Click to walk</strong><p>Mouse to look, WASD to move, E at a door. On a phone: left pad to walk, drag to look.</p></div></div>
+<div id="start"><div><strong class="mouse">Click to walk</strong><strong class="touch">Tap to walk</strong><p class="mouse">Mouse to look, WASD to move, E at a door.</p><p class="touch">Left pad to walk, drag anywhere else to look, Use door when a door is named at the top.</p></div></div>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/GLTFLoader.js';
 import {OrbitControls} from './lib/OrbitControls.js';
 
 const PITCH = 304, CELL = 256, EYE = 112, TALL = 124, RADIUS = 18, STEP = 28;
-const PIECES = ['MKI_Wall','MKI_WallDoor','MKI_Pier','MKI_Slab','MKI_Stair','MKI_Door'];
-const MCOL = {load_door:0x6fd36f, inner_door:0x9ad0ff, sconce:0xffb347, ceiling_light:0xffe9a0, skylight:0xbfe6ff, water:0x3aa0c8, stair:0xd070ff, room:0xffffff};
-const MTXT = {load_door:'Load door and arrival point', inner_door:'Passage between rooms', sconce:'Wall light point', ceiling_light:'Hanging lamp point', skylight:'Light well', water:'Water plane', stair:'Stair foot: keep clear', room:'Room centre'};
+let PIECES = [];   // every piece the kit's collision.json lists
+const MCOL = {load_door:0x6fd36f, inner_door:0x9ad0ff, sconce:0xffb347, ceiling_light:0xffe9a0, niche_light:0xff9d5c, skylight:0xbfe6ff, water:0x3aa0c8, stair:0xd070ff, room:0xffffff};
+const MTXT = {load_door:'Load door and arrival point', inner_door:'Passage between rooms', sconce:'Wall light point', ceiling_light:'Hanging lamp point', niche_light:'Lamp niche high in a hall', skylight:'Light well', water:'Water plane', stair:'Stair foot: keep clear', room:'Room centre'};
 const $ = id => document.getElementById(id);
 
 const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+const COARSE = matchMedia('(pointer:coarse)').matches, SMALL = ()=>innerWidth <= 640 || innerHeight <= 520;
+renderer.setPixelRatio(Math.min(devicePixelRatio, COARSE ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
 document.body.prepend(renderer.domElement);
 const canvas = renderer.domElement;
@@ -101,7 +117,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0a08);
 const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 3, 60000); camera.up.set(0,0,1);
 const orbit = new OrbitControls(camera, canvas); orbit.enableDamping = true; orbit.enabled = false;
 const amb = new THREE.HemisphereLight(0xfff1d6, 0x4a3a2a, .3); scene.add(amb);
-const NL = 10, pool = [];
+const NL = COARSE ? 6 : 10, pool = [];
 for (let i=0;i<NL;i++){ const l = new THREE.PointLight(0xffb060, 0, 900, 1.6); scene.add(l); pool.push(l); }
 
 // ---------------------------------------------------------------- assets (own files, fetched)
@@ -185,6 +201,7 @@ function build(){
       lights.push({p:new THREE.Vector3(k.x,k.y,k.z-60), c:0xdfeeff, i:26000, d:2200, sky:true}); }
     if (k.type==='sconce') { const f = k.facing*Math.PI/180, g = glow(k, 0xffc27a, 5); g.position.x -= Math.sin(f)*8; g.position.y += Math.cos(f)*8;
       lights.push({p:new THREE.Vector3(k.x - Math.sin(f)*26, k.y + Math.cos(f)*26, k.z), c:0xffb070, i:5000, d:900}); }
+    if (k.type==='niche_light') { glow(k, 0xffb070, 6); lights.push({p:new THREE.Vector3(k.x,k.y,k.z), c:0xffb070, i:5000, d:900}); }
     if (k.type==='ceiling_light') { glow({x:k.x,y:k.y,z:k.z-30}, 0xffe2b0, 7); lights.push({p:new THREE.Vector3(k.x,k.y,k.z-40), c:0xffd09a, i:11000, d:1300}); }
     const g = new THREE.Mesh(new THREE.SphereGeometry(k.type==='room'?5:8, 10, 8), new THREE.MeshBasicMaterial({color:MCOL[k.type]}));
     g.position.set(k.x,k.y,k.z + (k.type==='room'?6:0)); markGroup.add(g);
@@ -210,7 +227,7 @@ function step(dt){
   let fx = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) + touchMove[1];
   let fr = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0) + touchMove[0];
   const n = Math.hypot(fx, fr); if (n > 1) { fx /= n; fr /= n; }
-  const sp = (keys.ShiftLeft||keys.ShiftRight ? 620 : 300)*dt, c = Math.cos(me.yaw), s = Math.sin(me.yaw);
+  const sp = (keys.ShiftLeft||keys.ShiftRight ? 620 : (padId !== null ? 430 : 300))*dt, c = Math.cos(me.yaw), s = Math.sin(me.yaw);
   const dx = (c*fx + s*fr)*sp, dy = (s*fx - c*fr)*sp;
   if (dx && !blocked(me.x+dx, me.y, me.z)) me.x += dx;
   if (dy && !blocked(me.x, me.y+dy, me.z)) me.y += dy;
@@ -221,7 +238,7 @@ function step(dt){
     if (me.vz > 0 && blocked(me.x, me.y, nz + 6)) { me.vz = 0; nz = me.z; }
     const g2 = ground(me.x, me.y, Math.max(me.z, nz));
     if (me.vz <= 0 && nz <= g2) { nz = g2; me.vz = 0; me.onGround = true; }
-    if (nz < -4000) { const d = cell.markers.find(k=>k.type==='load_door'); placeAt(d); return; }
+    if (nz < -4000) { placeAt(loadDoors()[0]); return; }
     me.z = nz; }
   camera.position.set(me.x, me.y, me.z + EYE);
   const f = new THREE.Vector3(Math.cos(me.yaw)*Math.cos(me.pitch), Math.sin(me.yaw)*Math.cos(me.pitch), Math.sin(me.pitch));
@@ -230,8 +247,9 @@ function step(dt){
   nearDoor = null; let best = 150;
   for (const k of cell.markers) if (k.type==='load_door' && Math.abs(k.z - me.z) < 120) { const d = Math.hypot(k.x-me.x, k.y-me.y); if (d < best) { best = d; nearDoor = k; } }
   const pr = $('prompt');
-  if (toastUntil > performance.now()) { /* toast showing */ }
-  else if (nearDoor) { pr.style.display = 'block'; pr.innerHTML = `<kbd>E</kbd> ${doorLabel(nearDoor)}`; }
+  $('tUse').style.visibility = nearDoor ? 'visible' : 'hidden';
+  if (toastUntil > performance.now()) {}
+  else if (nearDoor) { pr.style.display = 'block'; pr.innerHTML = (COARSE ? '' : '<kbd>E</kbd> ') + doorLabel(nearDoor); }
   else pr.style.display = 'none';
   const rb = cell.markers.find(k=>k.type==='room_bound' && me.x>=k.min[0] && me.x<=k.max[0] && me.y>=k.min[1] && me.y<=k.max[1] && me.z+EYE>=k.min[2] && me.z+EYE<=k.max[2]);
   const use = rb && cell.rooms[rb.room] ? cell.rooms[rb.room].use : '';
@@ -256,10 +274,11 @@ function frameCell(){
   orbit.target.set(c.x, c.y, top*PITCH + 60); camera.position.set(c.x + d*.35, c.y - d*.75, top*PITCH + d*.85); orbit.update();
 }
 function setCut(l){ cut = l; build(); for (const b of document.querySelectorAll('#levels button')) b.setAttribute('aria-pressed', String(b.dataset.l) === String(l===null?'all':l)); }
+const loadDoors = ()=>cell.markers.filter(k=>k.type==='load_door').sort((a,b)=>(b.main?1:0)-(a.main?1:0));
 async function setCell(id, doorId){
   cell = cells[id] ||= await (await fetch(`cells/${id}.json`)).json();
   $('cell').value = id; buildSolids();
-  const doors = cell.markers.filter(k=>k.type==='load_door');
+  const doors = loadDoors();
   $('doors').innerHTML = doors.map((d,i)=>`<button data-i="${i}">${doorLabel(d).replace(/^Outside: /,'Door from outside: ')}</button>`).join('');
   $('levels').innerHTML = cell.levels.map(l=>`<button data-l="${l}">Level ${l}</button>`).join('') + `<button data-l="all">Roof on</button>`;
   const mk = {}; for (const k of cell.markers) mk[k.type] = (mk[k.type]||0)+1;
@@ -269,28 +288,31 @@ async function setCell(id, doorId){
   placeAt(doors.find(d=>d.door_id && d.door_id === doorId) || doors[0]);
   if (mode === 'over') { setCut(cell.levels.at(-1)); frameCell(); } else setCut(null);
 }
-$('cell').addEventListener('change', e=>setCell(e.target.value));
-$('doors').addEventListener('click', e=>{ const i = e.target.dataset?.i; if (i===undefined) return; placeAt(cell.markers.filter(k=>k.type==='load_door')[+i]); if (mode!=='walk') setMode('walk'); });
+$('cell').addEventListener('change', e=>{ setCell(e.target.value); e.target.blur(); });
+$('doors').addEventListener('click', e=>{ const i = e.target.dataset?.i; if (i===undefined) return; placeAt(loadDoors()[+i]); if (mode!=='walk') setMode('walk'); if (SMALL()) hudMin(true); });
 $('levels').addEventListener('click', e=>{ const l = e.target.dataset?.l; if (l===undefined) return; setCut(l==='all'?null:+l); frameCell(); });
 $('bWalk').onclick = ()=>setMode('walk'); $('bOver').onclick = ()=>setMode('over');
 $('bMark').onclick = e=>{ markOn = !markOn; markGroup.visible = markOn; e.target.setAttribute('aria-pressed', markOn); $('legend').style.display = markOn ? 'grid' : 'none'; };
 $('bLight').onclick = e=>{ bright = !bright; e.target.setAttribute('aria-pressed', bright); };
-$('bMin').onclick = e=>{ const m = $('hud').classList.toggle('min'); e.target.textContent = m ? 'Show' : 'Hide'; e.target.setAttribute('aria-expanded', !m); };
+function hudMin(m){ $('hud').classList.toggle('min', m); $('bMin').textContent = m ? 'Menu' : 'Hide'; $('bMin').setAttribute('aria-expanded', !m); }
+$('bMin').onclick = ()=>hudMin(!$('hud').classList.contains('min'));
 $('tUse').onclick = useDoor; $('tJump').onclick = ()=>{ keys.Space = true; setTimeout(()=>keys.Space = false, 120); };
 
 // look: pointer lock where allowed, drag otherwise (and always on touch)
-function lockOn(){ $('start').style.display = 'none'; if (mode !== 'walk') return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+function lockOn(){ $('start').style.display = 'none'; if (SMALL()) hudMin(true); if (mode !== 'walk') return; if (COARSE) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
 $('start').addEventListener('click', lockOn);
 canvas.addEventListener('click', ()=>{ if (mode==='walk' && !document.pointerLockElement && matchMedia('(pointer:fine)').matches) lockOn(); });
 document.addEventListener('pointerlockchange', ()=>{ $('cross').style.display = document.pointerLockElement && mode==='walk' ? 'block' : 'none'; });
 let drag = null;
 canvas.addEventListener('pointerdown', e=>{ if (mode==='walk' && !document.pointerLockElement) { drag = [e.clientX, e.clientY, e.pointerId]; } });
 addEventListener('pointerup', e=>{ if (drag && e.pointerId === drag[2]) drag = null; });
+addEventListener('pointercancel', e=>{ if (drag && e.pointerId === drag[2]) drag = null; });
+document.addEventListener('gesturestart', e=>e.preventDefault());
 addEventListener('pointermove', e=>{
   if (mode !== 'walk') return;
   let mx = 0, my = 0;
   if (document.pointerLockElement) { mx = e.movementX; my = e.movementY; }
-  else if (drag && e.pointerId === drag[2]) { mx = (e.clientX-drag[0])*1.6; my = (e.clientY-drag[1])*1.6; drag[0] = e.clientX; drag[1] = e.clientY; }
+  else if (drag && e.pointerId === drag[2]) { const k = COARSE ? 2.6 : 1.6; mx = (e.clientX-drag[0])*k; my = (e.clientY-drag[1])*k; drag[0] = e.clientX; drag[1] = e.clientY; }
   me.yaw -= mx*.0024; me.pitch = Math.max(-1.45, Math.min(1.45, me.pitch - my*.0024));
 });
 addEventListener('keydown', e=>{ if (e.target.tagName === 'SELECT') return; keys[e.code] = true; if (e.code==='KeyE' && mode==='walk') useDoor(); if (e.code==='Space') e.preventDefault(); });
@@ -300,7 +322,7 @@ addEventListener('blur', ()=>{ for (const k in keys) keys[k] = false; });
 const pad = $('pad'), nub = pad.firstElementChild; let padId = null;
 const padMove = e=>{ const r = pad.getBoundingClientRect(); let x = (e.clientX - r.left - 60)/50, y = (e.clientY - r.top - 60)/50; const n = Math.hypot(x,y); if (n>1){ x/=n; y/=n; }
   touchMove = [x, -y]; nub.style.transform = `translate(${x*40}px,${y*40}px)`; };
-pad.addEventListener('pointerdown', e=>{ padId = e.pointerId; pad.setPointerCapture(padId); $('start').style.display = 'none'; padMove(e); });
+pad.addEventListener('pointerdown', e=>{ e.preventDefault(); padId = e.pointerId; pad.setPointerCapture(padId); $('start').style.display = 'none'; if (SMALL()) hudMin(true); padMove(e); });
 pad.addEventListener('pointermove', e=>{ if (e.pointerId === padId) padMove(e); });
 const padEnd = e=>{ if (e.pointerId === padId) { padId = null; touchMove = [0,0]; nub.style.transform = ''; } };
 pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd);
@@ -316,15 +338,17 @@ function frame(){
   amb.intensity = bright ? 2.0 : (mode === 'walk' || cut === null ? .3 : 1.1);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
+addEventListener('orientationchange', ()=>setTimeout(()=>dispatchEvent(new Event('resize')), 250));
 addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 (async ()=>{ try {
   [index, HULLS] = await Promise.all([fetch('cells.json').then(r=>r.json()), fetch('collision.json').then(r=>r.json())]);
+  PIECES = Object.keys(HULLS);
   await loadAssets();
   $('cell').innerHTML = index.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
   // optional start state, for taking pictures: ?cell=<id>&cut=<level|all>&cam=x,y,z&tgt=x,y,z&fov=&nomark=1&hideui=1
   const Q = new URLSearchParams(location.search), want = Q.get('cell') || location.hash.slice(1).replace(/-/g,'_');
   const first = index.find(c=>c.id === want) || [...index].sort((a,b)=>b.refs - a.refs)[0];
-  await setCell(first.id); setMode('walk');
+  await setCell(first.id); setMode('walk'); if (SMALL()) hudMin(true);
   if (Q.get('cam')) {
     setMode('over'); markOn = !Q.get('nomark'); $('bMark').setAttribute('aria-pressed', markOn);
     setCut(!Q.get('cut') || Q.get('cut') === 'all' ? null : +Q.get('cut'));

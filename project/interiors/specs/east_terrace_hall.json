@@ -1,6 +1,6 @@
 {
  "id": "east_terrace_hall",
- "name": "East terrace hall (two storeys)",
+ "name": "East terrace hall",
  "generated": true,
  "exterior": {
   "key": "6.5,5",
@@ -32,8 +32,8 @@
   ],
   "1": [
    ".....",
-   ".CCC.",
-   ".CCC.",
+   ".AAC.",
+   ".AAC.",
    "....."
   ]
  },
@@ -70,13 +70,22 @@
  ],
  "rooms": {
   "A": {
-   "use": "common room"
+   "use": "common room",
+   "style": "carved"
   },
   "B": {
-   "use": "kitchen"
+   "use": "kitchen",
+   "style": "timber"
   },
   "C": {
-   "use": "upper room"
+   "use": "gallery",
+   "overlooks": "A",
+   "style": "stucco"
+  }
+ },
+ "halls": {
+  "A": {
+   "vault": "corbel"
   }
  }
 }

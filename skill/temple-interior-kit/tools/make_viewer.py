@@ -2,7 +2,7 @@
 
     python3 make_viewer.py <compiled dir (holds cells/ and cells.json)> <out dir>
 
-Copies the viewer page and its three.js files, the six pieces as glTF JSON, the textures as WebP,
+Copies the viewer page and its three.js files, the kit pieces as glTF JSON, the textures as WebP,
 the kit's collision hulls and every cell. Serve it with `python3 -m http.server -d <out dir>`, or
 publish the folder as it is: every file is a type a static host serves (.html .js .json .webp).
 """

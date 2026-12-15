@@ -1,6 +1,6 @@
 {
  "space": "MKIEastTerraceHall",
- "name": "East terrace hall (two storeys)",
+ "name": "East terrace hall",
  "rows": [
   {
    "key": "east_terrace_hall.0",
@@ -13,7 +13,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 0"
+   "why": "East terrace hall: floor / ceiling slab, level 0"
   },
   {
    "key": "east_terrace_hall.1",
@@ -26,7 +26,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin, level 0"
   },
   {
    "key": "east_terrace_hall.2",
@@ -39,7 +39,7 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): wall skin with doorway, level 0"
+   "why": "East terrace hall: wall skin with doorway, level 0"
   },
   {
    "key": "east_terrace_hall.3",
@@ -52,7 +52,7 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): door leaf, level 0"
+   "why": "East terrace hall: door leaf, level 0"
   },
   {
    "key": "east_terrace_hall.4",
@@ -65,7 +65,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 0"
+   "why": "East terrace hall: floor / ceiling slab, level 0"
   },
   {
    "key": "east_terrace_hall.5",
@@ -78,7 +78,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): wall skin with doorway, level 0"
+   "why": "East terrace hall: wall skin with doorway, level 0"
   },
   {
    "key": "east_terrace_hall.6",
@@ -91,7 +91,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): door leaf, level 0"
+   "why": "East terrace hall: door leaf, level 0"
   },
   {
    "key": "east_terrace_hall.7",
@@ -104,7 +104,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace hall (two storeys): wall skin with doorway, level 0"
+   "why": "East terrace hall: wall skin with doorway, level 0"
   },
   {
    "key": "east_terrace_hall.8",
@@ -117,11 +117,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 0"
+   "why": "East terrace hall: floor / ceiling slab, level 0"
   },
   {
    "key": "east_terrace_hall.9",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -130,11 +130,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_hall.10",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoorTimber",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -143,11 +143,11 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): wall skin with doorway, level 0"
+   "why": "East terrace hall: wall skin with doorway (timber), level 0"
   },
   {
    "key": "east_terrace_hall.11",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -156,7 +156,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_hall.12",
@@ -169,7 +169,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 0"
+   "why": "East terrace hall: floor / ceiling slab, level 0"
   },
   {
    "key": "east_terrace_hall.13",
@@ -182,7 +182,7 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin, level 0"
   },
   {
    "key": "east_terrace_hall.14",
@@ -195,7 +195,7 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin, level 0"
   },
   {
    "key": "east_terrace_hall.15",
@@ -208,7 +208,7 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 0"
+   "why": "East terrace hall: floor / ceiling slab, level 0"
   },
   {
    "key": "east_terrace_hall.16",
@@ -221,7 +221,7 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin, level 0"
   },
   {
    "key": "east_terrace_hall.17",
@@ -234,7 +234,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin, level 0"
   },
   {
    "key": "east_terrace_hall.18",
@@ -247,11 +247,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 0"
+   "why": "East terrace hall: floor / ceiling slab, level 0"
   },
   {
    "key": "east_terrace_hall.19",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -260,11 +260,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_hall.20",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -273,11 +273,11 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_hall.21",
-   "base": "MKI_Wall",
+   "base": "MKI_WallTimber",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -286,7 +286,7 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "East terrace hall (two storeys): wall skin, level 0"
+   "why": "East terrace hall: wall skin (timber), level 0"
   },
   {
    "key": "east_terrace_hall.22",
@@ -296,27 +296,14 @@
    "pos": [
     384.0,
     384.0,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 1"
-  },
-  {
-   "key": "east_terrace_hall.23",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    384.0,
-    384.0,
     608
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 2"
+   "why": "East terrace hall: floor / ceiling slab, level 2"
   },
   {
-   "key": "east_terrace_hall.24",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.23",
+   "base": "MKI_Vault",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -325,11 +312,11 @@
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: corbel vault course, level 1"
   },
   {
-   "key": "east_terrace_hall.25",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.24",
+   "base": "MKI_WallHigh",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -338,20 +325,33 @@
     304
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: upper wall of a hall, level 1"
   },
   {
-   "key": "east_terrace_hall.26",
+   "key": "east_terrace_hall.25",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
     640.0,
     384.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "East terrace hall: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "east_terrace_hall.26",
+   "base": "MKI_Vault",
+   "kind": "static",
+   "space": "MKIEastTerraceHall",
+   "pos": [
+    640.0,
+    256.0,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 1"
+   "why": "East terrace hall: corbel vault course, level 1"
   },
   {
    "key": "east_terrace_hall.27",
@@ -359,41 +359,15 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    640.0,
+    896.0,
     384.0,
-    608
+    304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 2"
+   "why": "East terrace hall: floor / ceiling slab, level 1"
   },
   {
    "key": "east_terrace_hall.28",
-   "base": "MKI_Wall",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    640.0,
-    256.0,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
-  },
-  {
-   "key": "east_terrace_hall.29",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    896.0,
-    384.0,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 1"
-  },
-  {
-   "key": "east_terrace_hall.30",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIEastTerraceHall",
@@ -403,11 +377,11 @@
     608
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 2"
+   "why": "East terrace hall: floor / ceiling slab, level 2"
   },
   {
-   "key": "east_terrace_hall.31",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.29",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -416,11 +390,24 @@
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: wall skin (stucco), level 1"
   },
   {
-   "key": "east_terrace_hall.32",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.30",
+   "base": "MKI_Rail",
+   "kind": "static",
+   "space": "MKIEastTerraceHall",
+   "pos": [
+    768.0,
+    384.0,
+    304
+   ],
+   "rot_z": 1.5708,
+   "why": "East terrace hall: gallery parapet, level 1"
+  },
+  {
+   "key": "east_terrace_hall.31",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -429,23 +416,10 @@
     304
    ],
    "rot_z": 4.7124,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: wall skin (stucco), level 1"
   },
   {
-   "key": "east_terrace_hall.33",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    384.0,
-    640.0,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 1"
-  },
-  {
-   "key": "east_terrace_hall.34",
+   "key": "east_terrace_hall.32",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIEastTerraceHall",
@@ -455,11 +429,11 @@
     608
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 2"
+   "why": "East terrace hall: floor / ceiling slab, level 2"
   },
   {
-   "key": "east_terrace_hall.35",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.33",
+   "base": "MKI_Vault",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -468,11 +442,11 @@
     304
    ],
    "rot_z": 3.1416,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: corbel vault course, level 1"
   },
   {
-   "key": "east_terrace_hall.36",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.34",
+   "base": "MKI_WallHigh",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -481,7 +455,33 @@
     304
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: upper wall of a hall, level 1"
+  },
+  {
+   "key": "east_terrace_hall.35",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIEastTerraceHall",
+   "pos": [
+    640.0,
+    640.0,
+    608
+   ],
+   "rot_z": 0.0,
+   "why": "East terrace hall: floor / ceiling slab, level 2"
+  },
+  {
+   "key": "east_terrace_hall.36",
+   "base": "MKI_Vault",
+   "kind": "static",
+   "space": "MKIEastTerraceHall",
+   "pos": [
+    640.0,
+    768.0,
+    304
+   ],
+   "rot_z": 3.1416,
+   "why": "East terrace hall: corbel vault course, level 1"
   },
   {
    "key": "east_terrace_hall.37",
@@ -489,41 +489,15 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
+    896.0,
     640.0,
-    640.0,
-    608
+    304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 2"
+   "why": "East terrace hall: floor / ceiling slab, level 1"
   },
   {
    "key": "east_terrace_hall.38",
-   "base": "MKI_Wall",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    640.0,
-    768.0,
-    304
-   ],
-   "rot_z": 3.1416,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
-  },
-  {
-   "key": "east_terrace_hall.39",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    896.0,
-    640.0,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 1"
-  },
-  {
-   "key": "east_terrace_hall.40",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIEastTerraceHall",
@@ -533,11 +507,11 @@
     608
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): floor / ceiling slab, level 2"
+   "why": "East terrace hall: floor / ceiling slab, level 2"
   },
   {
-   "key": "east_terrace_hall.41",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.39",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -546,11 +520,11 @@
     304
    ],
    "rot_z": 3.1416,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: wall skin (stucco), level 1"
   },
   {
-   "key": "east_terrace_hall.42",
-   "base": "MKI_Wall",
+   "key": "east_terrace_hall.40",
+   "base": "MKI_WallStucco",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -559,10 +533,10 @@
     304
    ],
    "rot_z": 4.7124,
-   "why": "East terrace hall (two storeys): wall skin, level 1"
+   "why": "East terrace hall: wall skin (stucco), level 1"
   },
   {
-   "key": "east_terrace_hall.43",
+   "key": "east_terrace_hall.41",
    "base": "MKI_Stair",
    "kind": "static",
    "space": "MKIEastTerraceHall",
@@ -572,7 +546,33 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall (two storeys): stair flight, level 0"
+   "why": "East terrace hall: stair flight, level 0"
+  },
+  {
+   "key": "east_terrace_hall.42",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIEastTerraceHall",
+   "pos": [
+    256,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "East terrace hall: pier at a grid corner, level 0"
+  },
+  {
+   "key": "east_terrace_hall.43",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIEastTerraceHall",
+   "pos": [
+    256,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.44",
@@ -581,11 +581,11 @@
    "space": "MKIEastTerraceHall",
    "pos": [
     256,
-    256,
+    768,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.45",
@@ -593,12 +593,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    256,
     512,
+    256,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.46",
@@ -606,12 +606,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    256,
+    512,
     768,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.47",
@@ -619,12 +619,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    512,
+    768,
     256,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.48",
@@ -632,12 +632,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    512,
     768,
+    512,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.49",
@@ -646,11 +646,11 @@
    "space": "MKIEastTerraceHall",
    "pos": [
     768,
-    256,
+    768,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.50",
@@ -658,12 +658,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    768,
-    512,
+    1024,
+    256,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.51",
@@ -671,12 +671,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    768,
-    768,
+    1024,
+    512,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.52",
@@ -685,11 +685,11 @@
    "space": "MKIEastTerraceHall",
    "pos": [
     1024,
-    256,
+    768,
     0
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 0"
   },
   {
    "key": "east_terrace_hall.53",
@@ -697,12 +697,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    1024,
-    512,
-    0
+    256,
+    256,
+    304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.54",
@@ -710,12 +710,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    1024,
-    768,
-    0
+    256,
+    512,
+    304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 0"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.55",
@@ -724,11 +724,11 @@
    "space": "MKIEastTerraceHall",
    "pos": [
     256,
-    256,
+    768,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.56",
@@ -736,12 +736,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    256,
     512,
+    256,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.57",
@@ -749,12 +749,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    256,
+    512,
     768,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.58",
@@ -762,12 +762,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    512,
+    768,
     256,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.59",
@@ -775,12 +775,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    512,
+    768,
     768,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.60",
@@ -788,12 +788,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    768,
+    1024,
     256,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.61",
@@ -801,12 +801,12 @@
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    768,
-    768,
+    1024,
+    512,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   },
   {
    "key": "east_terrace_hall.62",
@@ -815,37 +815,11 @@
    "space": "MKIEastTerraceHall",
    "pos": [
     1024,
-    256,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
-  },
-  {
-   "key": "east_terrace_hall.63",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    1024,
-    512,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
-  },
-  {
-   "key": "east_terrace_hall.64",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIEastTerraceHall",
-   "pos": [
-    1024,
     768,
     304
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall (two storeys): pier at a grid corner, level 1"
+   "why": "East terrace hall: pier at a grid corner, level 1"
   }
  ],
  "doors": [
@@ -905,6 +879,28 @@
  "lights": [
   {
    "space": "MKIEastTerraceHall",
+   "fixture": "niche_light",
+   "pos": [
+    278.0,
+    384.0,
+    414
+   ],
+   "rot_z": 1.5708,
+   "room": "A"
+  },
+  {
+   "space": "MKIEastTerraceHall",
+   "fixture": "niche_light",
+   "pos": [
+    278.0,
+    640.0,
+    414
+   ],
+   "rot_z": 1.5708,
+   "room": "A"
+  },
+  {
+   "space": "MKIEastTerraceHall",
    "fixture": "sconce",
    "pos": [
     512,
@@ -940,56 +936,12 @@
    "space": "MKIEastTerraceHall",
    "fixture": "sconce",
    "pos": [
-    296,
-    512,
-    454
-   ],
-   "rot_z": 1.5708,
-   "room": "C"
-  },
-  {
-   "space": "MKIEastTerraceHall",
-   "fixture": "sconce",
-   "pos": [
-    512,
-    296,
-    454
-   ],
-   "rot_z": 0.0,
-   "room": "C"
-  },
-  {
-   "space": "MKIEastTerraceHall",
-   "fixture": "sconce",
-   "pos": [
-    768,
-    296,
-    454
-   ],
-   "rot_z": 0.0,
-   "room": "C"
-  },
-  {
-   "space": "MKIEastTerraceHall",
-   "fixture": "sconce",
-   "pos": [
     984,
     512,
     454
    ],
    "rot_z": 4.7124,
    "room": "C"
-  },
-  {
-   "space": "MKIEastTerraceHall",
-   "fixture": "ceiling_light",
-   "pos": [
-    384.0,
-    384.0,
-    254
-   ],
-   "rot_z": 0.0,
-   "room": "A"
   },
   {
    "space": "MKIEastTerraceHall",
@@ -1006,7 +958,18 @@
    "space": "MKIEastTerraceHall",
    "fixture": "ceiling_light",
    "pos": [
-    640.0,
+    384.0,
+    384.0,
+    558
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKIEastTerraceHall",
+   "fixture": "ceiling_light",
+   "pos": [
+    896.0,
     384.0,
     558
    ],

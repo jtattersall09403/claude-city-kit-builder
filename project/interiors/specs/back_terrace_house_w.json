@@ -39,7 +39,8 @@
  "stairs": [],
  "rooms": {
   "A": {
-   "use": "one-room home"
+   "use": "one-room home",
+   "style": "plain"
   }
  }
 }

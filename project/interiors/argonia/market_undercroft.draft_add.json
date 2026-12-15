@@ -30,7 +30,7 @@
   },
   {
    "key": "market_undercroft.2",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -39,11 +39,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
    "key": "market_undercroft.3",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -52,23 +52,10 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
    "key": "market_undercroft.4",
-   "base": "MKI_Wall",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    512.0,
-    384.0,
-    0
-   ],
-   "rot_z": 4.7124,
-   "why": "Market undercroft: wall skin, level 0"
-  },
-  {
-   "key": "market_undercroft.5",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIMarketUndercroft",
@@ -81,7 +68,7 @@
    "why": "Market undercroft: floor / ceiling slab, level 0"
   },
   {
-   "key": "market_undercroft.6",
+   "key": "market_undercroft.5",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIMarketUndercroft",
@@ -94,8 +81,8 @@
    "why": "Market undercroft: floor / ceiling slab, level 1"
   },
   {
-   "key": "market_undercroft.7",
-   "base": "MKI_WallDoor",
+   "key": "market_undercroft.6",
+   "base": "MKI_WallDoorPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -104,10 +91,10 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Market undercroft: wall skin with doorway, level 0"
+   "why": "Market undercroft: wall skin with doorway (plain), level 0"
   },
   {
-   "key": "market_undercroft.8",
+   "key": "market_undercroft.7",
    "base": "MKI_Door",
    "kind": "door",
    "space": "MKIMarketUndercroft",
@@ -120,20 +107,7 @@
    "why": "Market undercroft: door leaf, level 0"
   },
   {
-   "key": "market_undercroft.9",
-   "base": "MKI_Wall",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    512.0,
-    384.0,
-    0
-   ],
-   "rot_z": 1.5708,
-   "why": "Market undercroft: wall skin, level 0"
-  },
-  {
-   "key": "market_undercroft.10",
+   "key": "market_undercroft.8",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIMarketUndercroft",
@@ -146,7 +120,7 @@
    "why": "Market undercroft: floor / ceiling slab, level 0"
   },
   {
-   "key": "market_undercroft.11",
+   "key": "market_undercroft.9",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIMarketUndercroft",
@@ -159,8 +133,8 @@
    "why": "Market undercroft: floor / ceiling slab, level 1"
   },
   {
-   "key": "market_undercroft.12",
-   "base": "MKI_Wall",
+   "key": "market_undercroft.10",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -169,11 +143,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
-   "key": "market_undercroft.13",
-   "base": "MKI_Wall",
+   "key": "market_undercroft.11",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -182,10 +156,10 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
-   "key": "market_undercroft.14",
+   "key": "market_undercroft.12",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIMarketUndercroft",
@@ -198,7 +172,7 @@
    "why": "Market undercroft: floor / ceiling slab, level 0"
   },
   {
-   "key": "market_undercroft.15",
+   "key": "market_undercroft.13",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIMarketUndercroft",
@@ -211,8 +185,8 @@
    "why": "Market undercroft: floor / ceiling slab, level 1"
   },
   {
-   "key": "market_undercroft.16",
-   "base": "MKI_Wall",
+   "key": "market_undercroft.14",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -221,11 +195,11 @@
     0
    ],
    "rot_z": 3.1416,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
-   "key": "market_undercroft.17",
-   "base": "MKI_Wall",
+   "key": "market_undercroft.15",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -234,20 +208,46 @@
     0
    ],
    "rot_z": 1.5708,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
-   "key": "market_undercroft.18",
-   "base": "MKI_WallDoor",
+   "key": "market_undercroft.16",
+   "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    512.0,
+    640.0,
     640.0,
     0
    ],
-   "rot_z": 4.7124,
-   "why": "Market undercroft: wall skin with doorway, level 0"
+   "rot_z": 0.0,
+   "why": "Market undercroft: floor / ceiling slab, level 0"
+  },
+  {
+   "key": "market_undercroft.17",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    640.0,
+    640.0,
+    304
+   ],
+   "rot_z": 0.0,
+   "why": "Market undercroft: floor / ceiling slab, level 1"
+  },
+  {
+   "key": "market_undercroft.18",
+   "base": "MKI_WallPlain",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    640.0,
+    768.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
    "key": "market_undercroft.19",
@@ -255,7 +255,7 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    640.0,
+    896.0,
     640.0,
     0
    ],
@@ -268,7 +268,7 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    640.0,
+    896.0,
     640.0,
     304
    ],
@@ -277,72 +277,20 @@
   },
   {
    "key": "market_undercroft.21",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    640.0,
+    896.0,
     768.0,
     0
    ],
    "rot_z": 3.1416,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
   },
   {
    "key": "market_undercroft.22",
-   "base": "MKI_WallDoor",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    512.0,
-    640.0,
-    0
-   ],
-   "rot_z": 1.5708,
-   "why": "Market undercroft: wall skin with doorway, level 0"
-  },
-  {
-   "key": "market_undercroft.23",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    896.0,
-    640.0,
-    0
-   ],
-   "rot_z": 0.0,
-   "why": "Market undercroft: floor / ceiling slab, level 0"
-  },
-  {
-   "key": "market_undercroft.24",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    896.0,
-    640.0,
-    304
-   ],
-   "rot_z": 0.0,
-   "why": "Market undercroft: floor / ceiling slab, level 1"
-  },
-  {
-   "key": "market_undercroft.25",
-   "base": "MKI_Wall",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    896.0,
-    768.0,
-    0
-   ],
-   "rot_z": 3.1416,
-   "why": "Market undercroft: wall skin, level 0"
-  },
-  {
-   "key": "market_undercroft.26",
-   "base": "MKI_Wall",
+   "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -351,7 +299,59 @@
     0
    ],
    "rot_z": 4.7124,
-   "why": "Market undercroft: wall skin, level 0"
+   "why": "Market undercroft: wall skin (plain), level 0"
+  },
+  {
+   "key": "market_undercroft.23",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    256,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Market undercroft: pier at a grid corner, level 0"
+  },
+  {
+   "key": "market_undercroft.24",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    256,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Market undercroft: pier at a grid corner, level 0"
+  },
+  {
+   "key": "market_undercroft.25",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    256,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Market undercroft: pier at a grid corner, level 0"
+  },
+  {
+   "key": "market_undercroft.26",
+   "base": "MKI_Pier",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    512,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Market undercroft: pier at a grid corner, level 0"
   },
   {
    "key": "market_undercroft.27",
@@ -359,8 +359,8 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    256,
-    256,
+    512,
+    512,
     0
    ],
    "rot_z": 0.0,
@@ -372,8 +372,8 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    256,
     512,
+    768,
     0
    ],
    "rot_z": 0.0,
@@ -385,8 +385,8 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    256,
     768,
+    256,
     0
    ],
    "rot_z": 0.0,
@@ -398,8 +398,8 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
+    768,
     512,
-    256,
     0
    ],
    "rot_z": 0.0,
@@ -411,8 +411,8 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    512,
-    512,
+    768,
+    768,
     0
    ],
    "rot_z": 0.0,
@@ -424,8 +424,8 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    512,
-    768,
+    1024,
+    256,
     0
    ],
    "rot_z": 0.0,
@@ -437,45 +437,6 @@
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    768,
-    256,
-    0
-   ],
-   "rot_z": 0.0,
-   "why": "Market undercroft: pier at a grid corner, level 0"
-  },
-  {
-   "key": "market_undercroft.34",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    768,
-    768,
-    0
-   ],
-   "rot_z": 0.0,
-   "why": "Market undercroft: pier at a grid corner, level 0"
-  },
-  {
-   "key": "market_undercroft.35",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
-    1024,
-    256,
-    0
-   ],
-   "rot_z": 0.0,
-   "why": "Market undercroft: pier at a grid corner, level 0"
-  },
-  {
-   "key": "market_undercroft.36",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIMarketUndercroft",
-   "pos": [
     1024,
     512,
     0
@@ -484,7 +445,7 @@
    "why": "Market undercroft: pier at a grid corner, level 0"
   },
   {
-   "key": "market_undercroft.37",
+   "key": "market_undercroft.34",
    "base": "MKI_Pier",
    "kind": "static",
    "space": "MKIMarketUndercroft",
@@ -535,7 +496,40 @@
     150
    ],
    "rot_z": 1.5708,
-   "room": "B"
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    296,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    552,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    472,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "A"
   },
   {
    "space": "MKIMarketUndercroft",
@@ -557,7 +551,18 @@
     150
    ],
    "rot_z": 4.7124,
-   "room": "B"
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    512,
+    728,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "A"
   },
   {
    "space": "MKIMarketUndercroft",
@@ -568,6 +573,50 @@
     150
    ],
    "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    552,
+    150
+   ],
+   "rot_z": 0.0,
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    768,
+    472,
+    150
+   ],
+   "rot_z": 3.1416,
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    808,
+    512,
+    150
+   ],
+   "rot_z": 1.5708,
+   "room": "A"
+  },
+  {
+   "space": "MKIMarketUndercroft",
+   "fixture": "sconce",
+   "pos": [
+    728,
+    512,
+    150
+   ],
+   "rot_z": 4.7124,
    "room": "A"
   },
   {
@@ -602,17 +651,6 @@
    ],
    "rot_z": 0.0,
    "room": "A"
-  },
-  {
-   "space": "MKIMarketUndercroft",
-   "fixture": "ceiling_light",
-   "pos": [
-    384.0,
-    384.0,
-    254
-   ],
-   "rot_z": 0.0,
-   "room": "B"
   }
  ]
 }

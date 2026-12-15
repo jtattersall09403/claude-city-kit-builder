@@ -57,10 +57,12 @@
  "stairs": [],
  "rooms": {
   "A": {
-   "use": "hearth room"
+   "use": "hearth room",
+   "style": "timber"
   },
   "B": {
-   "use": "sleeping room"
+   "use": "sleeping room",
+   "style": "stucco"
   }
  }
 }
