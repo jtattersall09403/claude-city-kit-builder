@@ -71,11 +71,13 @@ $T/render_shots.sh viewer shots.txt ../../docs/renders/interiors   # then conver
 
 ## Into Skyrim
 
-1. **Meshes.** One NIF per piece from `*.glb` or `*.fbx` at scale 1 (`kit.json` suggests
-   `meshes/mki/<piece>.nif`). Eight material slots, one BSLightingShaderProperty each, textures
-   `textures/mki/mki_<set>.dds` and `mki_<set>_n.dds`.
-2. **Collision.** `kit.json` lists it per piece: one box for slab, wall, pier and door, three boxes
-   for the doorway, one convex ramp for the stair. Boxes and one hull are enough; no MOPP is needed.
+1. **Meshes.** Copy `skill/temple-interior-kit/assets/kit/nif/*.nif` to `Data/meshes/mki/` and
+   `assets/textures/dds/*.dds` to `Data/textures/mki/`. The NIFs are Skyrim SE format, one
+   BSTriShape per material, texture paths `textures\mki\mki_<set>.dds` and `mki_<set>_n.dds`.
+   The GLB, FBX and OBJ files hold the same meshes for any other route.
+2. **Collision.** Already in the NIFs: a fixed rigid body on the static layer with one convex
+   shape for slab, wall, pier and door, three for the doorway, one ramp for the stair (the same
+   shapes `kit.json` lists). No MOPP.
 3. **Records.** A STAT per piece except `MKI_Door`, which should be a DOOR record (or swap it for
    a door you already have: the opening is 96 x 168).
 4. **Cells.** One interior CELL per `cells/<id>.json`; place the rows of
@@ -91,8 +93,9 @@ Read from that repository's own documents, not tried there:
 
 - Its asset pipeline note says `tools/newworld/niflod` writes a static NIF (BSFadeNode, BSTriShape,
   BSLightingShaderProperty, texture set) without collision, and its art plan lists a collision
-  writer for made shells as still owed (row A21). The boxes in `kit.json` are meant to make that
-  step small: a `bhkListShape` of `bhkBoxShape` per piece, a `bhkConvexVerticesShape` for the stair.
+  writer for made shells as still owed (row A21). `tools/make_nif.py` in the skill writes the
+  collision for this kit itself (`bhkConvexVerticesShape`, in a `bhkListShape` when a piece has
+  several) and has no dependency beyond numpy and scipy, so it can be lifted for that row.
 - Its room kit index (`newworld/sources/rooms/argonian-kit.json`) uses a 64-unit grid and positions
   local to a shell. This kit's 256 grid and 32-unit wall skin sit on that lattice, and
   `cells/<id>.json` is already positions local to the cell.
@@ -102,7 +105,9 @@ Read from that repository's own documents, not tried there:
 
 ## Not done
 
-- No NIF files and no plugin records: this container has no NIF writer. Meshes are GLB, FBX and OBJ.
+- The NIF files were written by `make_nif.py` and read back by its own parser, but never opened
+  in NifSkope, the Creation Kit or the game: none of those run here. Open one before a bulk import.
+- No plugin records (STAT, DOOR, CELL, REFR): the placements and doors are CSV and JSON.
 - Not tried in the game. Stair pitch is 38 degrees with a ramp as collision; walkability is by
   design, not by test.
 - `temple_pyramid` is about 506,000 triangles in one cell. `interior_markers.csv` carries a

@@ -108,6 +108,7 @@
     "collision_mesh": "col/MKI_Wall_COL.glb"
    },
    "nif": "meshes/mki/mki_wall.nif",
+   "nif_file": "nif/mki_wall.nif",
    "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
    "anchors": [
     {
@@ -155,6 +156,7 @@
     "collision_mesh": "col/MKI_WallDoor_COL.glb"
    },
    "nif": "meshes/mki/mki_walldoor.nif",
+   "nif_file": "nif/mki_walldoor.nif",
    "snap": "as MKI_Wall",
    "anchors": [
     {
@@ -228,6 +230,7 @@
     "collision_mesh": "col/MKI_Pier_COL.glb"
    },
    "nif": "meshes/mki/mki_pier.nif",
+   "nif_file": "nif/mki_pier.nif",
    "snap": "origin on a grid vertex (x, y multiples of 256), z = level*304; any rotation of 90",
    "anchors": [
     {
@@ -302,6 +305,7 @@
     "collision_mesh": "col/MKI_Slab_COL.glb"
    },
    "nif": "meshes/mki/mki_slab.nif",
+   "nif_file": "nif/mki_slab.nif",
    "snap": "origin on a cell centre (128 + n*256), z = level*304 (floor) ; z = level*304 - 48 for a sunk pool; rotation always 0",
    "anchors": [
     {
@@ -358,6 +362,7 @@
     "collision_mesh": "col/MKI_Stair_COL.glb"
    },
    "nif": "meshes/mki/mki_stair.nif",
+   "nif_file": "nif/mki_stair.nif",
    "snap": "origin on the centre of the first of its two cells, z = level*304; rot 0 ascends +Y (N), 90 W, 180 S, 270 E; leave the slab above the SECOND cell out",
    "anchors": [],
    "collision": [
@@ -427,6 +432,7 @@
     "collision_mesh": "col/MKI_Door_COL.glb"
    },
    "nif": "meshes/mki/mki_door.nif",
+   "nif_file": "nif/mki_door.nif",
    "snap": "same position and rotation as its MKI_WallDoor",
    "anchors": [],
    "collision": [

@@ -37,7 +37,8 @@ for name, st in stats.items():
         "desc": st["desc"], "dims_units": st["dims_units"], "tris": st["tris"], "tris_lod": st["tris_lod"],
         "files": {"render": [f"{name}.glb", f"{name}.fbx", f"{name}.obj"], "lod": f"lod/{name}_LOD.glb",
                   "collision_mesh": f"col/{name}_COL.glb"},
-        "nif": f"meshes/mki/{name.lower()}.nif", "snap": SNAP.get(name, ""), "anchors": st.get("anchors", []),
+        "nif": f"meshes/mki/{name.lower()}.nif",
+        "nif_file": f"nif/{name.lower()}.nif" if os.path.exists(os.path.join(kit, "nif", name.lower() + ".nif")) else None, "snap": SNAP.get(name, ""), "anchors": st.get("anchors", []),
         "collision": boxes,
     }
 out = {

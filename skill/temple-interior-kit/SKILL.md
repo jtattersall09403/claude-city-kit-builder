@@ -62,7 +62,8 @@ and compiling cells is plain Python. Scene files live in the project (here `proj
 Rebuilding the kit itself (only after changing a piece or a texture):
 `python3 tools/textures_interior.py assets/textures`, `python3 tools/build_kit.py --out assets/kit
 --tex assets/textures [--only MKI_Wall]`, `python3 tools/make_manifest.py assets/kit`,
-`python3 tools/make_dds.py assets/textures assets/textures/dds mki_`.
+`python3 tools/make_dds.py assets/textures assets/textures/dds mki_`, `python3 tools/make_nif.py`
+(before `make_manifest.py`, which lists the files it finds).
 
 ## Spec format
 
@@ -131,8 +132,18 @@ A new material is a new slot in `kitlib.py` (`MATNAMES`, `TEXFILES`) and a gener
 
 ## Into the game
 
-This skill stops at engine-neutral files: it does not write NIF files or plugin records. The steps
-from here to the game are listed in `project/interiors/README.md` of the repository this skill came
-with. In short: meshes are exported at scale 1 in Skyrim units, Z up, one material slot
-per texture set; `kit.json` gives each piece's collision as boxes (one convex ramp for the stair);
-the CSV gives both counter-clockwise and Skyrim (clockwise) Z rotations.
+`tools/make_nif.py` writes one Skyrim SE NIF per piece into `assets/kit/nif/` (copy to
+`Data/meshes/mki/`; textures in `assets/textures/dds/` go to `Data/textures/mki/`). Each file is a
+BSFadeNode with BSXFlags 130, one BSTriShape + BSLightingShaderProperty + BSShaderTextureSet per
+material, and a fixed bhkRigidBody on the static layer whose shape is one bhkConvexVerticesShape
+per hull in `collision.json` (a bhkListShape when there are several). The writer is plain Python
+with no NIF library; it reads every file back with a separate parser and checks block sizes, vertex
+and triangle counts, positions, normals, bounds and that each hull vertex lies on its planes
+(`nif/nif_report.json`). That is a check of the file against the format, not of the game: **open
+one piece in NifSkope or the Creation Kit before trusting a new build**, and say so when you hand
+over if nobody has. Values to look at first if the game disagrees: convex radius (0.02), the
+empty filter list entries of the bhkListShape, shader flags (0x82400301 / 0x8001).
+
+The skill does not write plugin records. The steps from the files to a playable cell are listed in
+`project/interiors/README.md` of the repository this skill came with. The CSV gives both
+counter-clockwise and Skyrim (clockwise) Z rotations.
