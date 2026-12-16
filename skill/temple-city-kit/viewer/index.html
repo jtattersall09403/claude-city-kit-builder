@@ -207,19 +207,22 @@ function mossify(mat){
                    mix(mix(mh(i+vec3(0,0,1)), mh(i+vec3(1,0,1)), f.x), mix(mh(i+vec3(0,1,1)), mh(i+vec3(1,1,1)), f.x), f.y), f.z); }
       float mfbm(vec3 p){ return .55*mn(p) + .3*mn(p*2.7) + .15*mn(p*7.3); }
       ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float mAmt = 0.0;
+      if (uMoss > 0.0) {                    // uniform branch: no cost at or below the authored amount
       vec3 mN = normalize(vMWNrm);
       float mLum = dot(diffuseColor.rgb, vec3(.3333));
       float mScore = mN.z * .55 + max(mN.y, 0.0) * .25 + (mfbm(vMWPos / 420.0) - .5) * 1.1
                    + (mfbm(vMWPos / 40.0) - .5) * .35 + (.30 - mLum) * 1.2 - clamp(vMWPos.z / 2000.0, 0.0, 1.0) * .2;
       float mThr = 1.55 - uMoss * 3.2;
-      float mAmt = uMoss <= 0.0 ? 0.0 : smoothstep(mThr - .10, mThr + .10, mScore);
+      mAmt = smoothstep(mThr - .10, mThr + .10, mScore);
       vec3 mA = abs(mN);
       vec2 mUV = mA.z > .55 ? vMWPos.xy : (mA.x > mA.y ? vMWPos.yz : vMWPos.xz);
       vec3 mCol = texture2D(tMoss, mUV / 110.0).rgb * (.85 + .3 * mn(vMWPos / 90.0));
-      diffuseColor.rgb = mix(diffuseColor.rgb, mCol, mAmt);`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb, mCol, mAmt);
+      }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       roughnessFactor = mix(roughnessFactor, 1.0, mAmt);`);
   };
-  mat.customProgramCacheKey = ()=>'moss1';
+  mat.customProgramCacheKey = ()=>'moss2';
 }
 for (const k of Object.keys(MATS)) if (k !== 'Wood') mossify(MATS[k]);
 MATS.WeatherDecal = new THREE.MeshStandardMaterial({map: TEX.weather_atlas, normalMap: NRM.weather_atlas, vertexColors: true,

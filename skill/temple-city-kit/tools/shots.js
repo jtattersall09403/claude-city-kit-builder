@@ -8,6 +8,6 @@ const port = process.env.PORT || 8765;
   const p = await b.newPage({ viewport: { width: +w, height: +h } });
   p.on('pageerror', e => console.log('pageerror:', e.message));
   await p.goto(`http://localhost:${port}/index.html?hideui=1&${q}`);
-  await p.waitForFunction(() => window.__ready, null, { timeout: 900000 });   // software GL is slow
+  await p.waitForFunction(() => window.__ready, null, { timeout: 2400000 });   // software GL is slow
   await p.screenshot({ path: out, timeout: 900000 }); await b.close();
 })();

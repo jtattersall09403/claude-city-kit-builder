@@ -768,7 +768,7 @@ for o in SPEC["ops"]:
 # foot (scatter), each ranked in [A, 1] by how soon the jungle would take it: wet north faces, low
 # and shaded places and a large-scale noise first. The viewer shows the refs with k < slider, so
 # slider = A is the authored look and 100% is the place completely overgrown.
-OG = dict({"on": 1, "authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1},
+OG = dict({"on": 1, "authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1, "cover_density": 14, "top_scatter": 5, "ground_scatter": 4},
           **SPEC.get("overgrow", {}))
 if a.overgrow is not None:
     OG["on"] = a.overgrow
@@ -798,28 +798,41 @@ if OG["on"]:
             for ch in sides:
                 if ch == "T":
                     if OG["cover"]:
-                        cand.append((wild(x * C, y * C, 0, 0, top * C), {"op": "cover", "box": [x - .5, y - .5, top - .2, x + .5, y + .5, top + .3], "density": 6}))
+                        cand.append((wild(x * C, y * C, 0, 0, top * C), {"op": "cover", "box": [x - .5, y - .5, top - .2, x + .5, y + .5, top + .3], "density": OG["cover_density"]}))
+                        if OG["scatter"]:
+                            cand.append((wild(x * C, y * C, 0, 0, top * C) + .08, {"op": "scatter", "box": [x - .48, y - .48, top - .2, x + .48, y + .48, top + .3], "where": "any", "count": OG["top_scatter"],
+                                         "plants": {"PL_Fern": 4, "PL_GrassTuft": 3, "PL_Palmetto": 2, "PL_Shrub": 1.5, "PL_PalmYoung": .3}}))
                     continue
                 ox, oy = OUTS[ch]
                 if "T" in sides and OG["drape"]:
                     e = (x + ox * .5, y + oy * .5)
                     cand.append((wild(e[0] * C, e[1] * C, ox, oy, top * C), {"op": "drape", "og": 1, "from": [e[0] - oy * .45, e[1] - ox * .45, top], "to": [e[0] + oy * .45, e[1] + ox * .45, top],
-                                 "out": [ox, oy], "length": [.4, 2.5], "density": 16}))
-                if z <= .05 and OG["climb"]:
-                    cand.append((wild(x * C, y * C, ox, oy, 0) * .9, {"op": "climb", "at": [x + ox * .75, y + oy * .75], "z": "ground", "face": [ox, oy], "height": 2.4, "stems": 5, "spread": .8}))
+                                 "out": [ox, oy], "length": [.6, 3.0], "density": 24}))
+                if OG["climb"]:                    # every open face, not only ground level: vines root on the tier below
+                    cand.append((wild(x * C, y * C, ox, oy, z * C) * .9, {"op": "climb", "at": [x + ox * .75, y + oy * .75], "z": "ground" if z <= .05 else z, "face": [ox, oy], "height": 2.4, "stems": 8, "spread": .9}))
         elif p_ in ("MK_Wall",) and OG["climb"]:
             t = math.radians(r_.get("r", 0)); ox, oy = round(math.sin(t), 3), round(-math.cos(t), 3)
-            cand.append((wild(x * C, y * C, ox, oy, z * C), {"op": "climb", "at": [x + ox * .35, y + oy * .35], "z": z, "face": [ox, oy], "height": 1.6, "stems": 5, "spread": .8}))
+            cand.append((wild(x * C, y * C, ox, oy, z * C), {"op": "climb", "at": [x + ox * .35, y + oy * .35], "z": z, "face": [ox, oy], "height": 1.6, "stems": 8, "spread": .9}))
             if OG["scatter"]:
                 cand.append((wild(x * C, y * C, ox, oy, z * C) + .05, {"op": "scatter", "box": [x + ox * .1 - .45, y + oy * .1 - .45, z - .3, x + ox * .5 + .45, y + oy * .5 + .45, z + .4],
-                             "where": "any", "count": 3, "plants": {"PL_Fern": 4, "PL_GrassTuft": 3, "PL_Palmetto": 1, "PL_Shrub": .5}}))
+                             "where": "any", "count": 6, "plants": {"PL_Fern": 4, "PL_GrassTuft": 3, "PL_Palmetto": 1, "PL_Shrub": .5}}))
         elif p_ == "MK_Roof" and OG["cover"]:
-            cand.append((wild(x * C, y * C, 0, 0, z * C) + .1, {"op": "cover", "box": [x - .5, y - .5, z, x + .5, y + .5, z + .6], "density": 6}))
+            cand.append((wild(x * C, y * C, 0, 0, z * C) + .1, {"op": "cover", "box": [x - .5, y - .5, z, x + .5, y + .5, z + .6], "density": OG["cover_density"]}))
         elif p_ == "MK_Column" and OG["wrap"]:
             cand.append((wild(x * C, y * C, 0, 0, z * C), {"op": "wrap", "at": [x, y], "z": z, "height": 1.0}))
         elif p_.startswith("MK_Riprap") and OG["scatter"]:
-            cand.append((wild(x * C, y * C, 0, 0, 0), {"op": "scatter", "box": [x - .6, y - .9, -.3, x + .6, y + .1, .5], "where": "ground", "count": 4,
+            cand.append((wild(x * C, y * C, 0, 0, 0), {"op": "scatter", "box": [x - .6, y - .9, -.3, x + .6, y + .1, .5], "where": "ground", "count": 8,
                          "plants": {"PL_Fern": 3, "PL_Palmetto": 2, "PL_Shrub": 1, "PL_GrassTuft": 2, "PL_PalmYoung": .3}}))
+    if OG["scatter"] and LAYOUT:                # open ground between buildings: undergrowth over a grid
+        xs = [r_["x"] / C for r_ in LAYOUT]; ys = [r_["y"] / C for r_ in LAYOUT]
+        gx = math.floor(min(xs)) - 2
+        while gx <= max(xs) + 2:
+            gy = math.floor(min(ys)) - 2
+            while gy <= max(ys) + 2:
+                cand.append((wild(gx * C, gy * C, 0, 0, 0) + .1, {"op": "scatter", "box": [gx - .5, gy - .5, -.5, gx + .5, gy + .5, .6], "where": "ground", "count": OG["ground_scatter"],
+                             "plants": {"PL_Fern": 4, "PL_GrassTuft": 4, "PL_Palmetto": 2, "PL_Shrub": 1.5, "PL_PalmYoung": .4}}))
+                gy += 1
+            gx += 1
     cand.sort(key=lambda t: t[0])
     for i, (_, o) in enumerate(cand):
         k0 = len(REFS)

@@ -235,12 +235,13 @@ so one build covers the whole range and the amount is chosen afterwards:
   the STAT's directional material (MATO): moss projected on upward faces, its amount matching
   the slider.
 - **Plants.** `plants.py` runs an overgrowth pass after the authored ops. It puts covers on
-  every terrace top and roof, drapes on every exposed ledge, climbers up every wall and ground
-  face, wraps on columns, and scatter at wall feet and riprap, ranked wettest and most hidden
-  first. Each ref carries a rank `k`: authored refs below the authored amount, overgrowth
+  every terrace top and roof (dense, with ferns and shrubs in them), drapes on every exposed
+  ledge, climbers up every wall and terrace face, wraps on columns, and undergrowth at wall
+  feet, riprap and over a one-cell grid of the open ground, ranked wettest and most hidden
+  first. On jungle_city: ~400 authored refs, ~11k at 100%. Each ref carries a rank `k`: authored refs below the authored amount, overgrowth
   above it. A plant shows when `k` is below the amount.
-- **Knobs.** In the spec: `"overgrow": {"on": 1, "authored_at": .3, "drape": 1, ...}` for
-  plants (`--overgrow 0` turns it off), and `"moss_over"` / `"moss_authored_at"` for moss.
+- **Knobs.** In the spec: `"overgrow": {"on": 1, "authored_at": .3, "cover_density": 14,
+  "top_scatter": 5, "ground_scatter": 4, ...}` for plants (`--overgrow 0` turns it off), and `"moss_over"` / `"moss_authored_at"` for moss.
   `gain` (weathering) and `amount` (plants) still scale the authored layer itself: 0 none,
   1 as authored, 2 double. Rebuild one layer with `build.py <place> --steps weather --moss 1.5`
   or `--steps plants --amount all=1.2,drape=.5`.
@@ -358,10 +359,10 @@ See `references/skyrim_export.md`. It covers:
 Finally:
 
 ```bash
-python3 tools/assemble.py assets/kit <place>/viewer/layout.json <place>/export
+python3 tools/assemble.py assets/kit <place>/viewer/layout.json <place>/export [--plants=0.3] [--moss=0.35]
 ```
 
-This writes `placements.csv`:
+This writes `placements.csv` at the chosen amounts (default: the authored ones):
 - kit, plant, cluster and light rows;
 - world units;
 - the CK rotation.
@@ -394,8 +395,8 @@ to the reference crop at both distances. A stand-in fails when:
 - it puts geometry where a player walks.
 
 **Example.** Terrace-edge walls could be stacked 3/8-scale platform blocks. But at that scale
-their cornice and courses shrink to toy size, and each block costs ~39k tris. A dedicated
-256-long parapet costs 4.7k and reads correctly, so it became a new piece. Riprap, roof rims
+their cornice and courses shrink to toy size, and each block costs ~42k tris. A dedicated
+256-long parapet costs ~7k and reads correctly, so it became a new piece. Riprap, roof rims
 and posts followed the same test.
 
 ## B2. Design the smallest set
@@ -493,7 +494,7 @@ python3 tools/textures_stone.py assets/textures [names...]   # masonry, paving, 
 python3 tools/textures_carved.py assets/textures     # carved relief atlas (doors, jambs, lintels, piers, tympana) + carved_atlas.json
 python3 tools/textures_weather.py assets/textures    # weather_atlas, moss, moss_fringe
 python3 tools/textures_plants.py assets/textures     # plants_atlas, bark
-python3 tools/build_kit.py --out assets/kit --tex assets/textures --layout <layout.json>   # ~6 min for the whole kit
+python3 tools/build_kit.py --out assets/kit --tex assets/textures --layout <layout.json>   # ~40 min for the whole kit
 ```
 
 For each piece, build_kit writes:
@@ -529,7 +530,7 @@ Stone colours stay in a grey family. Height maps (`_h`) drive real geometry:
 
 | Path | What |
 |---|---|
-| `tools/kitlib.py` | Piece builder: boxes, prisms, free meshes, carved panels, hulls. Finishing pipeline: union or join, chips, setbacks, cracks, joints, fret, carving, relief, re-triangulation and pillowing, culling, normals. Exporters. |
+| `tools/kitlib.py` | Piece builder: boxes, prisms, free meshes, carved panels, hulls. Finishing pipeline: union or join, bevels, chips, setbacks, cracks, joints, fret, carving, relief, culling, re-triangulation, stone wear on flat, sloped and curved faces, normals. Exporters. |
 | `tools/pieces_core.py` | the kit's pieces (`register` calls): the model for new pieces |
 | `tools/build_kit.py` | builds pieces (+ cull variants) and all kit metadata |
 | `tools/textures_stone.py`, `textures_carved.py`, `textures_weather.py`, `textures_plants.py` | procedural texture generators: tileable stone, carved relief atlas, weathering atlas, plant atlas |

@@ -105,13 +105,19 @@ at the top of the spec (or `--amount all=1.2,drape=.5` on `plants.py` / `build.p
 authored op's density: 0 none, 1 as authored. For drapes it also scales curtain length (more =
 hangs lower) and, below 1, drops whole curtains.
 
-**Overgrowth.** After the authored ops, an overgrowth pass makes the place completely
-overgrown at 100%: covers on every terrace top and roof, drapes on every exposed ledge with
-room below, climbers up every wall and ground-level face, wraps on columns, and scatter at wall
-feet and riprap. Each candidate is scored for wildness (large-scale noise, the wet side,
-height) and ranked. Every ref carries a rank `k`: authored refs in [0, `authored_at`), and
-overgrowth refs above, wildest first. The spec's `"overgrow": {"on": 1, "authored_at": .3,
-"drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1}` sets it (`--overgrow 0` turns it
+**Overgrowth.** After the authored ops, an overgrowth pass makes the place completely overgrown
+at 100%: dense covers (`cover_density` 14) plus `top_scatter` plants on every terrace top and
+roof, long drapes on every exposed ledge with room below, eight-stem climbers up every wall and
+every terrace face (rooted on the tier below), wraps on columns, and undergrowth at wall feet,
+at riprap and over a one-cell grid of the open ground (`ground_scatter` per cell). On
+jungle_city that is ~11k refs at 100% against ~400 authored. Triangles: ~1M authored, ~60M at
+100% (most of it the tall climbers), so 100% is the look of a fully lost city for screenshots
+and planning; for the game export at a lower amount (`assemble.py --plants=0.4` is ~19M, 0.5
+~30M) or rely on the plants' far LODs. Each candidate is scored for wildness (large-scale
+noise, the wet side, height) and ranked. Every ref carries a rank `k`: authored refs in [0,
+`authored_at`), and overgrowth refs above, wildest first. The spec's `"overgrow": {"on": 1,
+"authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1,
+"cover_density": 14, "top_scatter": 5, "ground_scatter": 4}` sets it (`--overgrow 0` turns it
 off). The viewer's Plants slider shows the refs with `k` below its value, starting at
 `authored_at`. `assemble.py --plants=0.6` exports the same set.
 
