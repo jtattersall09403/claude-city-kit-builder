@@ -314,6 +314,9 @@ problem: fix the piece for every place, never patch it in one.
   - meshes as `.gltf.json` (`--glb` converts them, where `.glb` can be served);
   - `lights.json`.
 
+  The page finds each map as `.png` or `.jpg`, so the same `index.html` serves the full build
+  and the slim copy. Copying a newer page over a published one is safe.
+
   Weathering decals are left out unless `--decals` is given. Hosts with per-call limits take
   the files in batches.
 - **Timelapse** of the place being built, one reference per frame: ground up, foundations

@@ -7,7 +7,7 @@
   not .glb), or with --glb converted to binary .glb for other hosts (~25% smaller)
 - textures: albedo + normal maps resized to --tex; JPEG, except maps whose alpha matters (PNG)
 - weathering decals (WX_) are large and left out unless --decals; moss (MX_) is kept
-- index.html patched for the new texture names (and .glb with --glb); nothing else changes
+- index.html as is (it finds each map as .png or .jpg), patched only for .glb with --glb
 Prints the size per folder; warns above --max-mb (artifact uploads take ~64 MiB per call).
 """
 import argparse, base64, json, os, re, shutil, struct
@@ -108,8 +108,6 @@ if a.glb:
   h = h.replace("async function loadGLTF(url){",
               "async function loadGLTF(url){\n  if (url.endsWith('.glb')) return loader.parseAsync(await (await fetch(url)).arrayBuffer(), '');")
   h = re.sub(r"(['`/])((?:kit|plants/lib|terrain|collision)/[^'`]*?)\.gltf\.json", r"\1\2.glb", h)
-h = h.replace("textures/${n}.png", "textures/${n}.${%s.includes(n) ? 'png' : 'jpg'}" % json.dumps(sorted(ALPHA)))
-h = h.replace("textures/${n}_n.png", "textures/${n}_n.jpg")
 open(os.path.join(O, "index.html"), "w").write(h)
 tot = 0
 for d in sorted(os.listdir(O)):

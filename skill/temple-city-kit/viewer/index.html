@@ -152,13 +152,21 @@ man.rotation.x = Math.PI/2; man.position.set(0, -2.5*CELL, 2*CELL+61); man.castS
 man.visible = false; world.add(man);
 
 // ---------- kit
-const texLoader = new THREE.TextureLoader();
+// Each map is looked for as .png then .jpg (a published copy keeps PNG only where there is
+// alpha), so the same page works on the full build and on a slim copy.
+const imgLoader = new THREE.ImageLoader();
+function loadTex(base){
+  const t = new THREE.Texture(), exts = ['png', 'jpg'];
+  const tryExt = i => imgLoader.load(`${base}.${exts[i]}`, img=>{ t.image = img; t.needsUpdate = true; }, undefined,
+    ()=>{ if (i + 1 < exts.length) tryExt(i + 1); else console.warn('missing texture', base); });
+  tryExt(0); return t;
+}
 const TEX = {}, NRM = {};
 for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','mortar','carved','rubble','weather_atlas','moss','moss_fringe','plants_atlas','bark']) {
-  const t = texLoader.load(`textures/${n}.png`);
+  const t = loadTex(`textures/${n}`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   TEX[n] = t;
-  const nm = texLoader.load(`textures/${n}_n.png`);
+  const nm = loadTex(`textures/${n}_n`);
   nm.flipY = false; nm.wrapS = nm.wrapT = THREE.RepeatWrapping; nm.anisotropy = 8;
   NRM[n] = nm;
 }
