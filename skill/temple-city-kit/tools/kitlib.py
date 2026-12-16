@@ -249,6 +249,7 @@ def _rand_rot(rng):
 
 
 HIDDEN = []   # (axis, sign, plane) of faces buried by neighbours, set by build_kit per variant
+EXPOSED = []  # the variant's other cull planes, left open
 
 
 def _near_hidden(p, margin):
@@ -263,10 +264,11 @@ def cull_hidden(ob, margin=3.0):
     kill = []
     for f in bm.faces:
         c = f.calc_center_median(); n = f.normal
+        on_open = any(sg * (c[ax] - pl) > -4 for ax, sg, pl in EXPOSED)
         for ax, sg, pl in HIDDEN:
             d = sg * (c[ax] - pl)
-            if d > .5 or (d > -margin and n[ax] * sg > .3):
-                kill.append(f); break
+            if d > .5 or (d > -margin and n[ax] * sg > .3) or (d > -10 and not on_open and n[ax] * sg > -.3):
+                kill.append(f); break                # (last: joint and chip walls just under a buried face)
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     bm.to_mesh(ob.data); bm.free()
 
@@ -695,7 +697,7 @@ def _fret_recess_rects(ops):
     return rects
 
 
-def fret_cutters(base, joints, mats, depth=3.5, chamfer=1.2):
+def fret_cutters(base, joints, mats, depth=3.5, chamfer=2.2):
     """Carve the trim texture's fret into the geometry: every vertical TRIM face gets its
     recessed areas cut as shallow, slightly tapered pockets; the pocket faces carry TRIM UVs
     from the same face mapping, so paint and relief line up."""
@@ -828,6 +830,11 @@ RELIEF = {}   # material index -> (height array 0..1, depth units, grid cell uni
 
 
 PILLOW = {MAS: ("masonry", 2.4), PAV: ("paving", 2.2), ROOF: ("roofcap", 1.6), MONO: ("monolith", 1.4), RUB: ("rubble", 3.0)}
+# Worn-block profile for jointed materials: every stone of the bond layout rolls off toward its
+# joints, `depth` units deep at the joint edge, over `width` units (a smooth quarter-round with a
+# ragged, per-stone width), plus a gentle low-frequency undulation of `lump` units from the
+# material's height map. Unjointed materials (monolith, rubble) keep the height-map relief.
+ROLL = {MAS: ("masonry", 3.0, 6.5, 1.6), PAV: ("paving", 2.0, 5.5, .9), ROOF: ("roofcap", 1.8, 4.5, .9)}
 
 
 def load_relief(texdir):
@@ -850,11 +857,13 @@ def load_relief(texdir):
         p = os.path.join(texdir, tex + "_h.png")
         if os.path.exists(p):
             from scipy.ndimage import gaussian_filter   # geometry: low-frequency dome/undulation only; the
-            PILLOW_H[mi] = (gaussian_filter(_np.asarray(_Im.open(p).convert("L"), float) / 255.0, 6.0,
-                                            mode="wrap"), depth)   # normal map carries the grain (else facets)
+            raw = _np.asarray(_Im.open(p).convert("L"), float) / 255.0
+            PILLOW_H[mi] = (gaussian_filter(raw, 6.0, mode="wrap"), depth)   # normal map carries the grain (else facets)
+            PILLOW_LUMP[mi] = gaussian_filter(raw, 16.0, mode="wrap")         # broad undulation only
 
 
 PILLOW_H = {}
+PILLOW_LUMP = {}
 
 
 def _retess_flat(bm, target, g=11.0):
@@ -985,6 +994,9 @@ def _retess_flat(bm, target, g=11.0):
             if nf.normal[k] * want < 0:
                 nf.normal_flip()
             nf.material_index = mi; nf.smooth = smooth
+            pl = bm.faces.layers.int.get("pil")
+            if pl is not None:
+                nf[pl] = 1
             for l in nf.loops:
                 l[uvl].uv = Vector(M.T @ np.array((l.vert.co[a0], l.vert.co[a1], 1.0)))
         bmesh.ops.delete(bm, geom=[e for e in old_e if e.is_valid and not e.link_faces], context="EDGES")
@@ -994,7 +1006,24 @@ def _retess_flat(bm, target, g=11.0):
     return done
 
 
-def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=16.0):
+def _stone_dist(J, u, w):
+    """Distance (units) from tile point (u, w) to the nearest joint of bond layout J, and the
+    stone's id (for per-stone variation)."""
+    fu, fw = u % 1.0, w % 1.0
+    for ri, row in enumerate(J["rows"]):
+        if row["v0"] <= fw < row["v1"] or ri == len(J["rows"]) - 1:
+            break
+    xs = sorted(row["u"])
+    if not xs:
+        return 1e9, ri
+    k = max([i for i, x in enumerate(xs) if x <= fu], default=len(xs) - 1)
+    xa = xs[k] if xs[k] <= fu else xs[k] - 1
+    xb = xs[k + 1] if k + 1 < len(xs) else xs[0] + 1
+    du = min(fu - xa, xb - fu); dv = min(fw - row["v0"], row["v1"] - fw)
+    return max(0.0, min(du, dv)) * C, ri * 31 + k
+
+
+def _pillow_faces(ob, tol=.45, lmin=3.0, lmax=20.0, joints=None):
     """Stone faces are not flat. Every axis-aligned face of a PILLOW material is re-tessellated
     and its vertices pushed in by (1 - h) * depth from the material's own height map (sampled
     with the same box projection as its UVs): blocks dome, arrises roll off where the texture
@@ -1005,26 +1034,43 @@ def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=16.0):
     if not PILLOW_H:
         return
     bm = bmesh.new(); bm.from_mesh(ob.data)
+    lay = bm.faces.layers.int.get("pil") or bm.faces.layers.int.new("pil")
+    for f in bm.faces:             # chosen once: faces split from these inherit the mark, however small
+        n = f.normal
+        f[lay] = int(f.material_index in PILLOW_H and f.calc_area() >= 30 and n.z > -.5   # undersides stay flat
+                     and max(abs(n.x), abs(n.y), abs(n.z)) > .999)
 
     def target(f):
-        if f.material_index not in PILLOW_H or f.calc_area() < 30:
-            return False
-        n = f.normal
-        return max(abs(n.x), abs(n.y), abs(n.z)) > .999
+        return f[lay] == 1
 
     def hgt(co, n, mi):
-        hm, depth = PILLOW_H[mi]
         u, w = box_uv(co, n)
+        return hgt_uv(u, w, mi)
+
+    def hgt_uv(u, w, mi):
+        hm, depth = PILLOW_H[mi]
         H_, W_ = hm.shape
-        return (1 - hm[int((1 - (w % 1)) * (H_ - 1)), int((u % 1) * (W_ - 1))]) * depth
+        r_, c_ = int((1 - (w % 1)) * (H_ - 1)), int((u % 1) * (W_ - 1))
+        if mi in ROLL and joints and ROLL[mi][0] in joints and "rows" in joints[ROLL[mi][0]]:
+            _, dep, wid, lump = ROLL[mi]
+            d, sid = _stone_dist(joints[ROLL[mi][0]], u, w)
+            wid *= .75 + .5 * ((sid * 0.618034) % 1)                        # each stone worn its own way
+            wid *= .8 + .4 * PILLOW_LUMP[mi][(r_ * 7) % H_, (c_ * 7) % W_]   # ragged along the arris
+            t = max(0.0, 1.0 - d / wid)
+            return dep * (1 - math.sqrt(max(0.0, 1 - t * t))) + (1 - PILLOW_LUMP[mi][r_, c_]) * lump
+        if mi == MONO:                    # big slabs: broad undulation only (fine relief would mesh every pit)
+            return (1 - PILLOW_LUMP[mi][r_, c_]) * depth
+        return (1 - hm[r_, c_]) * depth
 
     def needs_split(e):
         fs = e.link_faces
         if not fs or not all(target(g) for g in fs):
             return False                               # joint / mortar / cut faces stay coarse
+        if fs[0].material_index not in ROLL:
+            return False                               # unjointed stone: the even grid is enough
         L = e.calc_length()
         if L > lmax:
-            return True
+            return IT[0] < 3                           # thin strips re-flip long diagonals: cap it
         if L < lmin:
             return False
         f = fs[0]; n = f.normal; mi = f.material_index
@@ -1044,13 +1090,18 @@ def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=16.0):
         if es:
             bmesh.ops.beautify_fill(bm, faces=fs, edges=es, use_restrict_tag=False, method="AREA")
 
-    _retess_flat(bm, target)
+    DBG = os.environ.get("KDEBUG")
+    cnt = lambda: {m: sum(1 for f in bm.faces if target(f) and f.material_index == m) for m in PILLOW_H}
+    if DBG: print("  pillow start", cnt(), flush=True)
+    _retess_flat(bm, target, g=16.0)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if target(f)])
     beautify()
-    for _ in range(9):
+    if DBG: print("  after retess", cnt(), flush=True)
+    IT = [0]
+    for IT[0] in range(9):
         split = {e for e in {e for f in bm.faces if target(f) for e in f.edges} if needs_split(e)}
         for f in bm.faces:                         # face interior: dips the edges don't see
-            if not target(f) or len(f.verts) != 3:
+            if not target(f) or len(f.verts) != 3 or f.material_index not in ROLL:
                 continue
             n = f.normal; mi = f.material_index
             hs = [hgt(v.co, n, mi) for v in f.verts]
@@ -1059,28 +1110,103 @@ def _pillow_faces(ob, tol=.2, lmin=2.5, lmax=16.0):
                 if e.calc_length() > lmin and all(target(g) for g in e.link_faces):
                     split.add(e)
         split = list(split)
+        if DBG: print("   iter split", len(split), "long", sum(1 for e in split if e.calc_length() > lmax), "short", sum(1 for e in split if e.calc_length() < lmin), flush=True)
         if not split:
             break
         bmesh.ops.subdivide_edges(bm, edges=split, cuts=1, use_grid_fill=False)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3 and target(f)])
         beautify()
+    if DBG: print("  after splits", cnt(), flush=True)
     moved = {}
     for f in bm.faces:
         if not target(f):
             continue
         n = f.normal.copy()
         for v in f.verts:
-            if v.index in moved:
+            if v in moved:
                 continue
             if any(target(g) and g.normal.dot(n) < .99 for g in v.link_faces):
-                moved[v.index] = None                 # piece corner / edge between set faces: fixed
+                moved[v] = None                 # piece corner / edge between set faces: fixed
                 continue
-            moved[v.index] = (v, n, hgt(v.co, n, f.material_index))
+            moved[v] = (v, n, hgt(v.co, n, f.material_index))
+    PILLOW_N.clear()
+    for v_, f_ in ((m[0], m[1]) for m in moved.values() if m):
+        # shading normal of the displaced surface, from the height field's gradient (the mesh's own
+        # facets would crease it): the surface is p - n h(p), so its normal is n + grad h
+        mi = next(g.material_index for g in v_.link_faces if target(g))
+        t1 = f_.orthogonal().normalized(); t2 = f_.cross(t1)
+        e_ = 2.5
+        g1 = (hgt(v_.co + t1 * e_, f_, mi) - hgt(v_.co - t1 * e_, f_, mi)) / (2 * e_)
+        g2 = (hgt(v_.co + t2 * e_, f_, mi) - hgt(v_.co - t2 * e_, f_, mi)) / (2 * e_)
+        nn = (f_ + t1 * g1 + t2 * g2).normalized()
+        PILLOW_N[tuple(round(c, 1) for c in (v_.co - f_ * hgt(v_.co, f_, mi)))] = nn
     for m in moved.values():
         if m:
             m[0].co -= m[1] * m[2]
     bm.normal_update()
+    # curved and sloped stone (ring walls, balustrade slopes): no flat region to re-tessellate, so
+    # split it evenly to <= `step` u and push each vertex in along its smooth normal by the same
+    # profile, read at its own UVs (the piece's cylindrical / sloped mapping). Edges shared with
+    # other faces stay put, so nothing opens. Small faces (chip and crack walls) are left alone.
+    uvl = bm.loops.layers.uv.active
+    step = 10.0
+
+    def curved(f):
+        n = f.normal
+        return (f[lay] == 0 and f.material_index in ROLL and f.calc_area() >= 300 and n.z > -.5
+                and max(abs(n.x), abs(n.y), abs(n.z)) < .999)
+    if uvl is not None and any(curved(f) for f in bm.faces):
+        for f in bm.faces:
+            if curved(f):
+                f[lay] = 2
+        if os.environ.get("KDEBUG"):
+            print("  curved faces", sum(1 for f in bm.faces if f[lay] == 2), "area", round(sum(f.calc_area() for f in bm.faces if f[lay] == 2)), flush=True)
+        for _ in range(6):
+            es = [e for e in {e for f in bm.faces if f[lay] == 2 for e in f.edges}
+                  if e.calc_length() > step]     # boundary edges too: neighbours just gain a vertex
+            if not es:
+                break
+            bmesh.ops.subdivide_edges(bm, edges=es, cuts=1, use_grid_fill=False)
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if f[lay] == 2 and len(f.verts) > 3])
+        bm.normal_update()
+        disp = []
+        for v in {v for f in bm.faces if f[lay] == 2 for v in f.verts}:
+            fs = list(v.link_faces)
+            if not all(g[lay] == 2 for g in fs):
+                continue                              # on the boundary with flat or cut faces
+            nv = sum((g.normal for g in fs), Vector()).normalized()
+            lp = next(l for l in v.link_loops if l.face[lay] == 2)
+            disp.append((v, nv, hgt_uv(lp[uvl].uv.x, lp[uvl].uv.y, lp.face.material_index)))
+        for v, nv, d in disp:
+            v.co -= nv * d
+        bm.normal_update()
+        for v, nv, d in disp:                         # smooth shading over the fine, even mesh
+            PILLOW_N[(round(v.co.x, 1), round(v.co.y, 1), round(v.co.z, 1))] = \
+                sum((g.normal * g.calc_area() for g in v.link_faces), Vector()).normalized()
+    bm.faces.layers.int.remove(lay)
     bm.to_mesh(ob.data); bm.free()
+
+
+PILLOW_N = {}       # displaced stone-face vertex position -> smooth shading normal (set by _pillow_faces)
+
+
+def _pillow_normals(ob):
+    """Give displaced stone faces the height field's smooth normals, on every corner whose face
+    leans less than 40 deg from it (chips, bevels and joint walls keep their own)."""
+    if not PILLOW_N:
+        return
+    me = ob.data
+    cur = [Vector(c.vector) for c in me.corner_normals]
+    out, hit = list(cur), 0
+    for p in me.polygons:
+        pn = p.normal
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            nn = PILLOW_N.get((round(co.x, 1), round(co.y, 1), round(co.z, 1)))
+            if nn is not None and nn.dot(pn) > .77:
+                out[li] = nn; hit += 1
+    me.normals_split_custom_set(out)
+    PILLOW_N.clear()
 
 
 PANEL_DENSITY = ((8000, .55), (1e12, .3))
@@ -1166,7 +1292,7 @@ def _join(base, others):
     bm.to_mesh(base.data); bm.free()
 
 
-def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=None):
+def finish(b, name, mats, bevel=2.5, weather=None, seed=0, lod=False, joints=None):
     objs = []
     for i, bm in enumerate(b.parts):
         if len(bm.faces) == 0:
@@ -1199,9 +1325,27 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
         w = weather or {}
         rng = random.Random(w.get("seed", seed))
         chips = chip_cutters(base, w, mats, rng)      # sample sharp edges BEFORE bevelling
+        if bevel and any(p.material_index == MONO for p in base.data.polygons):
+            # monoliths (gate piers, lintels) are single dressed stones: a broad worn arris, not a
+            # machined edge. Their outer edges get a wide round bevel first.
+            me = base.data
+            att = me.attributes.get("bevel_weight_edge") or me.attributes.new("bevel_weight_edge", "FLOAT", "EDGE")
+            ef = {}
+            for p in me.polygons:
+                for ek in p.edge_keys:
+                    ef.setdefault(ek, []).append(p)
+            for e in me.edges:
+                fs = ef.get(e.key, [])
+                att.data[e.index].value = float(len(fs) == 2 and all(f.material_index == MONO for f in fs)
+                                                and fs[0].normal.dot(fs[1].normal) < .77)
+            bm_ = base.modifiers.new("BM", "BEVEL")
+            bm_.width = 7.0; bm_.segments = 4; bm_.limit_method = "WEIGHT"; bm_.miter_outer = "MITER_ARC"
+            bpy.context.view_layer.objects.active = base
+            bpy.ops.object.modifier_apply(modifier="BM")
+            me.attributes.remove(me.attributes["bevel_weight_edge"])
         if bevel:
             bv = base.modifiers.new("B", "BEVEL")
-            bv.width = bevel; bv.segments = 2; bv.limit_method = "ANGLE"
+            bv.width = bevel; bv.segments = 3; bv.limit_method = "ANGLE"
             bv.angle_limit = math.radians(40); bv.harden_normals = False; bv.miter_outer = "MITER_ARC"
             bpy.context.view_layer.objects.active = base
             bpy.ops.object.modifier_apply(modifier="B")
@@ -1229,10 +1373,10 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
         po.select_set(True); base.select_set(True)
         bpy.context.view_layer.objects.active = base
         bpy.ops.object.join()
+    cull_hidden(base)                         # before displacement: buried sides are still flat
     if not lod:
         _relief_faces(base, only=(ACC,))   # carved panels were displaced before joining
-        _pillow_faces(base, (weather or {}).get("pillow_tol", .2))
-    cull_hidden(base)
+        _pillow_faces(base, (weather or {}).get("pillow_tol", .45), lmin=(weather or {}).get("pillow_lmin", 3.0), joints=joints)
     bpy.context.view_layer.objects.active = base
     dec = (weather or {}).get("decimate")
     if dec and not lod:                       # quadric collapse: keeps carved shape, drops flat-field tris
@@ -1253,6 +1397,8 @@ def finish(b, name, mats, bevel=1.5, weather=None, seed=0, lod=False, joints=Non
     # the long triangle: X / star facets on block faces)
     wn = base.modifiers.new("W", "WEIGHTED_NORMAL"); wn.mode = "FACE_AREA"; wn.keep_sharp = True; wn.weight = 80
     bpy.ops.object.modifier_apply(modifier="W")
+    if not lod:
+        _pillow_normals(base)
     return base
 
 

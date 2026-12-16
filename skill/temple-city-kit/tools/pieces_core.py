@@ -223,7 +223,7 @@ register("MK_Roof", roof,
 
 
 def ring(b):
-    seg, ro, ri, hgt = 48, 256, 192, 40
+    seg, ro, ri, hgt = 96, 256, 192, 40
     uo = lambda p, n: ((math.atan2(p[1], p[0]) % (2 * math.pi)) * 256 / C, p[2] / C)
     for i in range(seg):
         a0, a1 = 2 * math.pi * i / seg, 2 * math.pi * (i + 1) / seg
@@ -382,6 +382,8 @@ def boulder(rng, cx, cy, rx, ry, rz, sink, n=6, e=2.4):
     planes (flat broken faces), flat buried bottom."""
     waves = [(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(2, 6),
               rng.uniform(0, 6.3), rng.uniform(.04, .1)) for _ in range(7)]
+    waves += [(rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(9, 16),
+               rng.uniform(0, 6.3), rng.uniform(.008, .02)) for _ in range(9)]   # fine knobs and pits
     planes = []
     for _ in range(rng.randint(2, 4)):
         v = [rng.gauss(0, 1) for _ in range(3)]; v[2] = abs(v[2]) * .7
@@ -435,11 +437,11 @@ def riprap(b, seed):
             continue
         gap_ok = True
         cy = -ry * rng.uniform(.5, 1.0)
-        stone(x, cy, rx, ry, rz, rz * rng.uniform(.45, .75), 6 if rx > 40 else 5)
+        stone(x, cy, rx, ry, rz, rz * rng.uniform(.45, .75), 12 if rx > 40 else 9)
         if big and rng.random() < .5:                   # a smaller stone leaning on it from behind
-            stone(x + rx * rng.uniform(-.4, .4), -ry * .2, rx * .5, ry * .5, rz * .5, -rz * .35, 5)
+            stone(x + rx * rng.uniform(-.4, .4), -ry * .2, rx * .5, ry * .5, rz * .5, -rz * .35, 9)
         if rng.random() < .5:                          # pebbles wedged in front
-            stone(x + rx * rng.uniform(-.7, .7), cy - ry * rng.uniform(.8, 1.2), rx * .35, ry * .35, rz * .3, rz * .1, 4)
+            stone(x + rx * rng.uniform(-.7, .7), cy - ry * rng.uniform(.8, 1.2), rx * .35, ry * .35, rz * .3, rz * .1, 6)
         x += rx * rng.uniform(.7, .95)
 
 

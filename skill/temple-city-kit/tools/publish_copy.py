@@ -1,6 +1,6 @@
 """Lean, self-contained copy of a place's viewer for publishing (artifact / web host).
 
-    python3 publish_copy.py <place>/viewer <out_dir> [--tex 1024] [--decals] [--glb] [--max-mb 60]
+    python3 publish_copy.py <place>/viewer <out_dir> [--tex 2048] [--decals] [--glb] [--max-mb 120]
 
 - meshes: every .gltf.json used (kit pieces the layout references + the catalogue's base pieces,
   plant/ivy library, moss, collision, terrain); kept as .gltf.json (the artifact host serves JSON,
@@ -15,8 +15,8 @@ from PIL import Image
 
 ap = argparse.ArgumentParser()
 ap.add_argument("viewer"); ap.add_argument("out")
-ap.add_argument("--tex", type=int, default=1024); ap.add_argument("--decals", action="store_true")
-ap.add_argument("--max-mb", type=float, default=60); ap.add_argument("--glb", action="store_true")
+ap.add_argument("--tex", type=int, default=2048); ap.add_argument("--decals", action="store_true")
+ap.add_argument("--max-mb", type=float, default=120); ap.add_argument("--glb", action="store_true")
 a = ap.parse_args()
 V, O = os.path.abspath(a.viewer), os.path.abspath(a.out)
 if os.path.exists(O):

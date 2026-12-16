@@ -219,23 +219,38 @@ Rebuild only what changed: `--steps weather`, `--steps plants,collision`, and so
    (fall-through), a floating blocker or a missing hull. Fix the piece's hulls, rebuild the
    piece and re-run until it reads 0.
 
-**Turning the amounts up and down.** Every amount is a parameter, so any number of versions
-costs a rebuild of one layer (1–2 min), not hand work.
+**Amounts: from bare to fully overgrown.** Moss and plants are built past the authored look,
+so one build covers the whole range and the amount is chosen afterwards:
 
-| Layer | How to change it |
-|---|---|
-| Weathering and moss | `"gain": {"wear": 0.6, "moss": 1.5}` in the spec, or `build.py <place> --steps weather --wear 0.6 --moss 1.5` (0 none, 1 as authored, 2 double) |
-| Plants | `"amount"` in the spec, or `--steps plants --amount all=1.2,drape=.5`. Keys: `all`, `drape`, `climb`, `wrap`, `cover`, `scatter`. Drapes also shorten or lengthen. |
-| Lights | the `lights()` arguments |
+| Amount | Moss | Plants |
+|---|---|---|
+| 0 | bare stone | no plants |
+| authored (35% moss, 30% plants by default) | the spec's patches | the spec's ops |
+| 100% | every surface moss-covered | completely overgrown |
 
-The viewer has **Weathering**, **Moss** and **Plants** sliders that preview amounts live, to find
-them before rebuilding:
-- they thin whole patches at random (a stain, a moss cushion with its fringe, a plant), never
-  single triangles;
-- Weathering also goes to 150%, darkening the stains;
-- more moss or plants than were built needs a rebuild with a higher gain.
+- **Moss.** `weathering.py` rolls each geometry-moss patch at the authored chance and at
+  `moss_over` (2.5) times it. Authored patches go to `MX_` files and the extras to `MXo_`.
+  Above the authored amount, the extras grow in, and a directional moss layer spreads over
+  tops, ledges and shaded faces until it covers everything at 100%. In the game that layer is
+  the STAT's directional material (MATO): moss projected on upward faces, its amount matching
+  the slider.
+- **Plants.** `plants.py` runs an overgrowth pass after the authored ops. It puts covers on
+  every terrace top and roof, drapes on every exposed ledge, climbers up every wall and ground
+  face, wraps on columns, and scatter at wall feet and riprap, ranked wettest and most hidden
+  first. Each ref carries a rank `k`: authored refs below the authored amount, overgrowth
+  above it. A plant shows when `k` is below the amount.
+- **Knobs.** In the spec: `"overgrow": {"on": 1, "authored_at": .3, "drape": 1, ...}` for
+  plants (`--overgrow 0` turns it off), and `"moss_over"` / `"moss_authored_at"` for moss.
+  `gain` (weathering) and `amount` (plants) still scale the authored layer itself: 0 none,
+  1 as authored, 2 double. Rebuild one layer with `build.py <place> --steps weather --moss 1.5`
+  or `--steps plants --amount all=1.2,drape=.5`.
+- **Lights** change with the `lights()` arguments.
 
-`wear=`, `moss=` and `plants=` (percent) set the sliders from the URL, for shots.
+The viewer's **Weathering**, **Moss** and **Plants** sliders set the amounts live. They start
+at the authored amounts and add or remove whole patches (a stain, a moss cushion with its
+fringe, a plant), never single triangles. Weathering goes to 150%, darkening the stains.
+`wear=`, `moss=` and `plants=` (percent) set them from the URL, for shots. Export the chosen
+amounts with `assemble.py ... --plants=0.6 --moss=0.5`.
 
 ## A7. Review loop (every stage)
 
@@ -310,7 +325,7 @@ problem: fix the piece for every place, never patch it in one.
   ```
   It keeps only:
   - the pieces the layout uses, plus the plant library;
-  - maps resized to 1024 px JPEG (PNG where there is alpha);
+  - maps at 2048 px JPEG (PNG where there is alpha), the 4K atlases halved;
   - meshes as `.gltf.json` (`--glb` converts them, where `.glb` can be served);
   - `lights.json`.
 
@@ -448,13 +463,14 @@ generators first (§B6).
 
    | Piece | Tris |
    |---|---|
-   | wall bay | 15–20k |
-   | doorway frame | 18–27k |
-   | stair flight | ~35k |
-   | culled platform variants | 10–30k |
+   | wall bay | ~20k |
+   | doorway frame | 22–33k |
+   | stair flight | ~43k |
+   | culled platform variants | 11–35k |
+   | ring tier | ~18k |
    | carved door leaf | ~14k |
-   | parapet, post, roof rim, riprap strip | 3.5–5k |
-   | town gate | ~55k |
+   | parapet, post, roof rim, riprap strip | 3–10k |
+   | town gate | ~50k |
    | plants | 0.02–0.6k per instance |
    | ivy library pieces | 1–45k per instance |
 
@@ -492,12 +508,20 @@ It also writes the kit metadata:
 - `features.json` (crack and chip positions for the moss layer);
 - `kit.blend`.
 
-Stone maps are 2048 px per cell, and stone colours stay in a grey family. Height maps (`_h`)
-drive real geometry:
+Every map is Skyrim-overhaul resolution: stone tileables 2048 px per cell (8 px per unit),
+the carved relief, weathering and plant atlases 4096, moss and bark 2048. The detail is real at
+that size, not upsampled:
+- stone: limestone grain, pores, calcite veins, mineral speckle, lighter worn arrises and grime
+  in hollows;
+- moss: frond fibres and sunlit tips;
+- leaves: tissue, minor veins, spots and nibbled holes.
+
+Stone colours stay in a grey family. Height maps (`_h`) drive real geometry:
 - joints and fret are cut;
 - emblems and carved panels are displaced;
-- stone faces are re-triangulated evenly and pillowed from a blurred height map, while the
-  normal map carries the grain.
+- every stone is worn: it rolls off toward its joints in a ragged quarter-round and undulates
+  broadly, on flat, sloped and curved faces alike, with smooth normals from the height field
+  (`references/piece_authoring.md` §5). The normal map carries the grain.
 
 ---
 

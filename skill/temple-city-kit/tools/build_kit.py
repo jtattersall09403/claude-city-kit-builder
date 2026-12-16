@@ -53,6 +53,7 @@ if a.layout:                                      # cull variants: <piece>_<expo
                              [sp["cull"][k] for k in sp["cull"] if k not in vis]))
 for idx, (name, spec, hidden) in enumerate(JOBS):
     kitlib.HIDDEN[:] = hidden
+    kitlib.EXPOSED[:] = [p for p in (spec.get("cull") or {}).values() if p not in hidden] if hidden else []
     if only and name not in only and not any(name.startswith(o + "_") for o in only):
         continue
     if a.skip_existing and os.path.exists(os.path.join(out, name + ".gltf.json")) and name in stats:
@@ -97,4 +98,14 @@ for k in list(featj):
         featj.pop(k)
 featj.update(kitlib.FEATURES)
 json.dump(featj, open(feat_p, "w"), separators=(",", ":"))
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "kit.blend"))
+# kit.blend keeps every piece: carry over the earlier file's objects for pieces not rebuilt now
+blend = os.path.join(out, "kit.blend")
+BUILT = {o.name for o in bpy.data.objects}
+if os.path.exists(blend):
+    with bpy.data.libraries.load(blend, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if n not in BUILT]
+    for o in dst.objects:
+        if o is not None:
+            bpy.context.scene.collection.objects.link(o)
+bpy.ops.wm.save_as_mainfile(filepath=blend + ".tmp.blend")   # the old file is still open as a library
+os.replace(blend + ".tmp.blend", blend)

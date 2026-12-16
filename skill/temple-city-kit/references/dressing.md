@@ -102,10 +102,18 @@ Review with renders against the reference and close up:
 
 **Amount.** `"amount": {"all": 1, "drape": 1, "climb": 1, "wrap": 1, "cover": 1, "scatter": 1}`
 at the top of the spec (or `--amount all=1.2,drape=.5` on `plants.py` / `build.py`) scales every
-op's density: 0 none, 1 as authored. For drapes it also scales curtain length (more = hangs
-lower) and, below 1, drops whole curtains. The viewer's Plants slider (`plants=` in the URL) previews
-thinning live by showing a random fraction of the instances. A rebuild with `amount` makes it
-real.
+authored op's density: 0 none, 1 as authored. For drapes it also scales curtain length (more =
+hangs lower) and, below 1, drops whole curtains.
+
+**Overgrowth.** After the authored ops, an overgrowth pass makes the place completely
+overgrown at 100%: covers on every terrace top and roof, drapes on every exposed ledge with
+room below, climbers up every wall and ground-level face, wraps on columns, and scatter at wall
+feet and riprap. Each candidate is scored for wildness (large-scale noise, the wet side,
+height) and ranked. Every ref carries a rank `k`: authored refs in [0, `authored_at`), and
+overgrowth refs above, wildest first. The spec's `"overgrow": {"on": 1, "authored_at": .3,
+"drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1}` sets it (`--overgrow 0` turns it
+off). The viewer's Plants slider shows the refs with `k` below its value, starting at
+`authored_at`. `assemble.py --plants=0.6` exports the same set.
 
 Plant counts are cheap because of instancing. Alpha overdraw is the cost, so avoid dense leaf
 stacks in front of the camera's usual path.

@@ -84,32 +84,45 @@ MICRO = {"masonry": 1.0, "paving": .8, "roofcap": .9, "trim": .7, "accent": .55,
          "mortar": 0, "wood": 0}
 
 
+def gn(n, s, seed):
+    """Periodic gaussian-filtered white noise, unit std: organic at every scale, no lattice."""
+    g = blur(np.random.default_rng(seed).standard_normal((n, n)), s)
+    return g / (g.std() + 1e-9)
+
+
 def micro_detail(rgb, h, name, seed=500):
     k = MICRO.get(name, 0)
-    f = HI // rgb.shape[0]
+    f = max(1, HI // rgb.shape[0])
     rgb = ndimage.zoom(rgb, (f, f, 1), order=3, mode="grid-wrap")
     h = ndimage.zoom(h, f, order=3, mode="grid-wrap")
     if not k:
         return rgb, h, f
-    n = HI
+    n = rgb.shape[0]
     sd = seed + sum(map(ord, name))
     face = np.clip(norm01(blur(h, 3)) * 2.2 - .25, 0, 1)            # stone faces vs joints / recesses
-    grain = noise(n, 512, sd, oct=2) - .5                            # sand-scale grain
-    grain2 = noise(n, 1024, sd + 1, oct=1) - .5
-    vug_f = noise(n, 384, sd + 2, oct=1)
-    vugs = np.clip((vug_f - .88) * 12, 0, 1) * (noise(n, 24, sd + 3, oct=2) > .45)   # patchy pores
-    # pecked tooling: short parallel diagonal strokes, in patches
     yy, xx = np.mgrid[0:n, 0:n].astype(float)
-    ang = (xx + yy * .55) * (2 * np.pi * 96 / n) + noise(n, 16, sd + 4) * 6
-    tool = (np.sin(ang) * .5 + .5) ** 6 * np.clip((noise(n, 12, sd + 5) - .5) * 4, 0, 1)
-    speck_d = noise(n, 700, sd + 6, oct=1) > .86
-    speck_l = noise(n, 700, sd + 7, oct=1) < .1
-    grit = noise(n, 900, sd + 8, oct=1)
-    dh = (grain * .04 + grain2 * .015 - vugs * .1 - tool * .03) * k * face + (grit - .5) * .05 * (1 - face)
+    mott = gn(n, 48, sd) * .5 + gn(n, 14, sd + 1) * .35 + gn(n, 4, sd + 2) * .2      # tonal mottling
+    grain = gn(n, 1.0, sd + 3) * .6 + gn(n, 2.2, sd + 4) * .4                       # sand grain
+    pores = np.clip((gn(n, 1.4, sd + 5) - 2.2) * .9, 0, 1) * (gn(n, 70, sd + 6) > -.3)   # vugs
+    v = np.sin((xx * .6 + yy) * 2 * np.pi * 2 / n + gn(n, 110, sd + 7) * 2.2 + gn(n, 18, sd + 8) * .5)
+    vein = np.exp(-v * v / .003) * np.clip(gn(n, 90, sd + 9) - .2, 0, 1)            # calcite veins
+    ang = (xx + yy * .55) * (2 * np.pi * 96 / n) + gn(n, 60, sd + 10) * 3
+    tool = (np.sin(ang) * .5 + .5) ** 6 * np.clip(gn(n, 80, sd + 11) - .6, 0, 1)    # pecked tooling, in patches
+    lap = ndimage.laplace(blur(h, 4), mode="wrap"); lap /= lap.std() + 1e-9
+    convex = np.clip(-lap - .8, 0, 2) / 2                                             # worn arrises: lighter
+    concave = np.clip(lap - .8, 0, 2) / 2                                             # grime in hollows
+    grit = gn(n, 1.2, sd + 12)
+    dark = np.clip(gn(n, .9, sd + 14) - 1.9, 0, 1.5) * (gn(n, 30, sd + 15) > -.5)        # mineral speckle
+    lite = np.clip(gn(n, .8, sd + 16) - 2.1, 0, 1.5)                                     # calcite crystals
+    dh = (grain * .010 + mott * .006 - pores * .06 - tool * .025 - vein * .006) * k * face \
+        + grit * .012 * (1 - face)
     h = h + dh
-    lum = 1 + (grain * .07 + grain2 * .03 - tool * .04) * k * face - vugs * .3 * k * face \
-        - speck_d * .05 * k + speck_l * .04 * k * face + (grit - .5) * .2 * (1 - face)
-    return rgb * lum[..., None], h, f
+    lum = 1 + (mott * .075 + grain * .09 - tool * .05 + vein * .08 - dark * .28 + lite * .18) * k * face \
+        - pores * .45 * k * face + convex * .10 * k - concave * .16 * k + grit * .08 * (1 - face)
+    warm = gn(n, 64, sd + 13) * .025 * k                                              # warm / cool drift
+    out = rgb * lum[..., None]
+    out[..., 0] *= 1 + warm; out[..., 2] *= 1 - warm
+    return out, h, f
 
 
 def save(name, rgb, h, strength):
@@ -178,7 +191,7 @@ def stone_field(ids, table, warp, joint, bevel, seed):
     t = table[wid]
     surf = noise(n, 16, seed + 5) * .3 + noise(n, 128, seed + 6, oct=3) * .2
     h = prof * (0.7 + (t[..., 0] - .5) * .2 + surf)
-    pits = (noise(n, 96, seed + 7, oct=2) > .8) * .2
+    pits = np.clip((noise(n, 96, seed + 7, oct=2) - .78) * 12, 0, 1) * .2      # soft-edged pits
     # short, sparse fissures: thin noise isolines gated by a patchy mask so they never close into loops
     # (no painted fissures: cracks are cut into the geometry per stone - see kitlib.crack_cutters)
     h = h - pits * prof * .6
@@ -213,8 +226,7 @@ def masonry():
     col = stone_color((134, 131, 116), .34, n, h, prof, t[wid], 31)
     cav = np.clip(1 - blur(h, 5) * 1.5, 0, 1)
     col = mix(col, cav * .35 + streaks(n, 32) * .22, (70, 66, 52))
-    speck = (noise(n, 256, 36, oct=1) > .7) * .25
-    col *= (1 - speck * .5 + (noise(n, 128, 37, oct=2) - .5) * .25)[..., None]
+    col *= (1 + (noise(n, 128, 37, oct=2) - .5) * .18)[..., None]
     moss = np.clip((noise(n, 5, 34) - .55) * 4, 0, 1) * np.clip(1.3 - prof * 1.3, 0, 1) * .8
     col = mix(col, moss, (72, 90, 42))
     col *= np.clip(blur(h, 2.5) * 1.3, .4, 1)[..., None]

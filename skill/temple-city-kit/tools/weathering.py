@@ -179,6 +179,8 @@ CLUSTERS = {}
 
 
 def buf(kind, mat, p):
+    if kind == "MX" and MCLS[0] == "o":
+        kind = "MXo"
     key = (kind, int(math.floor(p[0] / (a.cluster * C))), int(math.floor(p[1] / (a.cluster * C))))
     return CLUSTERS.setdefault(key, {}).setdefault(mat, Buf())
 
@@ -436,6 +438,24 @@ def chance(x):
     return rng.random() < x
 
 
+# Moss is built past the authored amount, so the viewer's Moss slider can run from bare stone
+# (0) through the authored look (MOSS_AT) to overgrown (1). A geometry-moss roll that passes at
+# the authored chance makes an authored patch ("MX" files); one that passes only at MOSS_OVER x
+# the chance makes an extra patch ("MXo" files), shown only above MOSS_AT.
+MOSS_OVER = float(SPEC.get("moss_over", 2.5))
+MOSS_AT = float(SPEC.get("moss_authored_at", .35))
+MCLS = ["a"]
+
+
+def mchance(x):
+    r = rng.random()
+    if r < x:
+        MCLS[0] = "a"; return True
+    if r < x * MOSS_OVER:
+        MCLS[0] = "o"; return True
+    return False
+
+
 spaced = {}
 
 
@@ -506,7 +526,7 @@ for s in S:
             decal(p, n, "soot", rng.uniform(70, 140), rng.uniform(90, 200), .75, align="bottom", up_dir=UP); bump("soot")
     # --- moss geometry
     mL = L * (.35 + .9 * wet)
-    if vertical and s["floor"] < 10 and chance(.8 * mL * LAY["moss_corner"]) and free("corner", p, 90):
+    if vertical and s["floor"] < 10 and mchance(.8 * mL * LAY["moss_corner"]) and free("corner", p, 90):
         along = n.cross(UP).normalized()
         fl = ray(p + n * 4, DOWN, 30)
         if fl[0] is not None:
@@ -529,7 +549,7 @@ for s in S:
         for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
             h = ray(p + n * 3, Vector(d), 22)
             if h[0] is not None and abs(h[1].z) < .3:
-                if chance(.75 * mL * LAY["moss_corner"]) and free("corner", p, 90):
+                if mchance(.75 * mL * LAY["moss_corner"]) and free("corner", p, 90):
                     wn = h[1]                                   # wall normal (points back at us)
                     along = wn.cross(UP).normalized()
                     wdt = rng.uniform(2.5, 3.5 + 3.5 * mL)
@@ -558,10 +578,10 @@ for s in S:
             q = p + Vector(d) * 18
             if ray(q + n * 2, DOWN, 8)[0] is None:
                 edge = True; break
-        if (edge or s["shelter"] < 400) and chance(.18 * mL * LAY["moss_mat"]) and free("mat", p, 150):
+        if (edge or s["shelter"] < 400) and mchance(.18 * mL * LAY["moss_mat"]) and free("mat", p, 150):
             moss_mat(p, n, rng.uniform(18, 30 + 40 * mL), rng.uniform(1.5, 2.5 + 2.5 * mL), moss_tint(s)); bump("moss_mat")
     # mortar-joint moss on wet faces of jointed materials
-    if s["mat"] in jointmap.JOINT_MATS and wet > .35 and chance(.22 * mL * LAY["moss_joint"]) and free("joint", p, 96):
+    if s["mat"] in jointmap.JOINT_MATS and wet > .35 and mchance(.22 * mL * LAY["moss_joint"]) and free("joint", p, 96):
         r = LAYOUT[s["ref"]]
         R, t = xform(r)
         lp = np.linalg.solve(R, np.array(p) - t); ln = np.linalg.solve(R, np.array(n)); ln /= np.linalg.norm(ln)
@@ -609,7 +629,7 @@ for i, r in enumerate(LAYOUT):
         if not exposed(pw[0], nw):
             continue
         wet = min(1, .45 * max(0, nw.dot(WET)) + .35 + (fbm(pw[0], 1.5 * C, 11) - .5) * .5)
-        if chance(.7 * L * (.4 + wet) * LAY["moss_crack"]):
+        if mchance(.7 * L * (.4 + wet) * LAY["moss_crack"]):
             pts, ns = [], []
             for k in range(len(pw) - 1):
                 for j in range(3):
@@ -623,7 +643,7 @@ for i, r in enumerate(LAYOUT):
     for ch in fe.get("chips", []):
         pw = Vector(R @ np.array(ch[:3]) + t); nw = Vector(R @ np.array(ch[3:])).normalized()
         L = level_at(pw, i)
-        if chance(.06 * L * LAY["moss_chip"]) and exposed(pw, nw):
+        if mchance(.06 * L * LAY["moss_chip"]) and exposed(pw, nw):
             h = ray(pw + nw * 6, -nw, 14)
             if h[0] is not None:
                 s = {"wet": .6, "sun": max(0, nw.dot(SUN))}
@@ -632,6 +652,9 @@ print("placed:", json.dumps(cnt), flush=True)
 
 
 os.makedirs(a.out, exist_ok=True)
+for f_ in os.listdir(a.out):                 # clusters of an earlier run would linger in exports
+    if f_.startswith(("WX_", "MX")) and f_.endswith((".gltf.json", ".glb", ".fbx", ".obj", ".mtl")):
+        os.remove(os.path.join(a.out, f_))
 index = []
 tot = 0
 for (kind, i, j), mats in sorted(CLUSTERS.items()):
@@ -640,7 +663,7 @@ for (kind, i, j), mats in sorted(CLUSTERS.items()):
     if n_:
         index.append({"file": name + ".gltf.json", "kind": kind, "tris": n_})
         tot += n_
-json.dump({"spec": os.path.basename(a.spec), "counts": cnt, "files": index, "tris": tot},
+json.dump({"spec": os.path.basename(a.spec), "moss_authored_at": MOSS_AT, "counts": cnt, "files": index, "tris": tot},
           open(os.path.join(a.out, "weathering.json"), "w"), indent=1)
 print(f"wrote {len(index)} cluster files, {tot} tris", flush=True)
 

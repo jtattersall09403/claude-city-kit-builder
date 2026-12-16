@@ -65,10 +65,16 @@ The other keys:
 - `gain` holds the two master knobs, `{"wear": 1, "moss": 1}`: 0 none, 1 as authored, 2 double.
   `wear` scales every discolouration layer, `moss` every moss layer. The command-line
   `--wear` / `--moss` (also on `build.py`) override them, so a rebuild at another amount
-  needs no spec edit: `build.py <place> --steps weather --moss 1.5`. To find the value first,
-  use the viewer's Weathering and Moss sliders. They thin whole stains and moss patches live
-  (0–100%; Weathering up to 150% for darker stains), and `wear=` / `moss=` set them from the
-  URL.
+  needs no spec edit: `build.py <place> --steps weather --moss 1.5`.
+- `moss_over` (default 2.5) and `moss_authored_at` (default 0.35) build moss past the authored
+  look. Each geometry-moss roll that passes at the authored chance makes an authored patch
+  (`MX_` files); one that passes only at `moss_over` times the chance makes an extra patch
+  (`MXo_` files). `weathering.json` records `moss_authored_at`, where the viewer's Moss slider
+  starts. Below it the slider thins the authored patches; above it the extras grow in and a
+  directional moss shader spreads over tops, ledges and shaded faces until every surface is
+  covered at 100%. In the game that layer is the STAT's directional material (MATO).
+- The Weathering slider thins whole stains live (0–100%) and darkens them up to 150%;
+  `wear=` / `moss=` set the sliders from the URL.
 
 ## What it makes
 

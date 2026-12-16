@@ -16,9 +16,15 @@ python3 tools/make_dds.py assets/textures <Data>/textures/<modname> --prefix <mo
 - Albedo → BC1. Alpha maps (decals, moss, plants) → BC3.
 - Normal maps → BC3 `_n.dds`, with the specular mask in alpha (stone is low).
 - Full mip chains.
-- Stone maps are 2048 px per cell. Keep them at 2K: they are shared by every piece.
-- Height maps (`_h`) are build inputs only and are not shipped. The carving and pillowing they
+- Stone maps are 2048 px per cell; the carved, weathering and plant atlases 4096. Keep them at
+  that size: each is shared by every piece that uses it, so a few large maps cost less than
+  many small ones.
+- Height maps (`_h`) are build inputs only and are not shipped. The carving and wear they
   drive are already in the geometry.
+- Moss above the authored amount: give the kit's STAT records a directional material (MATO)
+  using the moss maps (`<mod>_moss.dds`), so moss is projected on upward faces; its amount
+  plays the part of the viewer's directional moss. Ship the `MXo_` moss clusters with it
+  (`assemble.py --moss=<amount>`).
 
 ## 2. Kit pieces → NIF
 

@@ -1,7 +1,11 @@
 """Assemble the place in Blender from kit.blend + layout.json (linked duplicates), and write
 placements.csv for the Creation Kit.
 
-    python3 assemble.py <kit_dir> <layout.json> <out_dir>
+    python3 assemble.py <kit_dir> <layout.json> <out_dir> [--plants=0.3] [--moss=0.35]
+
+--plants / --moss: the amounts to ship, on the viewer sliders' 0-1 scale (default: the authored
+amounts recorded in plants.json / weathering.json). Plant refs with rank k >= plants are left
+out; the extra moss clusters (MXo_) are shipped only when moss is above the authored amount.
 
 placements.csv: one row per reference, in Skyrim WORLD units:
     ref, model, pos_x, pos_y, pos_z, rot_z_deg_ccw, ck_rot_z (clockwise, as the CK wants), scale
@@ -13,7 +17,10 @@ With terrain (<layout dir>/terrain_site.json, written by citylib), local coordin
 into world ones with the site transform (x, y, rot, datum); without it, local = world.
 """
 import bpy, json, math, csv, os, sys
-kit, lay, out = (os.path.abspath(x) for x in sys.argv[-3:])
+OPT = dict(a_.lstrip("-").split("=", 1) for a_ in sys.argv if a_.startswith(("--plants=", "--moss=")))
+POS = [a_ for a_ in sys.argv[sys.argv.index("--") + 1:] if not a_.startswith("--")] if "--" in sys.argv \
+    else [a_ for a_ in sys.argv[1:] if not a_.startswith("--")]
+kit, lay, out = (os.path.abspath(x) for x in POS[-3:])
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=os.path.join(kit, "kit.blend"))
 layout = json.load(open(lay))
@@ -46,9 +53,20 @@ def world(r):
 
 rows = [(r["p"], r) for r in layout]
 pl = os.path.join(here, "plants", "plants_layout.json")
+def _authored(path, key, dflt):
+    try:
+        return json.load(open(path)).get(key, dflt)
+    except (OSError, ValueError):
+        return dflt
+
+
+P_AMT = float(OPT.get("plants", _authored(os.path.join(here, "plants", "plants.json"), "authored_at", 1.0)))
+M_AT = _authored(os.path.join(here, "weather", "weathering.json"), "moss_authored_at", 1.0)
+M_AMT = float(OPT.get("moss", M_AT))
 if os.path.exists(pl):
-    rows += [(r["p"], r) for r in json.load(open(pl))]
-for d, pre in ((os.path.join(here, "weather"), ("WX_", "MX_")), (os.path.join(here, "plants"), ("IV_",))):
+    rows += [(r["p"], r) for r in json.load(open(pl)) if r.get("k", 0) < P_AMT]
+for d, pre in ((os.path.join(here, "weather"), ("WX_", "MX_") + (("MXo_",) if M_AMT > M_AT else ())),
+               (os.path.join(here, "plants"), ("IV_",))):
     if os.path.isdir(d):
         rows += [(f.split(".")[0], {"x": 0, "y": 0, "z": 0, "r": 0, "s": 1}) for f in sorted(os.listdir(d))
                  if f.startswith(pre) and f.endswith(".gltf.json")]

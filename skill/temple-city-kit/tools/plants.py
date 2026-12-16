@@ -42,6 +42,9 @@ ap.add_argument("--ivy", choices=("lib", "lush", "game"), default="lib",
 ap.add_argument("--amount", default="",
                 help="density gains, e.g. 'all=1.2,drape=.5,climb=1,wrap=1,cover=1,scatter=1' (overrides spec 'amount')")
 ap.add_argument("--ground", default="", help="terrain_local.npz from terrain_export.py (default: flat z=0)")
+ap.add_argument("--overgrow", type=float, default=None,
+                help="0 = authored dressing only; 1 (default) = also every ledge, wall, top, column and wall foot, "
+                     "ranked so the viewer slider grows the jungle in (overrides spec 'overgrow.on')")
 a = ap.parse_args()
 
 from scenekit import Scene, Buf, write_gltf, gltf_to_fbx, UP, DOWN, C  # noqa: E402
@@ -258,6 +261,9 @@ LIB_DESC = {"PL_Fern": "Ground fern clump ~60u, 12-17 arching fronds",
             "PL_Shrub": "Broadleaf shrub ~1.5 m, ellipsoid crown of leaf sprays"}
 
 os.makedirs(os.path.join(a.out, "lib"), exist_ok=True)
+for f_ in os.listdir(a.out):                 # ivy clusters of an earlier run would linger in exports
+    if f_.startswith("IV_"):
+        os.remove(os.path.join(a.out, f_))
 stats = {}
 for name, fn in LIB.items():
     rng.seed(hash(name) % 1000)
@@ -674,7 +680,10 @@ def lib_drape(o):
             continue
         fits = [k for k, m in IVY_LIB.items() if m["kind"] == "drape" and m["drop"] <= drop + 12]
         if not fits:                       # ledge too close above the next surface for any curtain
-            bump("drape_no_room"); NOROOM.append((o.get("seed"), round(drop))); continue
+            bump("drape_no_room")
+            if not o.get("og"):            # overgrowth ledges without room are skipped silently
+                NOROOM.append((o.get("seed"), round(drop)))
+            continue
         want = [k for k in fits if float(IVY_LIB[k]["len"].split("-")[0]) < hi
                 and float(IVY_LIB[k]["len"].split("-")[1]) > lo] or [max(fits, key=lambda k: IVY_LIB[k]["drop"])]
         ref(rng.choice(want), anc, yaw(out) + rng.uniform(-4, 4), rng.uniform(.92, 1.08))
@@ -753,6 +762,71 @@ for o in SPEC["ops"]:
         if o["op"] == "drape" and g < 1 and rng.random() > g:
             continue                                  # fewer curtains, not just thinner ones
     OPS[o["op"]](o)
+# ------------------------------------------------------------------ overgrowth (the 100% end of the slider)
+# Every authored ref gets a rank k in [0, A); then, unless switched off, an automatic pass dresses
+# every exposed ledge (drape), terrace and house wall (climb), top (cover), column (wrap) and wall
+# foot (scatter), each ranked in [A, 1] by how soon the jungle would take it: wet north faces, low
+# and shaded places and a large-scale noise first. The viewer shows the refs with k < slider, so
+# slider = A is the authored look and 100% is the place completely overgrown.
+OG = dict({"on": 1, "authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1},
+          **SPEC.get("overgrow", {}))
+if a.overgrow is not None:
+    OG["on"] = a.overgrow
+A_AT = OG["authored_at"] if OG["on"] else 1.0
+for r_ in REFS:
+    r_["k"] = round(rng.uniform(0, A_AT), 4)
+n_auth = len(REFS)
+if OG["on"]:
+    W = SPEC.get("overgrow_wet_dir", [0, 1])
+    ph = [rng.uniform(0, 6.283) for _ in range(6)]
+
+    def wild(x, y, nx=0.0, ny=0.0, z=0.0):
+        """How soon the jungle takes this spot: 0 first .. 1 last."""
+        u, v = x / (C * 7), y / (C * 7)
+        nz = (math.sin(u * 1.7 + ph[0]) + math.sin(v * 1.3 + ph[1]) + math.sin((u + v) * 2.3 + ph[2])
+              + .5 * math.sin(u * 4.1 + ph[3]) + .5 * math.sin(v * 3.7 + ph[4])) / 4 * .5 + .5
+        wet = (nx * W[0] + ny * W[1]) * .5 + .5
+        return .55 * (1 - nz) + .25 * (1 - wet) + .2 * min(1, max(0, z / (C * 6))) + rng.uniform(0, .12)
+
+    cand = []                                   # (score, op dict)
+    OUTS = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}
+    for r_ in LAYOUT:
+        p_, x, y, z, sc = r_["p"], r_["x"] / C, r_["y"] / C, r_["z"] / C, r_.get("s", 1)
+        if p_.startswith("MK_Platform_") and sc == 1:
+            sides = p_.split("_")[2]
+            top = z + 1
+            for ch in sides:
+                if ch == "T":
+                    if OG["cover"]:
+                        cand.append((wild(x * C, y * C, 0, 0, top * C), {"op": "cover", "box": [x - .5, y - .5, top - .2, x + .5, y + .5, top + .3], "density": 6}))
+                    continue
+                ox, oy = OUTS[ch]
+                if "T" in sides and OG["drape"]:
+                    e = (x + ox * .5, y + oy * .5)
+                    cand.append((wild(e[0] * C, e[1] * C, ox, oy, top * C), {"op": "drape", "og": 1, "from": [e[0] - oy * .45, e[1] - ox * .45, top], "to": [e[0] + oy * .45, e[1] + ox * .45, top],
+                                 "out": [ox, oy], "length": [.4, 2.5], "density": 16}))
+                if z <= .05 and OG["climb"]:
+                    cand.append((wild(x * C, y * C, ox, oy, 0) * .9, {"op": "climb", "at": [x + ox * .75, y + oy * .75], "z": "ground", "face": [ox, oy], "height": 2.4, "stems": 5, "spread": .8}))
+        elif p_ in ("MK_Wall",) and OG["climb"]:
+            t = math.radians(r_.get("r", 0)); ox, oy = round(math.sin(t), 3), round(-math.cos(t), 3)
+            cand.append((wild(x * C, y * C, ox, oy, z * C), {"op": "climb", "at": [x + ox * .35, y + oy * .35], "z": z, "face": [ox, oy], "height": 1.6, "stems": 5, "spread": .8}))
+            if OG["scatter"]:
+                cand.append((wild(x * C, y * C, ox, oy, z * C) + .05, {"op": "scatter", "box": [x + ox * .1 - .45, y + oy * .1 - .45, z - .3, x + ox * .5 + .45, y + oy * .5 + .45, z + .4],
+                             "where": "any", "count": 3, "plants": {"PL_Fern": 4, "PL_GrassTuft": 3, "PL_Palmetto": 1, "PL_Shrub": .5}}))
+        elif p_ == "MK_Roof" and OG["cover"]:
+            cand.append((wild(x * C, y * C, 0, 0, z * C) + .1, {"op": "cover", "box": [x - .5, y - .5, z, x + .5, y + .5, z + .6], "density": 6}))
+        elif p_ == "MK_Column" and OG["wrap"]:
+            cand.append((wild(x * C, y * C, 0, 0, z * C), {"op": "wrap", "at": [x, y], "z": z, "height": 1.0}))
+        elif p_.startswith("MK_Riprap") and OG["scatter"]:
+            cand.append((wild(x * C, y * C, 0, 0, 0), {"op": "scatter", "box": [x - .6, y - .9, -.3, x + .6, y + .1, .5], "where": "ground", "count": 4,
+                         "plants": {"PL_Fern": 3, "PL_Palmetto": 2, "PL_Shrub": 1, "PL_GrassTuft": 2, "PL_PalmYoung": .3}}))
+    cand.sort(key=lambda t: t[0])
+    for i, (_, o) in enumerate(cand):
+        k0 = len(REFS)
+        OPS[o["op"]](o)
+        for r_ in REFS[k0:]:
+            r_["k"] = round(A_AT + (1 - A_AT) * (i + rng.random()) / len(cand), 4)
+    bump("overgrow_ops", len(cand)); bump("overgrow_refs", len(REFS) - n_auth)
 print("dressing:", json.dumps(cnt), flush=True)
 if a.ivy == "lib" and NOROOM:
     print("drapes skipped (seed, drop u):", NOROOM, flush=True)
@@ -768,5 +842,5 @@ for (i, j), mats in sorted(CLUSTERS.items()):
 json.dump(REFS, open(os.path.join(a.out, "plants_layout.json"), "w"), separators=(",", ":"))
 json.dump({"lib": {k: {"tris": v, "desc": LIB_DESC[k], **IVY_LIB.get(k, {})} for k, v in stats.items()},
            "ivy_mode": a.ivy, "ivy": index, "ivy_tris": tot,
-           "refs": len(REFS), "counts": cnt}, open(os.path.join(a.out, "plants.json"), "w"), indent=1)
+           "refs": len(REFS), "counts": cnt, "authored_at": A_AT}, open(os.path.join(a.out, "plants.json"), "w"), indent=1)
 print(f"ivy: {len(index)} clusters, {tot} tris; {len(REFS)} plant refs", flush=True)

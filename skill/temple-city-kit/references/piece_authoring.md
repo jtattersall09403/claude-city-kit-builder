@@ -121,13 +121,25 @@ Wear is set per piece in `register(..., weather=dict(...))`:
 | `seed` | variation; every piece gets its own |
 
 The finishing pipeline (`kitlib` docstring) then:
-- bevels arrises;
+- bevels arrises: 2.5 u in 3 segments everywhere, and a wide 7 u round on monoliths (gate
+  piers, lintels), which are single dressed stones;
 - cuts everything in one exact boolean;
-- re-triangulates flat stone regions evenly (constrained Delaunay), so displaced faces never
-  crease along boolean slivers;
-- **pillows** stone faces from each material's blurred height map, so blocks dome and arrises
-  roll off;
-- smooth-shades with sharp edges above 35° and area-weighted normals.
+- culls buried sides of a variant, including joint and chip walls just under a buried face;
+- re-triangulates flat stone regions evenly (constrained Delaunay on a 16 u grid), so displaced
+  faces never crease along boolean slivers;
+- **wears every stone**. Jointed materials (masonry, paving, roof caps) roll off toward their
+  joints: a quarter-round about 3 u deep over 4–8 u, its width ragged along the arris and
+  different for each stone, plus a broad 1–1.6 u undulation. Triangles go where the profile
+  bends (error tolerance `pillow_tol`, default 0.45 u). Unjointed stone (monolith, rubble) gets
+  the broad undulation on the even grid only;
+- treats curved and sloped stone (ring walls, balustrade slopes) the same way: split evenly to
+  10 u and pushed in along the smooth normal by the profile read at the piece's own UVs;
+- leaves undersides flat (never seen);
+- smooth-shades with sharp edges above 35° and area-weighted normals, then gives every worn
+  stone face the height field's own smooth normal. Mesh facets never crease the shading, so a
+  block reads as worn stone, not as crumpled paper or a machined box.
+
+Per piece, `weather=dict(pillow_tol=..., pillow_lmin=...)` coarsens or refines the wear.
 
 ## 6. Collision
 
@@ -159,13 +171,18 @@ Budgets (full detail; Skyrim SE equivalent pieces on a mid GPU with community sh
 
 | Piece | Tris |
 |---|---|
-| wall bay | 15–20k |
-| doorway frame | 18–27k |
-| stair flight | ~35k |
-| platform variants | 10–30k |
+| wall bay | ~20k |
+| doorway frame | 22–33k |
+| stair flight | ~43k |
+| platform variants | 11–35k (by exposed sides) |
+| ring tier | ~18k |
 | carved door leaf | ~14k |
-| parapet, post, roof rim, riprap strip | 3.5–5k |
-| town gate | ~55k |
+| parapet, post, roof rim, riprap strip | 3–10k |
+| town gate | ~50k |
+
+A whole place: about 18k per ref on average (the jungle city: ~1,400 refs, ~25M tris before
+plants). Skyrim draws only what is in view, and most refs are platform blocks with one or two
+sides showing.
 
 LODs are the plain unions (`_LOD`, tens to hundreds of tris). If a piece is far over, lower
 carved density or simplify its blockout before touching the stone finish.

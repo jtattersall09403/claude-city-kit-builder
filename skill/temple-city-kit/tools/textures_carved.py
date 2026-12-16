@@ -16,7 +16,7 @@ kitlib displaces the face by the height map (carved_h.png), so the carving is re
     panel    square glyph panel (spare: spandrels, pier faces)
 
 Everything is drawn as a height field (0 = deepest recess, 1 = original surface) in each
-region's real proportions (10 px per unit, supersampled) and fitted into the atlas.
+region's real proportions (20 px per unit, supersampled) and fitted into the atlas.
     python3 textures_carved.py <texdir>
 """
 import math, os, sys
@@ -27,14 +27,14 @@ from scipy import ndimage
 sys.argv = sys.argv[:2]
 import textures_stone as ts                          # shared helpers, grade, save (writes into OUT)
 
-N = 2048                                              # base = shipped resolution (no upsample)
+N = 4096                                              # base = shipped resolution (no upsample): ~20 px/u on the door
 # region: (u0, v0, u1, v1) in UV (v up); SIZE = the face it is fitted to, in units
 ATLAS = {"door": (0, 0, .5, .875), "jamb": (.5, 0, .5625, .875), "pier": (.5625, 0, .75, .875),
          "lintel": (0, .875, .5, 1), "glintel": (.5, .875, .75, 1), "boss": (.75, .875, .875, 1),
          "gboss": (.75, .6875, 1, .875), "tymp": (.75, .4375, 1, .6875), "panel": (.75, 0, 1, .25)}
 SIZE = {"door": (100, 154), "jamb": (22, 156), "pier": (96, 288), "lintel": (184, 36), "glintel": (160, 64),
         "boss": (44, 28), "gboss": (160, 64), "tymp": (84, 48), "panel": (64, 64)}
-PX = 10                                               # drawing px per unit (then fitted)
+PX = 20                                               # drawing px per unit (then fitted)
 
 # relief levels
 FIELD, BAND, FIG, FAR, RIM, INC = 70, 150, 205, 175, 245, 120
@@ -393,7 +393,7 @@ def main():
     h = hh + (noise(n, 24, 301) - .5) * .05 + (noise(n, 160, 302, oct=2) - .5) * .03
     # worn carving: softened arrises and broken edges on the raised parts
     wear = (noise(n, 48, 303, oct=3) > .7) * (hh > .6) * .12
-    h = h - ndimage.gaussian_filter(wear, 1.5)
+    h = h - ndimage.gaussian_filter(wear, 3)
     stone = np.array([132, 128, 114], float)[None, None] * (0.84 + .24 * noise(n, 14, 304))[..., None]
     stone *= (0.68 + .42 * hh)[..., None]
     rec = np.clip(.62 - hh, 0, 1) * 2.2                         # recesses
@@ -402,9 +402,9 @@ def main():
     pick = noise(n, 10, 306) > .5
     paint = np.where(pick[..., None], ochre, teal) * (.85 + .2 * noise(n, 32, 307))[..., None]
     col = stone * (1 - paint_keep[..., None]) + paint * paint_keep[..., None]
-    grime = np.clip(rec, 0, 1) * .45 + np.clip(.5 - ts.blur(h, 5), 0, 1) * .2
+    grime = np.clip(rec, 0, 1) * .45 + np.clip(.5 - ts.blur(h, 10), 0, 1) * .2
     col = ts.mix(col, np.clip(grime, 0, 1), (62, 60, 50))
-    ts.save("carved", col, np.clip(h, 0, 1), 5.0)
+    ts.save("carved", col, np.clip(h, 0, 1), 10.0)
     import json
     json.dump({"atlas": ATLAS, "size": SIZE}, open(os.path.join(ts.OUT, "carved_atlas.json"), "w"), indent=1)
     print("carved ok")

@@ -3,9 +3,9 @@
     python3 textures_weather.py <out_dir>
 
 Writes:
-  weather_atlas.png / _n.png  RGBA 2048, 4x4 slots of 512 (see SLOTS) - alpha-blended decals
-  moss.png / _n.png           RGBA 1024 tileable moss surface (alpha = density, for fringe edges)
-  moss_fringe.png / _n.png    RGBA 1024x512 strip of moss fibre tufts for silhouette cards
+  weather_atlas.png / _n.png  RGBA 4096, 4x4 slots of 1024 (see SLOTS) - alpha-blended decals
+  moss.png / _n.png           RGBA 2048 tileable moss surface (alpha = density, for fringe edges)
+  moss_fringe.png / _n.png    RGBA 2048x1024 strip of moss fibre tufts for silhouette cards
 Colour choices (sRGB):
   moss  deep olive (59,74,31) in shade/wet; mid (86,104,42); sunlit yellow-green (122,138,46);
         dry/brown tips (138,122,70); sporophyte specks (120,70,40)
@@ -15,13 +15,15 @@ Colour choices (sRGB):
         calcite (220,218,205)
 """
 import json, os, sys
+import math
 import numpy as np
 from PIL import Image
 from scipy import ndimage
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "textures"
 os.makedirs(OUT, exist_ok=True)
-S = 512
+K = 2                                 # resolution factor over the 512-px-slot design
+S = 512 * K
 
 SLOTS = ["drip", "drip_algal", "blotch", "algae", "lichen_orange", "lichen_white", "lichen_green",
          "damp", "soot", "calcite", "bleach", "moss_film", "wash", "", "", ""]
@@ -49,7 +51,7 @@ def n01(a):
 
 
 def blur(a, s, wrap=False):
-    return ndimage.gaussian_filter(a, s, mode="wrap" if wrap else "nearest")
+    return ndimage.gaussian_filter(a, s * K, mode="wrap" if wrap else "nearest")
 
 
 def radial_fade(n, soft=.35, seed=0):
@@ -59,6 +61,7 @@ def radial_fade(n, soft=.35, seed=0):
 
 
 def edge_fade(n, px=24):
+    px *= K
     yy, xx = np.mgrid[0:n, 0:n]
     d = np.minimum(np.minimum(xx, n - 1 - xx), np.minimum(yy, n - 1 - yy))
     return np.clip(d / px, 0, 1)
@@ -72,7 +75,7 @@ def colonies(n, count, rmin, rmax, seed, lobed=True):
     ang_noise = noise(n, 24, seed + 1, oct=3)
     for _ in range(count):
         cx, cy = r.uniform(.1, .9) * n, r.uniform(.1, .9) * n
-        rad = r.uniform(rmin, rmax)
+        rad = r.uniform(rmin, rmax) * K
         d = np.hypot(xx - cx, yy - cy)
         th = np.arctan2(yy - cy, xx - cx)
         lob = 1 + (.18 * np.sin(th * r.integers(7, 13) + r.uniform(0, 6)) if lobed else 0) + (ang_noise - .5) * .3
@@ -86,7 +89,7 @@ def colonies(n, count, rmin, rmax, seed, lobed=True):
 
 def slot_drip(n, seed, col):
     x = noise(n, 22, seed, oct=3, m=n)
-    streak = ndimage.uniform_filter1d(noise(n, 40, seed + 1, oct=2), 160, axis=0, mode="nearest")
+    streak = ndimage.uniform_filter1d(noise(n, 40, seed + 1, oct=2), 160 * K, axis=0, mode="nearest")
     lines = np.clip((streak - .48) * 6, 0, 1) * np.clip((x - .3) * 3, 0, 1)
     yy = np.mgrid[0:n, 0:n][0] / n
     length = .45 + .55 * noise(n, 9, seed + 2, oct=2)        # each run stops at its own length
@@ -123,7 +126,7 @@ def slot_wash(n, seed, col):
     """Large-scale weathering wash for whole wall faces: rain-darkened streaky field that is
     strongest near the top and patchy everywhere, with very soft edges (breaks tiling)."""
     yy = np.mgrid[0:n, 0:n][0] / n
-    st = ndimage.uniform_filter1d(noise(n, 24, seed, oct=3), 120, axis=0, mode="nearest")
+    st = ndimage.uniform_filter1d(noise(n, 24, seed, oct=3), 120 * K, axis=0, mode="nearest")
     big = noise(n, 4, seed + 1, oct=4)
     a = np.clip((st - .35) * 2.2, 0, 1) * (.55 + .45 * np.clip(1.2 - yy, 0, 1)) * np.clip((big - .25) * 2, 0, 1)
     a = blur(a, 3) * edge_fade(n, 90) * .75
@@ -195,20 +198,31 @@ def atlas():
         A[r * S:(r + 1) * S, c * S:(c + 1) * S, 3] = a * 255
         Hh[r * S:(r + 1) * S, c * S:(c + 1) * S] = h
     Image.fromarray(np.clip(A, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, "weather_atlas.png"))
-    Image.fromarray(normal_from_h(Hh, 6)).save(os.path.join(OUT, "weather_atlas_n.png"))
+    Image.fromarray(normal_from_h(Hh, 6 * K)).save(os.path.join(OUT, "weather_atlas_n.png"))
     json.dump({"grid": 4, "slots": SLOTS}, open(os.path.join(OUT, "weather_atlas.json"), "w"), indent=1)
 
 
 def moss_surface():
-    n = 1024
+    n = 1024 * K
     yy, xx = np.mgrid[0:n, 0:n].astype(float)
     # cushions: soft cellular clumps
-    clump = n01(noise(n, 22, 31, oct=4))
+    clump = n01(noise(n, 22, 31, oct=4) * .5 + noise(n, 64, 38, oct=3) * .5)
     cush = n01(blur(clump, 3, True))
     # fibres: many short oriented strokes = anisotropic high-frequency noise
-    f1 = ndimage.uniform_filter1d(noise(n, 220, 32, oct=1), 9, axis=0, mode="wrap")
-    f2 = ndimage.uniform_filter1d(noise(n, 220, 33, oct=1), 9, axis=1, mode="wrap")
-    fib = n01(np.where(noise(n, 30, 34, oct=2) > .5, f1, f2))
+    # fibres: short fronds as line integrals of white noise along 4 directions, the direction
+    # drifting patch to patch (periodic shifts keep it tileable; no lattice, no blur smear)
+    wn = np.random.default_rng(32).standard_normal((n, n))
+    reg = noise(n, 30, 34, oct=2) * 4
+    fib = np.zeros((n, n)); wsum = np.zeros((n, n))
+    for i, ang in enumerate((0, .785, 1.571, 2.356)):
+        acc = np.zeros((n, n)); L = 3 * K
+        for t in range(-L, L + 1):
+            acc += np.roll(wn, (int(round(t * math.sin(ang))), int(round(t * math.cos(ang)))), (0, 1))
+        acc = ndimage.gaussian_filter(acc, .7, mode="wrap")
+        w = np.clip(1 - np.abs(((reg - i + 2) % 4) - 2), 0, 1) ** 2 + 1e-3
+        fib += acc * w; wsum += w
+    fib = n01(fib / wsum)
+    tips = np.clip((ndimage.gaussian_filter(np.random.default_rng(37).standard_normal((n, n)), .8 * K, mode="wrap") * 2.5 - 2.2), 0, 1)
     h = cush * .6 + fib * .4
     pal = np.array([[59, 74, 31], [86, 104, 42], [122, 138, 46]], float)
     t = np.clip(h * 1.15 - .05, 0, 1)
@@ -219,23 +233,25 @@ def moss_surface():
     rgb = rgb * (1 - dry[..., None] * .7) + np.array([138, 122, 70]) * dry[..., None] * .7
     spores = (noise(n, 300, 36, oct=1) > .8) & (fib > .7)
     rgb[spores] = rgb[spores] * .4 + np.array([120, 70, 40]) * .6
-    rgb *= (0.7 + .45 * blur(h, 1.5, True))[..., None]          # crevice darkening between fronds
+    rgb *= (0.62 + .5 * blur(h, .5, True))[..., None]           # crevice darkening between fronds
+    tip = tips * (cush > .45)
+    rgb = rgb * (1 - tip[..., None] * .6) + np.array([150, 160, 60]) * tip[..., None] * .6   # sunlit frond tips
     a = np.clip((cush - .18) * 4 + fib * .6, 0, 1)                # used only where edges fade out
     Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8), "RGBA").save(
         os.path.join(OUT, "moss.png"))
-    Image.fromarray(normal_from_h(blur(h, .8, True), 14)).save(os.path.join(OUT, "moss_n.png"))
+    Image.fromarray(normal_from_h(blur(h, .4, True), 14 * K)).save(os.path.join(OUT, "moss_n.png"))
 
 
 def moss_fringe():
     """Silhouette strip for moss edges: a bumpy cushion outline built from short, dense,
     curling fibres (moss is ~0.5-3 cm tall: the strip's 512 px = ~6 units of height)."""
-    w, hgt = 1024, 512
+    w, hgt = 1024 * K, 512 * K
     r = np.random.default_rng(41)
     yy, xx = np.mgrid[0:hgt, 0:w].astype(float)
     # cushion profile: sum of bumps, periodic in x
     prof = np.zeros(w)
     for _ in range(26):
-        c, wd, ht = r.uniform(0, w), r.uniform(25, 80), r.uniform(.35, .85)
+        c, wd, ht = r.uniform(0, w), r.uniform(25, 80) * K, r.uniform(.35, .85)
         d = (np.arange(w) - c + w / 2) % w - w / 2
         prof = np.maximum(prof, ht * np.exp(-(d / wd) ** 2))
     prof = np.clip(prof, .25, 1) * hgt
@@ -248,11 +264,11 @@ def moss_fringe():
     base = base + (pal[2] - pal[1]) * np.clip(t * 1.6 - .6, 0, 1)[..., None] * tone[..., None]
     img[..., :3] = base; img[..., 3] = body * 255
     # fibres: short curling strokes breaking the outline
-    for _ in range(5000):
+    for _ in range(5000 * K):
         x0 = r.uniform(0, w)
         top = hgt - prof[int(x0) % w] * .8
-        y0 = top + r.uniform(-10, 40)
-        L = r.uniform(12, 55); th = r.uniform(1.4, 2.6); curl = r.normal(0, .08); ang = -np.pi / 2 + r.normal(0, .5)
+        y0 = top + r.uniform(-10, 40) * K
+        L = r.uniform(12, 55) * K; th = r.uniform(1.4, 2.6) * K; curl = r.normal(0, .08); ang = -np.pi / 2 + r.normal(0, .5)
         c = pal[r.choice(4, p=[.15, .35, .38, .12])] * r.uniform(.85, 1.15)
         x, y = x0, y0
         for k in range(int(L)):
@@ -262,22 +278,24 @@ def moss_fringe():
                 break
             rad = th * (1 - k / L * .6)
             ys, xs = int(y), int(x)
-            ya, yb, xa, xb = max(0, ys - 2), min(hgt, ys + 3), max(0, xs - 2), min(w, xs + 3)
+            q = int(th) + 2
+            ya, yb, xa, xb = max(0, ys - q), min(hgt, ys + q + 1), max(0, xs - q), min(w, xs + q + 1)
             d = np.hypot(yy[ya:yb, xa:xb] - y, xx[ya:yb, xa:xb] - x)
             m = d < rad
             img[ya:yb, xa:xb, :3][m] = c * (0.8 + .3 * k / L)
             img[ya:yb, xa:xb, 3][m] = 255
             hh[ya:yb, xa:xb][m] = np.maximum(hh[ya:yb, xa:xb][m], 1 - d[m] / rad)
-    capsule = r.uniform(0, w, 40)                              # a few sporophyte stalks
+    capsule = r.uniform(0, w, 40)
+    c40, c46, c38 = 40 * K, 46 * K, 38 * K                              # a few sporophyte stalks
     for cx in capsule:
         top = hgt - prof[int(cx)] * .8
-        img[int(top) - 40:int(top), int(cx):int(cx) + 2, :3] = (120, 70, 40)
-        img[int(top) - 40:int(top), int(cx):int(cx) + 2, 3] = 255
-        img[int(top) - 46:int(top) - 38, int(cx) - 1:int(cx) + 3, :3] = (96, 60, 34)
-        img[int(top) - 46:int(top) - 38, int(cx) - 1:int(cx) + 3, 3] = 255
+        img[int(top) - c40:int(top), int(cx):int(cx) + 2 * K, :3] = (120, 70, 40)
+        img[int(top) - c40:int(top), int(cx):int(cx) + 2 * K, 3] = 255
+        img[int(top) - c46:int(top) - c38, int(cx) - K:int(cx) + 3 * K, :3] = (96, 60, 34)
+        img[int(top) - c46:int(top) - c38, int(cx) - K:int(cx) + 3 * K, 3] = 255
     hh += body * .3
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, "moss_fringe.png"))
-    Image.fromarray(normal_from_h(blur(hh, 1), 4)).save(os.path.join(OUT, "moss_fringe_n.png"))
+    Image.fromarray(normal_from_h(blur(hh, 1), 4 * K)).save(os.path.join(OUT, "moss_fringe_n.png"))
 
 
 if __name__ == "__main__":
