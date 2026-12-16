@@ -65,7 +65,10 @@ The other keys:
 - `gain` holds the two master knobs, `{"wear": 1, "moss": 1}`: 0 none, 1 as authored, 2 double.
   `wear` scales every discolouration layer, `moss` every moss layer. The command-line
   `--wear` / `--moss` (also on `build.py`) override them, so a rebuild at another amount
-  needs no spec edit: `build.py <place> --steps weather --moss 1.5`.
+  needs no spec edit: `build.py <place> --steps weather --moss 1.5`. To find the value first,
+  use the viewer's Weathering and Moss sliders. They thin whole stains and moss patches live
+  (0–100%; Weathering up to 150% for darker stains), and `wear=` / `moss=` set them from the
+  URL.
 
 ## What it makes
 

@@ -103,8 +103,9 @@ Review with renders against the reference and close up:
 **Amount.** `"amount": {"all": 1, "drape": 1, "climb": 1, "wrap": 1, "cover": 1, "scatter": 1}`
 at the top of the spec (or `--amount all=1.2,drape=.5` on `plants.py` / `build.py`) scales every
 op's density: 0 none, 1 as authored. For drapes it also scales curtain length (more = hangs
-lower) and, below 1, drops whole curtains. The viewer's Plants slider previews thinning live
-(it shows a fraction of the instances); a rebuild with `amount` makes it real.
+lower) and, below 1, drops whole curtains. The viewer's Plants slider (`plants=` in the URL) previews
+thinning live by showing a random fraction of the instances. A rebuild with `amount` makes it
+real.
 
 Plant counts are cheap because of instancing. Alpha overdraw is the cost, so avoid dense leaf
 stacks in front of the camera's usual path.

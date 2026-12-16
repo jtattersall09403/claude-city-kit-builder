@@ -25,6 +25,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #load{position:fixed;inset:0;display:grid;place-items:center;font:500 16px system-ui;color:var(--dim)}
 .lbl{position:fixed;transform:translate(-50%,-100%);font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;pointer-events:none;white-space:nowrap}
 @media(max-width:600px){#help{display:none}}
+.amt{gap:8px;align-items:center;flex-wrap:nowrap;font-size:12px;margin:2px 0}.amt input{flex:1;min-width:0}.amt b{font-weight:400;width:5.6em;flex:none}.amt span{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.amtnote{font-size:11px;color:var(--dim);margin:2px 0 6px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -46,7 +48,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <button id="bCol" aria-pressed="false">Collision</button>
     <button id="bLit" aria-pressed="true">Lights</button>
   </div>
-  <label class="row" style="gap:8px;align-items:center">Plants <input id="plAmt" type="range" min="0" max="100" value="100" style="flex:1"> <span id="plPct">100%</span></label>
+  <label class="row amt"><b>Weathering</b><input id="wxAmt" type="range" min="0" max="150" value="100"> <span id="wxPct">100%</span></label>
+  <label class="row amt"><b>Moss</b><input id="msAmt" type="range" min="0" max="100" value="100"> <span id="msPct">100%</span></label>
+  <label class="row amt"><b>Plants</b><input id="plAmt" type="range" min="0" max="100" value="100"> <span id="plPct">100%</span></label>
+  <div class="amtnote">Sliders preview less than built (weathering up to 1.5× stronger stains). For the real amount, rebuild with build.py --wear / --moss / --amount.</div>
   <div id="kit"></div>
 </div>
 <div id="help">Drag to orbit · right-drag to pan · wheel to zoom · Walk: WASD + drag to look, Shift run (on the collision mesh; free flight with Q/E if none)</div>
@@ -238,14 +243,61 @@ async function loadPlants(){
   await Promise.all(idx.ivy.map(async f=>{ const g = await loadGLTF('plants/' + f.file);
     g.scene.traverse(o=>{ if(o.isMesh){ o.material = MATS[o.material.name] || MATS.Leaves; o.castShadow = o.receiveShadow = true; plGroup.add(o.clone()); }}); }));
 }
+// Amount sliders: each weathering/moss mesh's triangles are re-ordered by a random rank per
+// connected patch (a stain, a moss cushion or rope), so drawRange shows whole patches, thinned
+// evenly. Fringe cards take the rank of the nearest moss patch, so they go with their cushion.
+const WX_GEO = {decal: [], moss: []};
+function patches(geo){
+  const I = geo.index.array, P = geo.attributes.position.array, nv = P.length / 3, nt = I.length / 3;
+  const par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+  const find = x=>{ while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  for (let t = 0; t < nt; t++) for (const [a, b] of [[0,1],[1,2]]) { const ra = find(I[3*t+a]), rb = find(I[3*t+b]); if (ra !== rb) par[ra] = rb; }
+  const id = new Int32Array(nv).fill(-1), triP = new Int32Array(nt), cen = []; let n = 0;
+  for (let t = 0; t < nt; t++) { const r = find(I[3*t]); if (id[r] < 0) { id[r] = n++; cen.push([0,0,0,0]); }
+    const k = id[r], c = cen[k]; triP[t] = k; for (let j = 0; j < 3; j++) { const v = I[3*t+j]; c[0] += P[3*v]; c[1] += P[3*v+1]; c[2] += P[3*v+2]; c[3] += 3; } }
+  for (const c of cen) { c[0] /= c[3]; c[1] /= c[3]; c[2] /= c[3]; }
+  return {triP, cen};
+}
+function applyRanks(geo, triP, rank){
+  const I = geo.index.array, nt = I.length / 3, ord = Array.from({length: nt}, (_, t)=>t);
+  ord.sort((a, b)=>rank[triP[a]] - rank[triP[b]]);
+  const J = new I.constructor(I.length), R = new Float32Array(nt);
+  ord.forEach((t, k)=>{ J[3*k] = I[3*t]; J[3*k+1] = I[3*t+1]; J[3*k+2] = I[3*t+2]; R[k] = rank[triP[t]]; });
+  geo.setIndex(new THREE.BufferAttribute(J, 1)); geo.userData.rank = R;
+}
+function rankFile(meshes){
+  const moss = meshes.filter(m=>m.material === MATS.Moss && m.geometry.index), fr = meshes.filter(m=>m.material === MATS.MossFringe && m.geometry.index);
+  const cell = 96, grid = new Map();
+  for (const m of meshes) { if (!m.geometry.index || m.material === MATS.MossFringe) continue;
+    const {triP, cen} = patches(m.geometry), rank = cen.map(()=>Math.random());
+    if (m.material === MATS.Moss) cen.forEach((c, k)=>{ const key = Math.floor(c[0]/cell) + ',' + Math.floor(c[1]/cell) + ',' + Math.floor(c[2]/cell);
+      (grid.get(key) || grid.set(key, []).get(key)).push([c, rank[k]]); });
+    applyRanks(m.geometry, triP, rank); (m.material === MATS.Moss ? WX_GEO.moss : WX_GEO.decal).push(m.geometry); }
+  for (const m of fr) { const {triP, cen} = patches(m.geometry);
+    const rank = cen.map(c=>{ let best = 1e9, r = Math.random(); const gx = Math.floor(c[0]/cell), gy = Math.floor(c[1]/cell), gz = Math.floor(c[2]/cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++)
+        for (const [q, rr] of grid.get((gx+dx) + ',' + (gy+dy) + ',' + (gz+dz)) || []) { const d = (q[0]-c[0])**2 + (q[1]-c[1])**2 + (q[2]-c[2])**2; if (d < best) { best = d; r = rr; } }
+      return r; });
+    applyRanks(m.geometry, triP, rank); WX_GEO.moss.push(m.geometry); }
+}
+function showFraction(list, f){
+  for (const g of list) { const R = g.userData.rank; let lo = 0, hi = R.length;      // triangles with rank < f
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (R[mid] < f) lo = mid + 1; else hi = mid; }
+    g.setDrawRange(0, f >= 1 ? Infinity : lo * 3); }
+}
+function setWear(v){ const f = v / 100;                 // below 100%: fewer and fainter stains; above: stronger
+  showFraction(WX_GEO.decal, Math.min(1, Math.sqrt(f))); MATS.WeatherDecal.opacity = f <= 1 ? Math.sqrt(f) : f; }
+function setMoss(v){ showFraction(WX_GEO.moss, v / 100); }
 async function loadWeathering(){
   let idx; try { idx = await (await fetch('weather/weathering.json')).json(); } catch(e){ return 0; }
   await Promise.all(idx.files.map(async f=>{
-    const g = await loadGLTF('weather/' + f.file);
+    const g = await loadGLTF('weather/' + f.file), meshes = [];
     g.scene.traverse(o=>{ if(o.isMesh){ o.material = MATS[o.material.name] || MATS.WeatherDecal;
       o.castShadow = o.material === MATS.Moss || o.material === MATS.MossFringe; o.receiveShadow = true;
-      if (o.material === MATS.WeatherDecal) o.renderOrder = 2; wxGroup.add(o.clone()); }});
+      if (o.material === MATS.WeatherDecal) o.renderOrder = 2; meshes.push(o); wxGroup.add(o.clone()); }});
+    try { rankFile(meshes); } catch(e) { console.warn('amount ranks', f.file, e); }
   }));
+  setWear(+wxAmt.value); setMoss(+msAmt.value);
   return idx.tris;
 }
 // Skyrim terrain + water (terrain_export.py), when the place was fitted to terrain
@@ -432,7 +484,11 @@ if (Q.get('lit') === '0') { toggle(bLit, false); litGroup.visible = false; }
 const bPl = document.getElementById('bPl');
 bPl.onclick = ()=>{ const on = bPl.getAttribute('aria-pressed') !== 'true'; toggle(bPl, on); plGroup.visible = on; };
 if (Q.get('pl') === '0') { toggle(bPl, false); plGroup.visible = false; }
-const plAmt = document.getElementById('plAmt');
+const plAmt = document.getElementById('plAmt'), wxAmt = document.getElementById('wxAmt'), msAmt = document.getElementById('msAmt');
+wxAmt.oninput = ()=>{ document.getElementById('wxPct').textContent = wxAmt.value + '%'; setWear(+wxAmt.value); };
+msAmt.oninput = ()=>{ document.getElementById('msPct').textContent = msAmt.value + '%'; setMoss(+msAmt.value); };
+for (const [el, q] of [[wxAmt, 'wear'], [msAmt, 'moss'], [plAmt, 'plants']]) if (Q.get(q) !== null) el.value = Q.get(q);
+document.getElementById('wxPct').textContent = wxAmt.value + '%'; document.getElementById('msPct').textContent = msAmt.value + '%';
 plAmt.oninput = ()=>{ const f = plAmt.value / 100; document.getElementById('plPct').textContent = plAmt.value + '%';
   for (const im of PL_INST) im.count = Math.round(im.userData.full * f); };
 addEventListener('keydown', e=>{ keys[e.code] = true; });
@@ -487,7 +543,7 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
   if(Q.get('hideui')) { document.getElementById('ui').style.display='none'; document.getElementById('help').style.display='none'; }
   if (!Q.get('tl')) frame();
   status('Adding weathering and moss…'); await loadWeathering();
-  status('Adding plants…'); await loadPlants();
+  status('Adding plants…'); await loadPlants(); if (plAmt.value !== '100') plAmt.oninput();
   status('Adding collision…'); await loadCollision();
   await loadLights();
   status('');

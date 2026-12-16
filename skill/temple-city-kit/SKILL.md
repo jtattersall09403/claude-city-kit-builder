@@ -228,7 +228,14 @@ costs a rebuild of one layer (1–2 min), not hand work.
 | Plants | `"amount"` in the spec, or `--steps plants --amount all=1.2,drape=.5`. Keys: `all`, `drape`, `climb`, `wrap`, `cover`, `scatter`. Drapes also shorten or lengthen. |
 | Lights | the `lights()` arguments |
 
-The viewer's **Plants** slider thins the dressing live, to find the amount before rebuilding.
+The viewer has **Weathering**, **Moss** and **Plants** sliders that preview amounts live, to find
+them before rebuilding:
+- they thin whole patches at random (a stain, a moss cushion with its fringe, a plant), never
+  single triangles;
+- Weathering also goes to 150%, darkening the stains;
+- more moss or plants than were built needs a rebuild with a higher gain.
+
+`wear=`, `moss=` and `plants=` (percent) set the sliders from the URL, for shots.
 
 ## A7. Review loop (every stage)
 
@@ -249,6 +256,7 @@ Query flags:
 | `wx=0` | hide weathering |
 | `pl=0` | hide plants |
 | `lit=0` | hide light points |
+| `wear=60&moss=40&plants=80` | amount sliders, in percent |
 | `clay=1` | grey, no maps: judge the geometry alone |
 | `col=1` | collision overlay |
 | `kit=1` | kit catalogue |
