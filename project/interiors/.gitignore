@@ -1,0 +1,6 @@
+# The walkable viewer's heavy, generated parts (make_viewer.py rebuilds them; the published
+# review copy is the artifact named in README.md)
+walk/kit/
+walk/tex/
+walk/lib/
+renders/*.png

@@ -3,13 +3,15 @@
     python3 make_nif.py [--kit ../assets/kit] [--only MKI_Wall,...] [--tex-prefix textures/mki/mki_]
 
 Reads <kit>/<PIECE>.glb (already Z-up, Skyrim units) and <kit>/collision.json (convex point sets,
-Skyrim units) and writes <kit>/nif/<piece lower-case>.nif:
+Skyrim units) and writes <kit>/nif/<piece lower-case>.nif, plus <piece>__faded.nif and
+<piece>__ghost.nif for every piece that carries Paint or IntCarved (same mesh, faded texture sets):
 
     BSFadeNode
       BSXFlags (130 = havok + articulated, the usual value for a static with collision)
       bhkCollisionObject -> bhkRigidBody (fixed, layer STATIC) -> bhkConvexVerticesShape,
                                              or bhkListShape of them when a piece has several hulls
-      one BSTriShape per material -> BSLightingShaderProperty -> BSShaderTextureSet
+      BSTriShapes per material (split under 65536 vertices / triangles) -> BSLightingShaderProperty
+                                                                          -> BSShaderTextureSet
 
 File layout: Gamebryo 20.2.0.7, user version 12, stream 100 (Skyrim Special Edition).
 After writing, every file is read back by an independent parser in this module (`verify`) which
@@ -28,14 +30,36 @@ LAYER_STATIC = 1
 CONVEX_RADIUS = 0.02                  # Havok units (about 1.4 game units of shell)
 NONE = 0xFFFFFFFF
 
-# glTF material name -> (texture set, glossiness, specular strength)
+# glTF material name (kitlib.MATNAMES) -> (texture set, glossiness, specular strength)
 MATERIALS = {
-    "IntStone": ("int_stone", 30.0, 0.35), "IntFloor": ("int_floor", 45.0, 0.5),
-    "IntFrieze": ("int_frieze", 35.0, 0.45), "IntRelief": ("int_relief", 35.0, 0.45),
-    "IntCeiling": ("int_ceiling", 20.0, 0.2), "IntWood": ("int_wood", 25.0, 0.3),
-    "IntPaint": ("int_paint", 25.0, 0.3), "IntMetal": ("int_metal", 80.0, 1.2),
+    "Masonry": ("masonry", 30.0, 0.35), "Paving": ("paving", 45.0, 0.5), "Trim": ("trim", 35.0, 0.45),
+    "Accent": ("accent", 40.0, 0.5), "RoofCap": ("roofcap", 30.0, 0.35), "Wood": ("wood", 25.0, 0.3),
+    "Monolith": ("monolith", 35.0, 0.4), "Mortar": ("mortar", 15.0, 0.15), "Carved": ("carved", 35.0, 0.45),
+    "Rubble": ("rubble", 25.0, 0.3), "Plaster": ("plaster", 15.0, 0.2), "Paint": ("paint", 20.0, 0.25),
+    "IntCarved": ("icarved", 35.0, 0.45), "Scales": ("scales", 40.0, 0.5),
 }
-PIECE_HAVOK_MAT = {"MKI_Door": MAT_WOOD}
+# paint fade variants: <piece>__<variant>.nif points these materials at their faded texture sets
+VARIANTS = {"faded": {"Paint": ("paint_faded", "paint_faded_n"), "IntCarved": ("icarved_faded", "icarved_n")},
+            "ghost": {"Paint": ("paint_ghost", "paint_ghost_n"), "IntCarved": ("icarved_ghost", "icarved_n")}}
+PIECE_HAVOK_MAT = {"MKI_DoorPlank": MAT_WOOD}
+MAX_V = 60000                         # BSTriShape counts vertices and triangles in 16 bits
+
+
+def chunks(pos, nrm, uv, tri):
+    """Split one primitive into pieces of under 65536 vertices and triangles (Skyrim SE limit)."""
+    if len(pos) < MAX_V and len(tri) < MAX_V:
+        return [(pos, nrm, uv, tri)]
+    out, start = [], 0
+    while start < len(tri):
+        seen, end = set(), start
+        while end < len(tri) and end - start < MAX_V and len(seen) < MAX_V - 3:
+            seen.update(tri[end].tolist()); end += 1
+        t = tri[start:end]
+        keep = np.unique(t)
+        remap = np.full(len(pos), -1, np.int64); remap[keep] = np.arange(len(keep))
+        out.append((pos[keep], nrm[keep], uv[keep], remap[t]))
+        start = end
+    return out
 
 
 # ---------------------------------------------------------------- glb in
@@ -172,7 +196,7 @@ def snorm(v):
     return np.clip(np.round((v + 1.0) * 127.5), 0, 255).astype(np.uint8)
 
 
-def tri_shape(nif, name, pos, nrm, uv, tri, texset, gloss, spec, tex_prefix):
+def tri_shape(nif, name, pos, nrm, uv, tri, texpair, gloss, spec, tex_prefix):
     assert len(pos) < 65536 and len(tri) < 65536, name
     t, b = tangent_space(pos, nrm, uv, tri)
     centre = (pos.min(0) + pos.max(0)) / 2
@@ -185,7 +209,7 @@ def tri_shape(nif, name, pos, nrm, uv, tri, texset, gloss, spec, tex_prefix):
     vbytes = vd.tobytes(); tbytes = tri.astype("<u2").tobytes()
 
     ts = bytearray(struct.pack("<I", 9))
-    for path in (tex_prefix + texset + ".dds", tex_prefix + texset + "_n.dds") + ("",) * 7:
+    for path in (tex_prefix + texpair[0] + ".dds", tex_prefix + texpair[1] + ".dds") + ("",) * 7:
         ts += struct.pack("<I", len(path)) + path.encode()
     ts_i = nif.add("BSShaderTextureSet", ts)
 
@@ -257,18 +281,22 @@ def collision(nif, root, hulls, material):
     return co
 
 
-def build(piece, kit, tex_prefix):
-    prims = read_glb(os.path.join(kit, piece + ".glb"))
+def build(piece, kit, tex_prefix, variant=""):
+    """Returns (nif bytes, shapes [(material, texture pair, pos, nrm, uv, tri)], hulls)."""
     hulls = json.load(open(os.path.join(kit, "collision.json")))[piece]
+    shapes = []
+    for mat, pos, nrm, uv, tri in read_glb(os.path.join(kit, piece + ".glb")):
+        texset, gloss, spec = MATERIALS[mat]
+        pair = VARIANTS[variant].get(mat, (texset, texset + "_n")) if variant else (texset, texset + "_n")
+        shapes += [(mat, pair, gloss, spec) + c for c in chunks(pos, nrm, uv, tri)]
     nif = Nif()
     root = nif.reserve()
     bsx = nif.add("BSXFlags", struct.pack("<II", nif.s("BSX"), 130))
     nif.s(piece)
     co = collision(nif, root, hulls, PIECE_HAVOK_MAT.get(piece, MAT_STONE))
-    kids = []
-    for mat, pos, nrm, uv, tri in prims:
-        texset, gloss, spec = MATERIALS[mat]
-        kids.append(tri_shape(nif, "%s:%s" % (piece, mat), pos, nrm, uv, tri, texset, gloss, spec, tex_prefix))
+    kids = [tri_shape(nif, "%s:%s" % (piece, mat), pos, nrm, uv, tri, pair, gloss, spec, tex_prefix)
+            for mat, pair, gloss, spec, pos, nrm, uv, tri in shapes]
+    prims = [(mat, pair, pos, nrm, uv, tri) for mat, pair, gloss, spec, pos, nrm, uv, tri in shapes]
     o = bytearray(struct.pack("<I", nif.s(piece)) + refs([bsx]) + struct.pack("<I", NONE))
     o += struct.pack("<I", 14) + struct.pack("<3f", 0, 0, 0) + struct.pack("<9f", *IDENT) + struct.pack("<f", 1)
     o += struct.pack("<I", co) + refs(kids) + refs([])
@@ -328,7 +356,7 @@ def verify(data, piece, prims, hulls):
     assert r.u("I") == 0 and r.p == len(b)
     assert len(kids) == len(prims)
     lo, hi, ntri = np.full(3, 1e9), np.full(3, -1e9), 0
-    for k, (mat, pos, nrm, uv, tri) in zip(kids, prims):
+    for k, (mat, pair, pos, nrm, uv, tri) in zip(kids, prims):
         t, b = bl[k]
         assert t == "BSTriShape"
         r = R(b)
@@ -357,7 +385,7 @@ def verify(data, piece, prims, hulls):
         tt, tb = bl[tsi]
         assert tt == "BSShaderTextureSet"
         r2 = R(tb); tex = [r2.raw(r2.u("I")).decode() for _ in range(r2.u("I"))]
-        assert len(tex) == 9 and tex[0].endswith(MATERIALS[mat][0] + ".dds") and r2.p == len(tb)
+        assert len(tex) == 9 and tex[0].endswith(pair[0] + ".dds") and tex[1].endswith(pair[1] + ".dds") and r2.p == len(tb)
     t, b = bl[co]
     assert t == "bhkCollisionObject" and len(b) == 10
     target, _flags, body = struct.unpack("<IHI", b)
@@ -396,14 +424,19 @@ def main():
     names = [n for n in a.only.split(",") if n] or sorted(col)
     out = os.path.join(a.kit, "nif"); os.makedirs(out, exist_ok=True)
     report = {}
-    for piece in names:
-        data, prims, hulls = build(piece, a.kit, a.tex_prefix)
+    jobs = [(p, "") for p in names]
+    for p in names:                       # fade variants for pieces carrying Paint / IntCarved
+        mats = {m for m, *_ in read_glb(os.path.join(a.kit, p + ".glb"))}
+        if mats & {"Paint", "IntCarved"}:
+            jobs += [(p, v) for v in VARIANTS]
+    for piece, variant in jobs:
+        data, prims, hulls = build(piece, a.kit, a.tex_prefix, variant)
         info = verify(data, piece, prims, hulls)
-        fn = piece.lower() + ".nif"
+        fn = piece.lower() + (f"__{variant}" if variant else "") + ".nif"
         open(os.path.join(out, fn), "wb").write(data)
         report[fn] = info
-        print("%-18s %7d bytes  %2d blocks  %d shapes  %5d tris  %d hull(s)  bounds %s" % (
-            fn, info["bytes"], info["blocks"], info["shapes"], info["tris"], info["hulls"], info["bounds"]))
+        print("%-34s %8d bytes  %3d blocks  %2d shapes  %6d tris  %d hull(s)" % (
+            fn, info["bytes"], info["blocks"], info["shapes"], info["tris"], info["hulls"]), flush=True)
     json.dump(report, open(os.path.join(out, "nif_report.json"), "w"), indent=1)
 
 

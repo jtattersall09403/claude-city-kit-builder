@@ -2,22 +2,23 @@
 
   python3 build_kit.py --out <kitdir> --tex <texdir> [--pieces mod.py ...] [--only A,B] [--skip-existing]
 
-The 6 interior pieces come from pieces_interior.py; extra pieces from modules given with --pieces.
+The interior pieces come from pieces_interior.py; extra pieces from modules given with --pieces.
 Outputs per piece in <kitdir>: NAME.{glb,gltf.json,obj,fbx}, lod/NAME_LOD.*, col/NAME_COL.{obj,fbx},
 plus kit_stats.json and collision.json (merged with any existing entries, so building only the new
 pieces keeps the old ones) and kit.blend.
 """
-import argparse, importlib.util, json, os, sys
+import argparse, importlib.util, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import kitlib
-import pieces_interior  # noqa: F401  (registers the 6 interior pieces)
+import pieces_interior  # noqa: F401  (registers the interior pieces)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", required=True)
 ap.add_argument("--tex", required=True)
-ap.add_argument("--pieces", nargs="*", default=[])
+ap.add_argument("--pieces", nargs="*", default=[], action="extend")
 ap.add_argument("--only", default="")
+ap.add_argument("--layout", default="", help="layout.json: also build the cull variants it references")
 ap.add_argument("--skip-existing", action="store_true")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
@@ -31,14 +32,29 @@ for d in (out, os.path.join(out, "lod"), os.path.join(out, "col")):
 stats_p, col_p = os.path.join(out, "kit_stats.json"), os.path.join(out, "collision.json")
 stats = json.load(open(stats_p)) if os.path.exists(stats_p) else {}
 colj = json.load(open(col_p)) if os.path.exists(col_p) else {}
+sock_p = os.path.join(out, "sockets.json")
+sockj = json.load(open(sock_p)) if os.path.exists(sock_p) else {}
 only = set(x for x in a.only.split(",") if x)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mats = kitlib.make_materials(os.path.abspath(a.tex))
 jp = os.path.join(os.path.abspath(a.tex), "joints.json")
 JOINTS = json.load(open(jp)) if os.path.exists(jp) else None
-for idx, (name, spec) in enumerate(kitlib.REGISTRY.items()):
-    if only and name not in only:
+kitlib.load_relief(os.path.abspath(a.tex))
+JOBS = [(n, sp, []) for n, sp in kitlib.REGISTRY.items()]
+if a.layout:                                      # cull variants: <piece>_<exposed sides>
+    used = sorted({r["p"] for r in json.load(open(a.layout))})
+    for n, sp in kitlib.REGISTRY.items():
+        for u in used:
+            if sp["cull"] and u.startswith(n + "_") and u[len(n) + 1:].isupper() \
+                    and set(u[len(n) + 1:]) <= set(sp["cull"]):
+                vis = set(u[len(n) + 1:])
+                JOBS.append((u, dict(sp, desc=f"{n} with buried sides culled (exposed: {''.join(sorted(vis))})"),
+                             [sp["cull"][k] for k in sp["cull"] if k not in vis]))
+for idx, (name, spec, hidden) in enumerate(JOBS):
+    kitlib.HIDDEN[:] = hidden
+    kitlib.EXPOSED[:] = [p for p in (spec.get("cull") or {}).values() if p not in hidden] if hidden else []
+    if only and name not in only and not any(name.startswith(o + "_") for o in only):
         continue
     if a.skip_existing and os.path.exists(os.path.join(out, name + ".gltf.json")) and name in stats:
         continue
@@ -58,10 +74,45 @@ for idx, (name, spec) in enumerate(kitlib.REGISTRY.items()):
     dims = [round(v, 1) for v in ob.dimensions]
     stats[name] = {"dims_units": dims, "dims_m": [round(v * 0.0142875, 2) for v in dims],
                    "tris": kitlib.tri_count(ob), "tris_lod": kitlib.tri_count(lod),
-                   "collision_hulls": len(hulls), "desc": spec["desc"], "anchors": spec.get("anchors", [])}
+                   "collision_hulls": len(hulls), "desc": spec["desc"],
+                   "materials": sorted({m.name for m in ob.data.materials if m}),
+                   "anchors": pieces_interior.ANCHORS.get(name, []),
+                   "seams": [list(x) for x in spec["weather"].get("seams", [])]}
+    if hidden:
+        stats[name]["variant_of"] = name.rsplit("_", 1)[0]
+    sockj[name] = {k: {"pos": list(v["pos"]), "rot": v.get("rot", 0), "piece": v.get("piece"),
+                       **({"light": v["light"]} if v.get("light") else {}), "desc": v.get("desc", "")} for k, v in spec["sockets"].items()}
+    if not sockj[name]:
+        sockj.pop(name)
+    for k, v in spec["sockets"].items():          # visible in kit.blend for artists / agents
+        e = bpy.data.objects.new(f"SOCKET_{name}_{k}", None); e.empty_display_type = "ARROWS"
+        e.empty_display_size = 24; e.location = v["pos"]; e.rotation_euler[2] = math.radians(v.get("rot", 0))
+        bpy.context.scene.collection.objects.link(e); e.parent = ob
     ob.location.x = idx * 450; lod.location.x = idx * 450; lod.location.y = 600
     col.location.x = idx * 450; col.location.y = 1200
     print(f"{name}: {stats[name]['tris']} tris, LOD {stats[name]['tris_lod']}, {len(hulls)} hulls", flush=True)
 json.dump(stats, open(stats_p, "w"), indent=1)
+# viewer material table: [material, texture file, three.js options]; the texture variants of a
+# material (paint_faded, icarved_ghost, ...) are picked by the viewer's `variant` parameter
+json.dump([[m, t, {"roughness": .85}] for m, t in zip(kitlib.MATNAMES, kitlib.TEXFILES)],
+          open(os.path.join(out, "materials.json"), "w"))
 json.dump(colj, open(col_p, "w"), separators=(",", ":"))
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, "kit.blend"))
+json.dump(sockj, open(sock_p, "w"), indent=1)
+feat_p = os.path.join(out, "features.json")
+featj = json.load(open(feat_p)) if os.path.exists(feat_p) else {}
+for k in list(featj):
+    if not only or k in only:
+        featj.pop(k)
+featj.update(kitlib.FEATURES)
+json.dump(featj, open(feat_p, "w"), separators=(",", ":"))
+# kit.blend keeps every piece: carry over the earlier file's objects for pieces not rebuilt now
+blend = os.path.join(out, "kit.blend")
+BUILT = {o.name for o in bpy.data.objects}
+if os.path.exists(blend):
+    with bpy.data.libraries.load(blend, link=False) as (src, dst):
+        dst.objects = [n for n in src.objects if n not in BUILT]
+    for o in dst.objects:
+        if o is not None:
+            bpy.context.scene.collection.objects.link(o)
+bpy.ops.wm.save_as_mainfile(filepath=blend + ".tmp.blend")   # the old file is still open as a library
+os.replace(blend + ".tmp.blend", blend)

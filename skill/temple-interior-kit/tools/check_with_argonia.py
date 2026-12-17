@@ -26,7 +26,7 @@ for f in sorted(glob.glob(R+'/project/interiors/argonia/*.draft_add.json')):
     d=json.load(open(f)); cid=os.path.basename(f).split('.')[0]; lod=cid not in full
     t0=time.time(); got=[]
     for r in d['rows']:
-        k=(r['base'],lod)
+        k=(r['base'].split('__')[0],lod)        # paint variants share the mesh
         if k not in cache: cache[k]=geom(*k)
         got.append(kit.world_tris(*cache[k], r['pos'], r['rot_z']))
     tris=np.concatenate(got)

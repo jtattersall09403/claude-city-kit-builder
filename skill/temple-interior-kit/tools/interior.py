@@ -25,10 +25,21 @@ SROT = {"N": 0, "W": 90, "S": 180, "E": -90}        # stair ascending that way (
 FACE = {"N": 0, "W": 90, "S": 180, "E": 270}        # facing, degrees CCW from +Y
 STYLES = {"carved": "", "plain": "Plain", "stucco": "Stucco", "timber": "Timber", "niche": "Niche"}   # wall style -> piece suffix
 VAULTS, COLUMNS = ("flat", "corbel"), ("none", "grid", "aisles", "ring")
+COLUMN_STYLES = {"warden": "MKI_PierWarden", "serpent": "MKI_SerpentColumn", "pier": "MKI_Pier"}
+FRAMES = {"plain": "", "carved": "_Carved", "corbel": "_Corbel"}     # exterior door frame -> piece suffix
+LEAVES = {"stone": "MKI_DoorStone", "plank": "MKI_DoorPlank"}
+PAINTS = ("fresh", "faded", "ghost")             # pigment left on painted bands and carvings
+_STATS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "kit", "kit_stats.json")
+# pieces carrying Paint / IntCarved: they come in paint-fade variants <piece>__faded / __ghost (make_nif.py)
+VARIANT_PIECES = {p for p, st in (json.load(open(_STATS)) if os.path.exists(_STATS) else {}).items()
+                  if {"Paint", "IntCarved"} & set(st.get("materials", []))}
 
 
 # ============================================================ extract
-WALLS, DOORWALL, ROOF = ("MK_Wall", "MK_WallDoor"), "MK_WallDoor", "MK_Roof"
+DOORWALL, ROOF = "MK_WallDoor", "MK_Roof"
+EXT_FRAME = {"MK_WallDoor": "plain", "MK_WallDoor_Carved": "carved", "MK_WallDoor_Corbel": "corbel"}
+EXT_LEAF = {"MK_DoorStone": "stone", "MK_Door": "plank"}
+is_wall = lambda p: p == "MK_Wall" or p in EXT_FRAME
 HALF = CELL // 2          # the exterior sits on whole or half cells
 SNAP = 40                 # a wall piece this near a cell edge stands on it (a turned door bay is set back 32)
 
@@ -43,7 +54,7 @@ def extract(layout_json, out_json):
     refs = refs["refs"] if isinstance(refs, dict) else refs
     edges = defaultdict(list)                       # (z, 'h'|'v', a, b) in half cells -> wall refs
     for r in refs:
-        if r["p"] not in WALLS or abs(r.get("s", 1) - 1) > 1e-6:
+        if not is_wall(r["p"]) or abs(r.get("s", 1) - 1) > 1e-6:
             continue
         along_x = round(r["r"] / 90) % 2 == 0       # r 0/180: the wall runs east-west
         u, v = (r["x"], r["y"]) if along_x else (r["y"], r["x"])
@@ -88,9 +99,12 @@ def extract(layout_json, out_json):
             doors = []
             for c, sd, e in rim:
                 used.add(e)
-                if any(x["p"] == DOORWALL for x in edges[e]):
+                dw = next((x for x in edges[e] if x["p"] in EXT_FRAME), None)
+                if dw:
                     i = (c[0] - min(xs)) // 2 if sd in "SN" else (c[1] - min(ys)) // 2
-                    doors.append([sd, i])
+                    lf = next((EXT_LEAF[x["p"]] for x in refs if x["p"] in EXT_LEAF and abs(x["z"] - dw["z"]) < 40
+                               and math.hypot(x["x"] - dw["x"], x["y"] - dw["y"]) < 90), "stone")
+                    doors.append([sd, i, EXT_FRAME[dw["p"]], lf])     # side, bay, frame, leaf
             regions.append(dict(rec, kind="building", storeys=1, doors=sorted(doors), cells=reg))
     out = []
     for r in sorted(regions, key=lambda r: r["z"]):                # stack equal footprints one storey apart
@@ -105,7 +119,7 @@ def extract(layout_json, out_json):
     for r in out:
         del r["cells"]; r["key"] = bkey(r)
     loose = [dict(x=w["x"], y=w["y"], z=w["z"], r=w["r"]) for e, ws in sorted(edges.items()) if e not in used
-             for w in ws if w["p"] == DOORWALL]
+             for w in ws if w["p"] in EXT_FRAME]
     json.dump({"cell": CELL, "storey_pitch": PITCH, "source": os.path.basename(layout_json),
                "buildings": out, "open_halls": halls, "loose_doors": loose}, open(out_json, "w"), indent=1)
     print(f"{len(out)} enclosed buildings ({sum(1 for b in out if b['doors'])} with doors), "
@@ -147,12 +161,21 @@ class Spec:
                 dx, dy = DV[dr["side"]]
                 self.door_at[(dr["level"], dr["x"] + dx, dr["y"] + dy, OPP[dr["side"]])] = dr
         # stairs: c1, c2 on `level`, hole over c2 and landing L on level+1
-        self.holes, self.stair_cells = set(), set()
+        # headroom: the well opens over both cells of the flight. Over c1 the floor above is cut too
+        # when it is the same room as the hole over c2; where it is void, the flight gets a shaft (wall
+        # skins round c1 one storey up, capped) so the climb never meets a ceiling.
+        self.holes, self.stair_cells, self.shaft = set(), set(), set()
         for s in self.stairs:
             dx, dy = DV[s["dir"]]
             s["c1"] = (s["x"], s["y"]); s["c2"] = (s["x"] + dx, s["y"] + dy)
             s["L"] = (s["x"] + 2 * dx, s["y"] + 2 * dy)
-            self.holes.add((s["level"] + 1,) + s["c2"])
+            k1 = s["level"] + 1
+            self.holes.add((k1,) + s["c2"])
+            up1, up2 = self.room(k1, *s["c1"]), self.room(k1, *s["c2"])
+            if up1 is None:
+                self.shaft.add((k1,) + s["c1"])
+            elif up1 == up2:
+                self.holes.add((k1,) + s["c1"])
             self.stair_cells |= {(s["level"],) + s["c1"], (s["level"],) + s["c2"]}
         # halls: a room letter under "halls" is one tall room. Its lowest level is the floor; the
         # same letter repeated on the levels above is the hall's open air (no floor in between).
@@ -175,8 +198,17 @@ class Spec:
         for s in self.stairs:
             if (s["level"] + 1,) + s["c2"] in self.air:
                 self.gap |= both(s["level"] + 1, *s["c2"], s["dir"])
+        heads = {(s["level"] + 1,) + s["c2"] + (s["dir"],) for s in self.stairs}
+        for (k, x, y) in self.holes:                # a parapet round every stair well, open at its head
+            for sd, (dx, dy) in DV.items():
+                n = (k, x + dx, y + dy)
+                if (k, x, y, sd) in heads or n in self.holes or n in self.air or (k, x, y, sd) in self.door_at:
+                    continue
+                if self.room(*n) and self.room(*n) == self.room(k, x, y):
+                    self.rail |= both(k, x, y, sd)
         self.rail -= self.gap
         self.open -= self.rail | self.gap
+        self.col_hall = {}
         for h, o in self.halls.items():
             if h not in self.base:
                 continue
@@ -198,9 +230,13 @@ class Spec:
                 if s["level"] == k:
                     pick -= {(s["c2"][0] + i, s["c2"][1] + j) for i in (0, 1) for j in (0, 1)}
             self.columns |= {(k,) + v for v in pick}
+            self.col_hall.update({(k,) + v: h for v in pick})
 
     def style(self, r):
         return self.info.get(r, {}).get("style") or self.d.get("style") or "carved"
+
+    def paint(self, r):
+        return self.info.get(r, {}).get("paint") or self.d.get("paint") or "faded"
 
     def room(self, k, x, y):
         """Room letter of a cell, or None for void. y counts north; grid rows are listed north first."""
@@ -229,6 +265,8 @@ class Spec:
             return "rail"
         if (k, x, y) in self.air:
             return "none" if nb == me else "high"
+        if (k, x + dx, y + dy) in self.shaft:        # the well of a flight from below opens into the shaft
+            return "none"
         dr = self.door_at.get((k, x, y, side))
         if nb is None:
             return "load" if dr else "wall"
@@ -249,6 +287,8 @@ def validate(sp, buildings=None):
             E(f"hall {h} is not on any level"); continue
         if o.get("vault", "flat") not in VAULTS or o.get("columns", "none") not in COLUMNS or o.get("axis", "x") not in "xy":
             E(f"hall {h}: vault is one of {VAULTS}, columns one of {COLUMNS}, axis x or y")
+        if o.get("column_style", "warden") not in COLUMN_STYLES:
+            E(f"hall {h}: column_style is one of {sorted(COLUMN_STYLES)}")
         if o.get("vault") == "corbel" and sp.top[h] == sp.base[h]:
             E(f"hall {h}: a corbel vault needs the hall to be at least two levels high")
     for (k, x, y) in sorted(sp.air):
@@ -262,6 +302,18 @@ def validate(sp, buildings=None):
                 E(f"room {r} overlooks {h}, which is not a hall")
     if sp.d.get("style") and sp.d["style"] not in STYLES:
         E(f"style is one of {sorted(STYLES)}")
+    for r, i in list(sp.info.items()) + [("(cell)", sp.d)]:
+        if i.get("paint") and i["paint"] not in PAINTS:
+            E(f"{r}: paint is one of {PAINTS}")
+    for dr in sp.doors:
+        if dr.get("frame", "plain") not in FRAMES or dr.get("leaf", "stone") not in LEAVES:
+            E(f"door {dr}: frame is one of {sorted(FRAMES)}, leaf one of {sorted(LEAVES)}")
+    for s in sp.stairs:
+        k1 = s["level"] + 1
+        a, b = sp.room(k1, *s["c1"]), sp.room(k1, *s["c2"])
+        if a is not None and a != b and (k1,) + s["c1"] not in sp.air:
+            warn.append(f"{sp.id}: stair {s['c1']}: the room above its foot is another room, so its well opens "
+                        "over the upper cell only (low headroom at the first steps)")
     for dr in sp.doors:
         k, x, y, s = dr["level"], dr["x"], dr["y"], dr["side"]
         if (k, x, y) not in cells:
@@ -362,7 +414,8 @@ def validate(sp, buildings=None):
             else:
                 warn.append(f"{sp.id}: level {k} ({len(got)} cells) is below ground and not shown by the exterior")
         want = set()
-        for side, i in ex.get("doors", []):
+        for dd in ex.get("doors", []):
+            side, i = dd[:2]
             want.add((k0, ox + i, oy, "S") if side == "S" else (k0, ox + i, oy + d - 1, "N") if side == "N"
                      else (k0, ox, oy + i, "W") if side == "W" else (k0, ox + w - 1, oy + i, "E"))
         have = {(dr["level"], dr["x"], dr["y"], dr["side"]) for dr in loads if not dr.get("to_cell")}
@@ -374,7 +427,16 @@ def validate(sp, buildings=None):
 # ============================================================ compile
 def compile_spec(sp, buildings=None):
     refs, marks = [], []
-    P = lambda p, x, y, z, r=0: refs.append(dict(p=p, x=round(x, 2), y=round(y, 2), z=round(z, 2), r=r % 360, s=1.0))
+    def P(p, x, y, z, r=0, room=None):
+        ref = dict(p=p, x=round(x, 2), y=round(y, 2), z=round(z, 2), r=r % 360, s=1.0)
+        pv = sp.paint(room) if room else sp.d.get("paint", "faded")
+        if pv != "fresh" and p in VARIANT_PIECES:
+            ref["tex"] = pv                        # texture variant: <piece>__<tex>.nif (see make_nif.py)
+        refs.append(ref)
+
+    def at(x, y, rot, lx, ly):                     # a piece's local point, placed at (x, y) turned rot
+        c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        return x + lx * c - ly * s_, y + lx * s_ + ly * c
     M = lambda t, x, y, z, f=None, **kw: marks.append(dict(type=t, x=round(x, 1), y=round(y, 1), z=round(z, 1), facing=f, **kw))
     cx = lambda x: (x + .5) * CELL
     piers = set()                                  # (level, vx, vy)
@@ -394,33 +456,36 @@ def compile_spec(sp, buildings=None):
         dx, dy = DV[side]
         inward = FACE[OPP[side]]
         r = sp.room(k, x, y)
-        if kind == "rail":                         # one parapet per edge, laid from the gallery side
-            if (k, x, y) not in sp.air:
-                P("MKI_Rail", ex, ey, z, WROT[side])
+        if kind == "rail":                         # one parapet per edge, laid from the floor side
+            if (k, x, y) not in sp.air and (k, x, y) not in sp.holes:
+                P("MKI_Rail", ex, ey, z, WROT[side], r)
                 M("portal", ex, ey, z + 128, inward, level=k, rooms=[r, sp.room(k, x + dx, y + dy)], size=[CELL, 256])
             return
         if kind == "high":                         # upper register of a hall wall
             corbel = (sp.halls[r].get("vault") == "corbel" and (k + 1, x, y) not in sp.air
                       and side in ("NS" if sp.axis[r] == "x" else "EW"))
-            P("MKI_Vault" if corbel else "MKI_WallHigh", ex, ey, z, WROT[side])
+            P("MKI_Vault" if corbel else "MKI_WallHigh", ex, ey, z, WROT[side], r)
             if not corbel:
                 M("niche_light", ex - dx * 22, ey - dy * 22, z + 110, inward, level=k, room=r,
                   note="lamp niche high on the hall wall")
-        else:
-            P(("MKI_Wall" if kind == "wall" else "MKI_WallDoor") + STYLES[sp.style(r)], ex, ey, z, WROT[side])
+        elif kind == "wall":
+            P("MKI_Wall" + STYLES[sp.style(r)], ex, ey, z, WROT[side], r)
+        else:                                      # doorway: the exterior's frame on a load door
+            P("MKI_WallDoor" + STYLES[sp.style(r)] + FRAMES[(door or {}).get("frame", "plain")], ex, ey, z, WROT[side], r)
         for v in edge_verts(x, y, side):
             piers.add((k,) + v); walls[(k,) + v].add((x, y, side))
         if kind in ("wall", "high"):
             return
-        if kind == "load":
-            P("MKI_Door", ex, ey, z, WROT[side])
+        if kind == "load":                         # the leaf on the doorway's socket 'door' (hinge -50, 12, 16)
+            hx, hy = at(ex, ey, WROT[side], -50, 12)
+            P(LEAVES[door.get("leaf", "stone")], hx, hy, z + 16, WROT[side])
             M("load_door", ex, ey, z, inward, room=sp.room(k, x, y), level=k,
               arrive=[round(ex - dx * 96, 1), round(ey - dy * 96, 1), z],
               to=door.get("to_cell") or "exterior", ext=door.get("ext"), door_id=door.get("id"),
               main=door is next(d for d in sp.doors if d.get("type") == "load"))
         elif side in ("S", "W"):                   # one marker per passage (emit from one side only)
             M("inner_door", ex, ey, z, inward, level=k, rooms=[sp.room(k, x, y), sp.room(k, x + dx, y + dy)],
-              note="open passage 96x168x64; optional door leaf (MKI_Door or a vanilla DOOR)")
+              note="open passage 104x172x64 over a 16u threshold; optional door leaf (MKI_DoorPlank or a vanilla DOOR)")
         elif (k, x + dx, y + dy, OPP[side]) not in sp.door_at:
             pass
 
@@ -433,12 +498,27 @@ def compile_spec(sp, buildings=None):
             pass
         elif (k, x, y) in sp.pools:
             P("MKI_Slab", cx(x), cx(y), z - 48)
+            for side, (dx, dy) in DV.items():      # kerb on every edge to the surrounding floor
+                n = (k, x + dx, y + dy)
+                if sp.room(*n) and n not in sp.pools and n not in sp.holes and n not in sp.air \
+                        and sp.edge(k, x, y, side) == "none":
+                    ex, ey = edge_pos(x, y, side)
+                    P("MKI_PoolKerb", ex, ey, z, WROT[side], r)
             M("water", cx(x), cx(y), z - 14, None, level=k, room=r, size=[CELL, CELL],
               note="water plane; basin floor at z-48")
         else:
             P("MKI_Slab", cx(x), cx(y), z)
         # ceiling
-        if not sp.room(k + 1, x, y):
+        if (k + 1, x, y) in sp.shaft:              # stair shaft: skins round the cell one storey up, capped
+            for side in "SNWE":
+                if sp.edge(k + 1, x, y, side) == "none" or any(
+                        (k,) + t["c2"] == (k, x + DV[side][0], y + DV[side][1]) for t in sp.stairs
+                        if (k,) + t["c1"] == (k, x, y)):
+                    continue
+                ex, ey = edge_pos(x, y, side)
+                P("MKI_Wall" + STYLES[sp.style(r)], ex, ey, z + PITCH, WROT[side], r)
+            P("MKI_Slab", cx(x), cx(y), z + 2 * PITCH)
+        elif not sp.room(k + 1, x, y):
             if (k, x, y) in sp.sky:                # light well: 4 skins round the cell above, capped
                 for side in "SNWE":
                     if (k, x + DV[side][0], y + DV[side][1]) in sp.sky:
@@ -465,7 +545,7 @@ def compile_spec(sp, buildings=None):
                 dx, dy = DV[side]
                 M("inner_door", ex, ey, k * PITCH, FACE[OPP[side]], level=k,
                   rooms=[sp.room(k, x, y), sp.room(k, x + dx, y + dy)],
-                  note="open passage 96x168x64; optional door leaf (MKI_Door or a vanilla DOOR)")
+                  note="open passage 104x172x64 over a 16u threshold; optional door leaf (MKI_DoorPlank or a vanilla DOOR)")
                 seen_inner.add((round(ex, 1), round(ey, 1), k * PITCH))
     for s in sp.stairs:
         k = s["level"]; z = k * PITCH
@@ -480,7 +560,10 @@ def compile_spec(sp, buildings=None):
         while any((kk, a, b) in sp.air for a in (vx - 1, vx) for b in (vy - 1, vy)):
             piers.add((kk, vx, vy)); kk += 1
     for (k, vx, vy) in sorted(piers):
-        P("MKI_Pier", vx * CELL, vy * CELL, k * PITCH)
+        h = sp.col_hall.get((k, vx, vy))
+        free = h and not walls.get((k, vx, vy))
+        P(COLUMN_STYLES[sp.halls[h].get("column_style", "warden")] if free else "MKI_Pier", vx * CELL, vy * CELL, k * PITCH,
+          room=h)
         # sconce points: a pier face looking into a room across a straight run of wall, or any
         # free face of a column
         for f, (nx, ny) in DV.items():
@@ -501,6 +584,55 @@ def compile_spec(sp, buildings=None):
                     continue
                 M("sconce", vx * CELL + nx * 40, vy * CELL + ny * 40, k * PITCH + 150, FACE[f], level=k, room=ra,
                   note="wall light on the pier face")
+    # hall shrine: the Sleeping Hist stele between two rearing serpents, 150 in from a wall: the wall
+    # facing the hall's first door if it has clear floor, else the nearest clear place along any wall
+    for h, o in sp.halls.items():
+        if h not in sp.base or not o.get("shrine", True):
+            continue
+        k = sp.base[h]
+        B = {(x, y) for kk, x, y, r in sp.cells() if kk == k and r == h}
+        dk = next((key for key, d in sorted(sp.door_at.items(), key=lambda t: (t[1].get("type") != "load", t[0]))
+                   if key[0] == k and key[1:3] in B), None)
+        if not dk:
+            continue
+        sd = dk[3]                                  # the wall of the hall the first door is in
+        xs, ys = [c[0] for c in B], [c[1] for c in B]
+        cands = []                                  # (rank, anchor, facing): every wall of the hall, each
+        for wall in "NSEW":                         # cell centre and grid vertex along it, 150 inward
+            fx, fy = DV[wall]
+            if wall in "NS":
+                line = ((max(ys) + 1) if wall == "N" else min(ys)) * CELL - fy * 150
+                pts = [(t / 2 * CELL, line) for t in range(2 * min(xs) + 1, 2 * max(xs) + 2)]
+                mid = (min(xs) + max(xs) + 1) / 2 * CELL
+            else:
+                line = ((max(xs) + 1) if wall == "E" else min(xs)) * CELL - fx * 150
+                pts = [(line, t / 2 * CELL) for t in range(2 * min(ys) + 1, 2 * max(ys) + 2)]
+                mid = (min(ys) + max(ys) + 1) / 2 * CELL
+            for px, py in pts:
+                off = abs((px if wall in "NS" else py) - mid)
+                cands.append(((wall != OPP[sd], wall == sd, off), (px, py), FACE[OPP[wall]], wall))
+        ok = None
+        for _, (ax, ay), face, wall in sorted(cands):
+            spots = [at(ax, ay, face, lx, 0) for lx in (-92, 0, 92)]
+            cl = {(int(math.floor(px / CELL)), int(math.floor(py / CELL))) for sx, sy in spots
+                  for px, py in ((sx + a, sy + b) for a in (-58, 58) for b in (-58, 58))}
+            if not all(c in B and (k,) + c not in sp.holes | sp.pools | sp.stair_cells | sp.sky for c in cl):
+                continue
+            if any(c[0] == k and max(abs(sx - c[1] * CELL), abs(sy - c[2] * CELL)) < 104
+                   for sx, sy in spots for c in sp.columns):
+                continue                            # a free column too close
+            if any(sp.edge(k, *c, wall) in ("door", "load") for c in cl):
+                continue                            # never in front of a doorway
+            ok = (ax, ay, face, spots); break
+        if not ok:
+            print(f"  note: {sp.id}: no clear floor for hall {h}'s shrine; left out")
+            continue
+        ax, ay, face, spots = ok
+        for i, (sx, sy) in enumerate(spots):
+            P("MKI_HistStele" if i == 1 else "MKI_SerpentGuardian", sx, sy, k * PITCH, face, h)
+        M("feature", ax, ay, k * PITCH, face, level=k, room=h,
+          note="hall shrine: Sleeping Hist stele flanked by two serpent guardians; offering spot in front")
+
     # room bounds and portals (the engine's occlusion: one box per rectangle of a room, a portal
     # in every opening between two rooms, level to level through each stair hole)
     for (k, r), cs in sorted(room_cells.items()):
@@ -560,13 +692,17 @@ def check_refs(cid, refs):
         if k in seen:
             err.append(f"{cid}: duplicate {k}")
         seen.add(k)
+        if r["p"] in LEAVES.values():
+            if not any(q["p"].startswith("MKI_WallDoor") and q["r"] == r["r"] and q["z"] == r["z"] - 16 for q in refs):
+                err.append(f"{cid}: door leaf without a doorway {k}")
+            continue
+        if r["p"] in ("MKI_HistStele", "MKI_SerpentGuardian"):
+            continue
         fx, fy = r["x"] % CELL, r["y"] % CELL
-        on = {"MKI_Slab": fx == 128 and fy == 128, "MKI_Stair": fx == 128 and fy == 128,
-              "MKI_Pier": fx == 0 and fy == 0}.get(r["p"], sorted((fx, fy)) == [0, 128])
+        on = {"MKI_Slab": fx == 128 and fy == 128, "MKI_Stair": fx == 128 and fy == 128}.get(
+            r["p"], fx == 0 and fy == 0 if r["p"] in COLUMN_STYLES.values() else sorted((fx, fy)) == [0, 128])
         if not on or r["r"] % 90 or (r["z"] % PITCH not in (0, PITCH - 48)):
             err.append(f"{cid}: off-grid {k}")
-        if r["p"] == "MKI_Door" and not any(q["p"].startswith("MKI_WallDoor") and (q["x"], q["y"], q["z"], q["r"]) == k[1:] for q in refs):
-            err.append(f"{cid}: door leaf without a doorway {k}")
     return err
 
 
@@ -621,7 +757,8 @@ def compile_all(specs_dir, out, buildings_json=None):
                     rooms=d.get("rooms", {}), counts=dict(cnt), refs=refs, markers=marks, spec=d)
         json.dump(cell, open(os.path.join(out, "cells", sp.id + ".json"), "w"), separators=(",", ":"))
         for i, r in enumerate(refs):
-            rows.append([sp.id, i, r["p"] + ".nif", r["x"], r["y"], r["z"], r["r"], (-r["r"]) % 360, r["s"]])
+            rows.append([sp.id, i, r["p"] + (f"__{r['tex']}" if r.get("tex") else "") + ".nif", r["x"], r["y"], r["z"],
+                         r["r"], (-r["r"]) % 360, r["s"]])
         for i, m in enumerate(marks):
             extra = {k: v for k, v in m.items() if k not in ("type", "x", "y", "z", "facing")}
             mrows.append([sp.id, i, m["type"], m["x"], m["y"], m["z"], "" if m["facing"] is None else m["facing"],
@@ -661,9 +798,11 @@ def auto_spec(b, opt):
     W, D = w + 2 * M, d + 2 * M
     foot = [(x, y) for x in range(M, M + w) for y in range(M, M + d)]
     loads = []
-    for side, i in b["doors"]:
+    for dd in b["doors"]:
+        side, i = dd[:2]
         x, y = {"S": (M + i, M), "N": (M + i, M + d - 1), "W": (M, M + i), "E": (M + w - 1, M + i)}[side]
-        loads.append(dict(level=0, x=x, y=y, side=side, type="load"))
+        loads.append(dict(level=0, x=x, y=y, side=side, type="load", frame=dd[2] if len(dd) > 2 else "plain",
+                          leaf=dd[3] if len(dd) > 3 else "stone"))
     door_cells = {(l["x"], l["y"]) for l in loads}
 
     def lines(cands_c2, need_c1_in):
@@ -745,7 +884,7 @@ def auto_spec(b, opt):
                 for k in range(2, st):
                     rooms[chr(ord("C") + k - 1)] = dict(rooms["C"])
                 letters = {c for row in sum(g.values(), []) for c in row if c != "."}
-                spec = dict(id=opt["id"], name=opt.get("name", opt["id"]), generated=True,
+                spec = dict(id=opt["id"], name=opt.get("name", opt["id"]), generated=True, paint=opt.get("paint", "faded"),
                             exterior=dict(key=b["key"], w=w, d=d, storeys=st, doors=b["doors"], origin_cell=[M, M], level=0),
                             levels=g, doors=doors, stairs=stairs,
                             rooms={k: v for k, v in rooms.items() if k in letters})
@@ -767,7 +906,8 @@ def plan(buildings_json, plan_json, specs_dir):
     if not os.path.exists(plan_json):
         json.dump({"about": "buildings: options per enclosed building, keyed 'x0,y0' in cells: id, name, use, "
                             "use_b (second room), partition, cellar, style / style_b / style_up / style_cellar "
-                            "(carved, plain, stucco, timber, niche), hall ({vault, columns}), skip. manual: spec ids written by "
+                            "(carved, plain, stucco, timber, niche), paint (fresh, faded, ghost), hall ({vault, columns, "
+                            "column_style, shrine}), skip. manual: spec ids written by "
                             "hand (plan leaves them alone). interior_only: rooms with no massing outside, entered "
                             "by a loose door bay: {x0, y0, w, d, z, storeys, doors}.",
                    "buildings": {b["key"]: {"id": auto_id(b), "name": "", "use": ""} for b in found},
@@ -779,8 +919,8 @@ def plan(buildings_json, plan_json, specs_dir):
              if bkey(b) not in keys]
     loose = list(data.get("loose_doors", []))
     for b in extra:                                     # each interior-only door must be a real door bay outside
-        for sd, i in b["doors"]:
-            (x, y, _), _ = exterior_door_world(b, sd, i)
+        for dd in b["doors"]:
+            (x, y, _), _ = exterior_door_world(b, dd[0], dd[1])
             hit = next((d for d in loose if abs(d["x"] - x) <= SNAP and abs(d["y"] - y) <= SNAP), None)
             if hit:
                 loose.remove(hit)

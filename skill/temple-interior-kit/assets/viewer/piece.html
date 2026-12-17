@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Piece review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#202226;overflow:hidden}canvas{display:block}</style></head>
+<body>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+// Close-up review of kit pieces, clay or textured (tools/piece_shot.js drives it).
+// Serve a folder holding kit/<piece>.glb (or .gltf.json), tex/<file>.png and kit/materials.json
+// ([[material name, texture file, {roughness,...}], ...]); then open
+//   piece.html?p=MKI_Wall,MKI_Pier@0:-16:0&clay=1&cam=x,y,z&tgt=x,y,z&fov=50&light=flat|raking&ld=x,y,z
+//   wire=1 (triangle edges), marks=<mesh_audit --marks json> (red creases, yellow straight runs,
+//   cyan facets, blue flat patches)
+// p: pieces, each optionally @x:y:z[:rotdeg]; default: in a row 320 apart. Units are the kit's (Z up).
+import * as THREE from 'three';
+import { GLTFLoader } from './lib/GLTFLoader.js';
+import { OrbitControls } from './lib/OrbitControls.js';
+const Q = new URLSearchParams(location.search);
+const num = s => s.split(',').map(Number);
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(Q.get('bg') || '#202226');
+const camera = new THREE.PerspectiveCamera(+(Q.get('fov') || 45), innerWidth/innerHeight, 1, 20000);
+camera.up.set(0,0,1);
+const CLAY = Q.get('clay') === '1';
+const light = Q.get('light') || (CLAY ? 'flat' : 'raking');
+if (light === 'flat') {                       // flat grey: faceting and machine-straight edges show up
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x707070, 2.2));
+  const d = new THREE.DirectionalLight(0xffffff, 0.9); d.position.set(-300, -800, 600); scene.add(d);
+} else {                                      // raking: a low key light across the faces + fill
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x403830, 0.9));
+  const d = new THREE.DirectionalLight(0xfff0d8, 2.6);
+  d.position.set(...(Q.get('ld') ? num(Q.get('ld')) : [-900, -500, 420])); scene.add(d);   // ld: light direction
+}
+const clayMat = new THREE.MeshStandardMaterial({color:0x9a9a96, roughness:.85, metalness:0});
+const MATS = {};
+async function texture(f, srgb){
+  const t = await new THREE.TextureLoader().loadAsync(`tex/${f}.png`);
+  t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+async function materials(){
+  if (CLAY) return;
+  const defs = await (await fetch('kit/materials.json')).json();
+  const sfx = Q.get('variant') ? JSON.parse(Q.get('variant')) : {};     // {"IntPaint":"_faded"}
+  await Promise.all(defs.map(async ([m, f, o]) => {
+    const v = sfx[m] || '';
+    try { const [a, n] = await Promise.all([texture(f + v, true), texture(f + '_n', false)]);
+      MATS[m] = new THREE.MeshStandardMaterial({map:a, normalMap:n, ...(o||{})});
+    } catch (e) { MATS[m] = new THREE.MeshStandardMaterial({color:0x888888}); }
+  }));
+}
+const loader = new GLTFLoader();
+async function load(p){
+  let g;
+  try { g = await loader.loadAsync(`kit/${p}.glb`); }
+  catch (e) { const j = await (await fetch(`kit/${p}.gltf.json`)).json(); g = await loader.parseAsync(JSON.stringify(j), ''); }
+  const grp = new THREE.Group();
+  g.scene.traverse(o => { if (o.isMesh) {
+    o.updateWorldMatrix(true, false);
+    const m = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), CLAY ? clayMat : (MATS[o.material.name] || clayMat));
+    grp.add(m);
+    if (Q.get('wire') === '1') {                  // wire=1: triangle edges over the surface
+      const w = new THREE.LineSegments(new THREE.WireframeGeometry(m.geometry), new THREE.LineBasicMaterial({color: 0x202020, transparent: true, opacity: .35}));
+      grp.add(w); } }});
+  return grp;
+}
+(async () => {
+  await materials();
+  const list = (Q.get('p') || '').split(',').filter(Boolean);
+  const box = new THREE.Box3();
+  for (const [i, s] of list.entries()) {
+    const [name, at] = s.split('@');
+    const g = await load(name);
+    if (at) { const a = at.split(':').map(Number); g.position.set(a[0], a[1], a[2]); g.rotation.z = (a[3] || 0) * Math.PI / 180; }
+    else g.position.x = i * 320;
+    scene.add(g); box.expandByObject(g);
+  }
+  if (Q.get('marks')) {                       // mesh_audit.py --marks: red creases, yellow straight runs, cyan facets, blue flats
+    const mk = await (await fetch(Q.get('marks'))).json();
+    const seg = (pairs, col) => { if (!pairs || !pairs.length) return;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pairs.flat(2), 3));
+      const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: col, depthTest: false})); l.renderOrder = 9; scene.add(l); };
+    seg(mk.crease, 0xff2020); seg(mk.straight, 0xffe000); seg(mk.facet, 0x00e0ff);
+    for (const t of (mk.flat || [])) { if (!t) continue; const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(t.flat(), 3));
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: 0x2060ff, transparent: true, opacity: .5, side: THREE.DoubleSide, depthTest: false}));
+      m.renderOrder = 8; scene.add(m); }
+  }
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
+  if (Q.get('cam')) camera.position.set(...num(Q.get('cam'))); else camera.position.set(c.x - sz * .3, c.y + sz * .9, c.z + sz * .25);
+  const tgt = Q.get('tgt') ? new THREE.Vector3(...num(Q.get('tgt'))) : c;
+  const ctl = new OrbitControls(camera, renderer.domElement); ctl.target.copy(tgt); ctl.update();
+  const draw = () => renderer.render(scene, camera);
+  ctl.addEventListener('change', draw); draw();
+  let tris = 0; scene.traverse(o => { if (o.isMesh) tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; });
+  window.__tris = tris; window.__ready = true;
+  addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); draw(); });
+})().catch(e => { document.body.insertAdjacentHTML('beforeend', `<pre style="color:#f88">${e.stack}</pre>`); window.__ready = true; });
+</script></body></html>

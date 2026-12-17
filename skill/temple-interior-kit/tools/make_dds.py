@@ -5,11 +5,12 @@
 <name>.png   -> <prefix><name>.dds    BC1 (DXT1) albedo
 <name>_n.png -> <prefix><name>_n.dds  BC3 (DXT5) normal map; the normals are flipped to DirectX
                 (-Y, what Skyrim expects) and the alpha channel carries a flat specular level.
+<name>_h.png    skipped (height fields the build carves from; not used in game)
 """
 import sys, os, io, struct
 from PIL import Image
 
-SPEC = {"int_metal": 150, "int_floor": 70}      # specular alpha per set (default 36: matte)
+SPEC = {"paving": 70, "accent": 110, "scales": 60, "monolith": 48, "icarved": 48}   # specular alpha (default 36: matte)
 
 
 def dds_bytes(img, fmt):
@@ -36,9 +37,9 @@ def dds_bytes(img, fmt):
 def main(src, dst, prefix=""):
     os.makedirs(dst, exist_ok=True)
     for fn in sorted(os.listdir(src)):
-        if not fn.endswith(".png"):
-            continue
         name = fn[:-4]
+        if not fn.endswith(".png") or name.endswith("_h"):     # height maps only feed the build
+            continue
         im = Image.open(os.path.join(src, fn))
         if name.endswith("_n"):
             r, g, b = im.convert("RGB").split()

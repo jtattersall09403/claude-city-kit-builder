@@ -17,10 +17,16 @@ footprint one storey up is another storey. So nothing extra is needed from you a
 
 ## 2. Measures the interiors assume
 
-- Cell 256; a wall takes 32 units inside the grid line; a doorway is 96 x 168 centred on its bay.
+- Cell 256; a wall takes 32 units inside the grid line; a doorway is your 104 x 172 over a 16
+  threshold, centred on its bay.
 - Storey pitch 304 (wall 256 + roof slab 48).
 - Door teleport positions are computed as the bay centre on the grid line, at
   the wall piece's own height. If a door leaf moves off that point, `doors.csv` will be wrong.
+- Door frames and leaves are read from the pieces: `MK_WallDoor`, `MK_WallDoor_Carved` and
+  `MK_WallDoor_Corbel` give the interior doorway the same frame on its room side, and the leaf
+  within 90 units of the bay (`MK_DoorStone` or `MK_Door`) gives it the matching stone or plank
+  leaf. A new doorway or leaf piece needs a line in `EXT_FRAME` / `EXT_LEAF` in
+  `skill/temple-interior-kit/tools/interior.py`; until then it reads as plain and stone.
 
 ## 3. Two door bays added to `project/tools/layout.py` on the interiors branch
 
