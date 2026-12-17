@@ -1,13 +1,14 @@
 r"""PNG texture sets -> Skyrim SE DDS with full mip chains (needs only Pillow).
 
-  python3 make_dds.py <png dir> <dds dir> [prefix]
+  python3 make_dds.py <png dir> <dds dir> [prefix] [--max 2048]
 
 <name>.png   -> <prefix><name>.dds    BC1 (DXT1) albedo
 <name>_n.png -> <prefix><name>_n.dds  BC3 (DXT5) normal map; the normals are flipped to DirectX
                 (-Y, what Skyrim expects) and the alpha channel is the specular mask: the PNG's
                 own alpha when it has one (the game textures make_game bakes), else a flat level
 <name>_h.png    skipped (height fields the build carves from; not used in game)
-Output names are lower case (MKI_WallTimber.png -> mki_walltimber.dds).
+Output names are lower case (MKI_WallTimber.png -> mki_walltimber.dds). --max caps the size: a
+larger map is filtered down first (normal maps renormalised), a quarter of the memory per halving.
 
 The rebuild runs it on the game textures make_game.py bakes (assets/kit/game/tex, no prefix): the
 files the NIFs name, textures\mki\<piece>.dds and <piece>_n.dds.
@@ -39,13 +40,28 @@ def dds_bytes(img, fmt):
     return bytes(head) + b"".join(levels)
 
 
-def main(src, dst, prefix=""):
+def shrink(im, cap, normal):
+    if not cap or max(im.size) <= cap:
+        return im
+    k = cap / max(im.size)
+    im = im.resize((max(4, round(im.width * k)), max(4, round(im.height * k))), Image.LANCZOS)
+    if normal:                                  # filtering shortens the vectors: make them unit again
+        import numpy as np
+        a = np.asarray(im, np.float32) / 255
+        v = a[..., :3] * 2 - 1
+        v /= np.maximum(np.linalg.norm(v, axis=2, keepdims=True), 1e-6)
+        a[..., :3] = v * .5 + .5
+        im = Image.fromarray((a * 255 + .5).clip(0, 255).astype("uint8"), im.mode)
+    return im
+
+
+def main(src, dst, prefix="", cap=0):
     os.makedirs(dst, exist_ok=True)
     for fn in sorted(os.listdir(src)):
         name = fn[:-4]
         if not fn.endswith(".png") or name.endswith("_h"):     # height maps only feed the build
             continue
-        im = Image.open(os.path.join(src, fn))
+        im = shrink(Image.open(os.path.join(src, fn)), cap, name.endswith("_n"))
         if name.endswith("_n"):
             r, g, b = im.convert("RGB").split()
             g = g.point(lambda v: 255 - v)
@@ -59,4 +75,8 @@ def main(src, dst, prefix=""):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    args = sys.argv[1:]
+    cap = 0
+    if "--max" in args:
+        i = args.index("--max"); cap = int(args[i + 1]); del args[i:i + 2]
+    main(*args[:3], cap=cap)

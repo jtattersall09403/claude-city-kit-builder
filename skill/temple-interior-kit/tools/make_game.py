@@ -37,7 +37,9 @@ WALL_TRIS, DOORWAY_TRIS = 4200, 5600
 SPEC = {"Masonry": .14, "Paving": .22, "Trim": .16, "Accent": .3, "RoofCap": .14, "Wood": .2,
         "Monolith": .2, "Mortar": .05, "Carved": .18, "Rubble": .12, "Plaster": .08, "Paint": .12,
         "IntCarved": .18, "Scales": .35, "WoodEnd": .1}
-EDGE = {"Mortar": 0.0, "Plaster": .35, "Paint": .4, "Wood": .7, "WoodEnd": .3}           # default 1
+# (timber barely: a hewn face's checks and scallops read as edges, and a pale lip on every check
+# turns oak into streaked cream; its arrises darken with handling instead)
+EDGE = {"Mortar": 0.0, "Plaster": .35, "Paint": .4, "Wood": .12, "WoodEnd": .08}         # default 1
 VARIANTS = {"faded": {"Paint": "paint_faded", "IntCarved": "icarved_faded"},
             "ghost": {"Paint": "paint_ghost", "IntCarved": "icarved_ghost"}}
 

@@ -1184,7 +1184,7 @@ def _merge_flat(ob, mat_ids, angle=2.0):
 
 def _fix_cut_faces(ob, ref):
     """Faces created by weathering cutters inherit the material of the surface they were cut
-    into, and get world-scale box UVs so texture scale/colour matches the surrounding stone."""
+    into, and its box UVs, so texture scale, colour and projection match the stone around them."""
     tree, mats = ref
     bm = bmesh.new(); bm.from_mesh(ob.data)
     uv = bm.loops.layers.uv.active
@@ -1207,8 +1207,11 @@ def _fix_cut_faces(ob, ref):
         elif m == PAINT:
             m = PLAS                      # a cut through a painted band shows bare plaster
         f.material_index = m
+        # projected like the face it was cut into, not by its own tilt: chips and setbacks lean
+        # across an arris, and choosing by their own normals flips the stone's projection
+        # from tooth to tooth along it (a sawtooth seam the bake then copies)
         for l in f.loops:
-            l[uv].uv = box_uv(l.vert.co, f.normal)
+            l[uv].uv = box_uv(l.vert.co, nrm)
     bm.to_mesh(ob.data); bm.free()
 
 
@@ -2019,6 +2022,17 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
                 shared=False)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bm.normal_update()
+    # which box projection each face's UVs come from (0: authored UVs, left alone); refined
+    # faces inherit it, and faces the sculpt turns towards another axis are re-projected at the end
+    pax = bm.faces.layers.int.new("pax")
+    _uvl0 = bm.loops.layers.uv.active
+    _AX = ((0, Vector((1, 0, 0))), (0, Vector((-1, 0, 0))), (1, Vector((0, 1, 0))), (1, Vector((0, -1, 0))),
+           (2, Vector((0, 0, 1))))
+    for f in bm.faces:
+        for k_, (_a, nv) in enumerate(_AX):
+            if all((Vector(box_uv(l.vert.co, nv)) - l[_uvl0].uv).length < 1e-4 for l in f.loops):
+                f[pax] = k_ + 1
+                break
 
     def on_seam(f):
         n = f.normal
@@ -2481,6 +2495,22 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         disp = tp * disp + (1 - tp) * VW
     move(-disp)
     _flip_smooth(bm, hid)
+    # plaster's broad rolled arrises turn faces of one side towards the next (a top's edge rolls
+    # down the front): still projected from where they started, their texture streaks across the
+    # roll. Each plaster face leaning past 45 deg is projected along the axis it now faces, so a
+    # roll changes over along one line. Stone keeps its projection: its arrises are narrow, and on
+    # a lumpy stone face switching shatters the texture into shards
+    bm.normal_update()
+    uvl = bm.loops.layers.uv.active
+    for f in bm.faces:
+        k_ = f[pax]
+        if not k_ or f[relf] or f[hid]:
+            continue
+        n = f.normal
+        a_ = max(range(3), key=lambda i: abs(n[i]))
+        if f.material_index in (PLAS, PAINT) and (a_ != _AX[k_ - 1][0] or (a_ < 2 and (n[a_] > 0) != (_AX[k_ - 1][1][a_] > 0))):
+            for l in f.loops:
+                l[uvl].uv = box_uv(l.vert.co, n)
     # faces sunk in a joint bed are mortar
     ib = {verts[i] for i in _np.where(INBED)[0]}
     for f in bm.faces:
@@ -2489,7 +2519,7 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
     if os.environ.get("KDEBUG"):
         from collections import Counter
         print("  sculpt tris by material", dict(Counter(f.material_index for f in bm.faces)), "feats", len(FS), flush=True)
-    bm.faces.layers.int.remove(hid); bm.faces.layers.int.remove(reg); bm.faces.layers.int.remove(relf)
+    bm.faces.layers.int.remove(hid); bm.faces.layers.int.remove(reg); bm.faces.layers.int.remove(relf); bm.faces.layers.int.remove(pax)
     bm.normal_update()
     bm.to_mesh(ob.data); bm.free()
 
@@ -2497,8 +2527,19 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
 def _flip_smooth(bm, hid, passes=3, gain=2.0):
     """Data-dependent triangulation: flip every bent edge whose flip bends the surface less (by
     over `gain` degrees). On a displaced ramp (a fillet, a joint lip, a carving's wall) diagonals
-    that cross the slope alternate and shade as a sawtooth; flipped, they follow the contours."""
+    that cross the slope alternate and shade as a sawtooth; flipped, they follow the contours.
+    UV seams (an arris between two box projections) are never flipped."""
     from mathutils.geometry import normal as _nrm
+    uvl = bm.loops.layers.uv.active
+
+    def seam(e):                       # the two faces map the edge to different texture places:
+        if uvl is None:                # flipped, each new face would take UVs from both sides,
+            return False               # a sawtooth of stretched texture along the arris
+        for v in e.verts:
+            a_, b_ = (next(l for l in f.loops if l.vert is v)[uvl].uv for f in e.link_faces)
+            if (a_ - b_).length > 1e-5:
+                return True
+        return False
     for _ in range(passes):
         flips = []
         busy = set()
@@ -2511,6 +2552,8 @@ def _flip_smooth(bm, hid, passes=3, gain=2.0):
                 continue
             d0 = f1.normal.angle(f2.normal, 0)
             if d0 < math.radians(6):
+                continue
+            if seam(e):
                 continue
             a, b = e.verts
             c = next(v for v in f1.verts if v not in (a, b)); d = next(v for v in f2.verts if v not in (a, b))
