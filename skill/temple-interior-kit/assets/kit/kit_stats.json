@@ -70,7 +70,7 @@
    0.65,
    4.77
   ],
-  "tris": 93275,
+  "tris": 102779,
   "tris_lod": 278,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'carved', frame plain (monolithic jambs, one dressed lintel stone) - the room side of the matching exterior MK_WallDoor. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -130,7 +130,7 @@
    0.68,
    4.77
   ],
-  "tris": 85725,
+  "tris": 114953,
   "tris_lod": 302,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'carved', frame carved (carved jambs, deep carved lintel, mask boss) - the room side of the matching exterior MK_WallDoor_Carved. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -191,7 +191,7 @@
    0.63,
    4.77
   ],
-  "tris": 91092,
+  "tris": 102634,
   "tris_lod": 330,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'carved', frame corbel (stepped corbel head over a carved tympanum) - the room side of the matching exterior MK_WallDoor_Corbel. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -310,7 +310,7 @@
    0.63,
    4.77
   ],
-  "tris": 98736,
+  "tris": 98738,
   "tris_lod": 234,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'plain', frame plain (monolithic jambs, one dressed lintel stone) - the room side of the matching exterior MK_WallDoor. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -369,7 +369,7 @@
    0.67,
    4.77
   ],
-  "tris": 91729,
+  "tris": 108969,
   "tris_lod": 258,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'plain', frame carved (carved jambs, deep carved lintel, mask boss) - the room side of the matching exterior MK_WallDoor_Carved. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -429,7 +429,7 @@
    0.65,
    4.77
   ],
-  "tris": 96339,
+  "tris": 98084,
   "tris_lod": 286,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'plain', frame corbel (stepped corbel head over a carved tympanum) - the room side of the matching exterior MK_WallDoor_Corbel. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -480,8 +480,8 @@
  },
  "MKI_WallStucco": {
   "dims_units": [
-   256.0,
-   45.2,
+   256.1,
+   45.7,
    334.0
   ],
   "dims_m": [
@@ -489,8 +489,8 @@
    0.65,
    4.77
   ],
-  "tris": 57488,
-  "tris_lod": 84,
+  "tris": 68997,
+  "tris_lod": 15016,
   "collision_hulls": 1,
   "desc": "Inner wall skin 256 x 32, style 'stucco': limewashed: lime plaster over the stone, painted dado and frieze (Hist leaves and eggs on a root cord between ochre fillets; fresh, faded or ghost), timber wall plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
   "materials": [
@@ -499,7 +499,8 @@
    "Paint",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -541,27 +542,27 @@
  },
  "MKI_WallDoorStucco": {
   "dims_units": [
-   256.0,
-   45.1,
-   334.0
+   505.7,
+   43.2,
+   306.8
   ],
   "dims_m": [
-   3.66,
-   0.64,
-   4.77
+   7.23,
+   0.62,
+   4.38
   ],
-  "tris": 98514,
-  "tris_lod": 278,
+  "tris": 1513460,
+  "tris_lod": 15893,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'stucco', frame plain (monolithic jambs, one dressed lintel stone) - the room side of the matching exterior MK_WallDoor. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
   "materials": [
    "Masonry",
    "Monolith",
-   "Mortar",
    "Paint",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -604,16 +605,16 @@
  "MKI_WallDoorStucco_Carved": {
   "dims_units": [
    256.0,
-   47.3,
+   48.1,
    334.0
   ],
   "dims_m": [
    3.66,
-   0.68,
+   0.69,
    4.77
   ],
-  "tris": 100000,
-  "tris_lod": 306,
+  "tris": 121837,
+  "tris_lod": 14900,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'stucco', frame carved (carved jambs, deep carved lintel, mask boss) - the room side of the matching exterior MK_WallDoor_Carved. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
   "materials": [
@@ -624,7 +625,8 @@
    "Paint",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -667,16 +669,16 @@
  "MKI_WallDoorStucco_Corbel": {
   "dims_units": [
    256.0,
-   44.8,
+   45.3,
    334.0
   ],
   "dims_m": [
    3.66,
-   0.64,
+   0.65,
    4.77
   ],
-  "tris": 100000,
-  "tris_lod": 326,
+  "tris": 111668,
+  "tris_lod": 14698,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'stucco', frame corbel (stepped corbel head over a carved tympanum) - the room side of the matching exterior MK_WallDoor_Corbel. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
   "materials": [
@@ -687,7 +689,8 @@
    "Paint",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -729,17 +732,17 @@
  },
  "MKI_WallTimber": {
   "dims_units": [
-   256.3,
-   45.5,
+   256.4,
+   46.4,
    334.0
   ],
   "dims_m": [
    3.66,
-   0.65,
+   0.66,
    4.77
   ],
-  "tris": 75834,
-  "tris_lod": 268,
+  "tris": 105693,
+  "tris_lod": 75064,
   "collision_hulls": 1,
   "desc": "Inner wall skin 256 x 32, style 'timber': panelled: adzed plank wainscot with skirting and rail, posts, lime plaster above, timber plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
   "materials": [
@@ -747,7 +750,8 @@
    "Mortar",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -789,17 +793,17 @@
  },
  "MKI_WallDoorTimber": {
   "dims_units": [
-   256.5,
-   43.9,
+   256.2,
+   44.5,
    334.0
   ],
   "dims_m": [
    3.66,
-   0.63,
+   0.64,
    4.77
   ],
-  "tris": 100000,
-  "tris_lod": 362,
+  "tris": 131294,
+  "tris_lod": 37586,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'timber', frame plain (monolithic jambs, one dressed lintel stone) - the room side of the matching exterior MK_WallDoor. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
   "materials": [
@@ -808,7 +812,8 @@
    "Mortar",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -850,17 +855,17 @@
  },
  "MKI_WallDoorTimber_Carved": {
   "dims_units": [
-   256.3,
-   47.0,
+   256.0,
+   47.7,
    334.0
   ],
   "dims_m": [
    3.66,
-   0.67,
+   0.68,
    4.77
   ],
-  "tris": 100000,
-  "tris_lod": 390,
+  "tris": 164532,
+  "tris_lod": 36407,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'timber', frame carved (carved jambs, deep carved lintel, mask boss) - the room side of the matching exterior MK_WallDoor_Carved. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
   "materials": [
@@ -870,7 +875,8 @@
    "Mortar",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -912,17 +918,17 @@
  },
  "MKI_WallDoorTimber_Corbel": {
   "dims_units": [
-   256.4,
-   45.2,
+   256.1,
+   45.9,
    334.0
   ],
   "dims_m": [
    3.66,
-   0.65,
+   0.66,
    4.77
   ],
-  "tris": 100000,
-  "tris_lod": 410,
+  "tris": 140615,
+  "tris_lod": 36371,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'timber', frame corbel (stepped corbel head over a carved tympanum) - the room side of the matching exterior MK_WallDoor_Corbel. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
   "materials": [
@@ -932,7 +938,8 @@
    "Mortar",
    "Paving",
    "Plaster",
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [
    {
@@ -983,7 +990,7 @@
    0.62,
    4.77
   ],
-  "tris": 99098,
+  "tris": 118658,
   "tris_lod": 150,
   "collision_hulls": 1,
   "desc": "Inner wall skin 256 x 32, style 'niche': ashlar with three offering niches under corbelled heads on a deep sill, egg-clutch frieze. Face looks +Y; same position and rotation as the exterior wall it backs.",
@@ -1061,7 +1068,7 @@
    0.64,
    4.77
   ],
-  "tris": 99212,
+  "tris": 104274,
   "tris_lod": 274,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'niche', frame plain (monolithic jambs, one dressed lintel stone) - the room side of the matching exterior MK_WallDoor. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -1121,7 +1128,7 @@
    0.68,
    4.77
   ],
-  "tris": 91227,
+  "tris": 114453,
   "tris_lod": 298,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'niche', frame carved (carved jambs, deep carved lintel, mask boss) - the room side of the matching exterior MK_WallDoor_Carved. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -1182,7 +1189,7 @@
    0.65,
    4.77
   ],
-  "tris": 96586,
+  "tris": 102335,
   "tris_lod": 326,
   "collision_hulls": 3,
   "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'niche', frame corbel (stepped corbel head over a carved tympanum) - the room side of the matching exterior MK_WallDoor_Corbel. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
@@ -1256,21 +1263,22 @@
  },
  "MKI_DoorPlank": {
   "dims_units": [
-   99.5,
-   19.8,
-   154.3
+   99.0,
+   20.1,
+   154.2
   ],
   "dims_m": [
-   1.42,
-   0.28,
+   1.41,
+   0.29,
    2.2
   ],
-  "tris": 100000,
-  "tris_lod": 23499,
+  "tris": 73634,
+  "tris_lod": 72950,
   "collision_hulls": 1,
   "desc": "Plank leaf 100 x 154, the exterior MK_Door from inside: five planks, two battens rope-lashed at three points, a pull. Origin = hinge; place on the doorway's socket 'door'.",
   "materials": [
-   "Wood"
+   "Wood",
+   "WoodEnd"
   ],
   "anchors": [],
   "seams": []
@@ -1286,7 +1294,7 @@
    0.64,
    4.77
   ],
-  "tris": 78126,
+  "tris": 79198,
   "tris_lod": 94,
   "collision_hulls": 1,
   "desc": "Upper register of a hall wall (every storey of a hall above its first): string course, glyph band, the Sleeping Hist roundel (the tree with closed eye in its ring of three steps) between limewashed fields, egg-clutch frieze, cornice. Stacks on any wall style.",
@@ -1356,7 +1364,7 @@
    1.87,
    4.77
   ],
-  "tris": 100000,
+  "tris": 161626,
   "tris_lod": 104,
   "collision_hulls": 2,
   "desc": "Corbelled vault course: the top register of a hall's long walls. Seven ashlar courses step 98u into the hall (the fourth a serpent-scale band), so two facing rows close a tall hall to a narrow stone sky.",
@@ -1406,7 +1414,7 @@
    0.56,
    1.05
   ],
-  "tris": 60496,
+  "tris": 60544,
   "tris_lod": 76,
   "collision_hulls": 1,
   "desc": "Gallery and stair-well parapet 54 high on a cell edge, centred on the grid line: root-braid carved both faces, coping, one post on the vertex at its -X end (a run of them posts every vertex).",
@@ -1478,7 +1486,7 @@
    1.39,
    4.63
   ],
-  "tris": 68604,
+  "tris": 68600,
   "tris_lod": 76,
   "collision_hulls": 1,
   "desc": "Pier 88 x 88: plinth, ashlar shaft, monolith capital with a glyph block (closed eye / Hist tree) on each face, abacus. On every grid vertex a wall touches; free-standing it is a hall column.",
@@ -1549,7 +1557,7 @@
    1.48,
    4.63
   ],
-  "tris": 75652,
+  "tris": 75650,
   "tris_lod": 60,
   "collision_hulls": 1,
   "desc": "Hall pier: one monolith shaft with the standing Argonian warden (the exterior's carved pier) on two opposite faces. For the first storey of a hall's free columns.",
@@ -1583,7 +1591,7 @@
    1.4,
    4.63
   ],
-  "tris": 99999,
+  "tris": 155811,
   "tris_lod": 97739,
   "collision_hulls": 1,
   "desc": "Hall column: a round monolith shaft with a great serpent coiled 2.25 times up it, rearing out under the capital with its hood spread (scaled skin, banded belly plates). On a grid vertex of a hall, first storey; MKI_Pier stacks above.",
@@ -1617,7 +1625,7 @@
    1.59,
    3.05
   ],
-  "tris": 100000,
+  "tris": 103906,
   "tris_lod": 66307,
   "collision_hulls": 2,
   "desc": "Hall statue: a great serpent coiled on a stepped plinth, rearing 2.1 m with its hood spread, facing +Y. In pairs flanking a hall door, a stele or the Hist roundel.",
@@ -1646,7 +1654,7 @@
    0.72,
    3.48
   ],
-  "tris": 40736,
+  "tris": 40744,
   "tris_lod": 44,
   "collision_hulls": 2,
   "desc": "Free-standing glyph stele 60 x 20 x 244 on a base: the Hist tree with closed eye over four glyph blocks (leaf, egg, serpent, hand), roots at its foot, carved on both faces. Hall feature; in pairs beside a seat or the pool.",
@@ -1669,15 +1677,15 @@
   "dims_units": [
    256.0,
    256.0,
-   51.2
+   51.8
   ],
   "dims_m": [
    3.66,
    3.66,
-   0.73
+   0.74
   ],
-  "tris": 100000,
-  "tris_lod": 104,
+  "tris": 147910,
+  "tris_lod": 66818,
   "collision_hulls": 1,
   "desc": "Floor AND ceiling slab 256 x 256 x 48. Top: flagged floor in the exterior's paving bond. Underside: monolith girders on the grid lines, four adzed joists, limewash between. Always rot 0.",
   "materials": [
@@ -1738,7 +1746,7 @@
    5.57,
    4.47
   ],
-  "tris": 100000,
+  "tris": 400000,
   "tris_lod": 260,
   "collision_hulls": 1,
   "desc": "Flight of 16 steps (24 tread, 19 rise) climbing one storey (304) inside 2 cells; the first 128u stay flat for the approach. Origin = centre of the first cell, ascends +Y. The compiler opens a two-cell well above it (rails round the well), so the climb has full headroom.",

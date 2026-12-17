@@ -1812,6 +1812,15 @@ def finish(b, name, mats, bevel=0, weather=None, seed=0, lod=False, joints=None)
             bpy.ops.object.modifier_apply(modifier="D")
             base.data.validate(clean_customdata=False)
         bpy.data.meshes.remove(keep)
+        for k_ in range(3):                   # the collapse stalled (it can on dense non-manifold seams): again
+            got = tri_count(base)
+            if got <= 1.25 * want:
+                break
+            print(f"WARNING {name}: decimate left {got} of {int(want)} tris; collapsing again", flush=True)
+            d = base.modifiers.new("D", "DECIMATE"); d.decimate_type = "COLLAPSE"
+            d.ratio = want / got; d.use_collapse_triangulate = True
+            bpy.ops.object.modifier_apply(modifier="D")
+            base.data.validate(clean_customdata=False)
     # smooth shading with sharp edges above 35 deg: displaced stone faces shade softly (no
     # triangle facets) while arrises, chips and cracks stay crisp; exported as split normals
     for p in base.data.polygons:
