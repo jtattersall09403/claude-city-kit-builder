@@ -3,30 +3,30 @@
   "dims_units": [
    270.0,
    270.0,
-   256.0
+   258.0
   ],
   "dims_m": [
    3.86,
    3.86,
-   3.66
+   3.69
   ],
-  "tris": 14172,
+  "tris": 42063,
   "tris_lod": 44,
   "collision_hulls": 1,
   "desc": "Ashlar cube 256^3, paved top, cap moulding 6u below the top (buried where blocks abut, a cornice where tiers step back). Terraces, plaza, pyramid tiers, plinths, stair fill; scaled 0.375 = gate posts/lintels."
  },
  "MK_Stair": {
   "dims_units": [
-   256.0,
+   256.5,
    259.0,
-   256.0
+   258.3
   ],
   "dims_m": [
    3.66,
    3.7,
-   3.66
+   3.69
   ],
-  "tris": 17920,
+  "tris": 43006,
   "tris_lod": 260,
   "collision_hulls": 1,
   "desc": "16-step flight rising 256 over 256 run, ascends +Y, 3u nosings. Side by side for wide flights."
@@ -34,31 +34,31 @@
  "MK_StairCheek": {
   "dims_units": [
    48.0,
-   256.0,
-   295.2
+   255.8,
+   296.0
   ],
   "dims_m": [
    0.69,
-   3.66,
-   4.22
+   3.65,
+   4.23
   ],
-  "tris": 4100,
+  "tris": 11641,
   "tris_lod": 28,
   "collision_hulls": 1,
   "desc": "Sloped balustrade (alfarda) 40u wide + 48u capstone; place at +/-(half stair width + 20)."
  },
  "MK_Wall": {
   "dims_units": [
-   256.0,
-   46.0,
-   256.0
+   256.2,
+   48.5,
+   256.3
   ],
   "dims_m": [
    3.66,
-   0.66,
+   0.69,
    3.66
   ],
-  "tris": 8438,
+  "tris": 19615,
   "tris_lod": 80,
   "collision_hulls": 1,
   "desc": "Wall bay 256x256x32: plinth, end pilasters, moulding, carved frieze, 14u cornice, ochre glyph roundel. Outer face y=0 faces -Y."
@@ -66,18 +66,82 @@
  "MK_WallDoor": {
   "dims_units": [
    256.0,
-   46.0,
+   49.9,
    256.0
   ],
   "dims_m": [
    3.66,
-   0.66,
+   0.71,
    3.66
   ],
-  "tris": 8602,
+  "tris": 21823,
   "tris_lod": 236,
   "collision_hulls": 3,
-  "desc": "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, stop rebate. The leaf is the separate MK_Door (socket 'door'); steps via socket 'steps'."
+  "desc": "Wall bay with an open 104x156 doorway: proud jamb stones, carved lintel, raised threshold, stop rebate. The leaf is a separate piece on socket 'door' (MK_DoorStone, or MK_Door); steps via socket 'steps'. Options with the same opening and sockets: MK_WallDoor_Carved, MK_WallDoor_Corbel."
+ },
+ "MK_WallDoor_Carved": {
+  "dims_units": [
+   256.0,
+   52.4,
+   256.6
+  ],
+  "dims_m": [
+   3.66,
+   0.75,
+   3.67
+  ],
+  "tris": 26161,
+  "tris_lod": 304,
+  "collision_hulls": 3,
+  "desc": "Doorway option, swaps for MK_WallDoor (same opening, sockets and footprint): carved jambs (glyph and serpent-scale registers), a deep carved lintel (mask between glyph rows over an X-band) and a mask boss breaking the frieze."
+ },
+ "MK_WallDoor_Corbel": {
+  "dims_units": [
+   256.9,
+   46.0,
+   256.9
+  ],
+  "dims_m": [
+   3.67,
+   0.66,
+   3.67
+  ],
+  "tris": 32108,
+  "tris_lod": 334,
+  "collision_hulls": 3,
+  "desc": "Doorway option, swaps for MK_WallDoor (same opening, sockets and footprint): stepped corbel-vault head (four 10u steps and a capstone) over the door, filled by a recessed carved tympanum (mask over a stepped fret)."
+ },
+ "MK_DoorStone": {
+  "dims_units": [
+   99.0,
+   9.6,
+   153.5
+  ],
+  "dims_m": [
+   1.41,
+   0.14,
+   2.19
+  ],
+  "tris": 13680,
+  "tris_lod": 12,
+  "collision_hulls": 1,
+  "desc": "Separate carved stone door leaf (Skyrim DOOR/activator), the default leaf: 100x154x10 slab, Argonian figures flanking a Hist tree in an X-band frame, real relief. Origin at the hinge; place with attach(<MK_WallDoor ref>, 'door')."
+ },
+ "MK_Door": {
+  "dims_units": [
+   98.8,
+   21.4,
+   154.0
+  ],
+  "dims_m": [
+   1.41,
+   0.31,
+   2.2
+  ],
+  "tris": 18840,
+  "tris_lod": 1424,
+  "collision_hulls": 1,
+  "desc": "Plank door leaf, the alternative to MK_DoorStone (same envelope and origin): 100x154 lashed planks. Place with attach(<MK_WallDoor ref>, 'door', 'MK_Door'); opens about local Z."
  },
  "MK_Column": {
   "dims_units": [
@@ -90,7 +154,7 @@
    1.2,
    3.66
   ],
-  "tris": 16968,
+  "tris": 19324,
   "tris_lod": 60,
   "collision_hulls": 2,
   "desc": "Square pier: base, shaft, mask-carved capital block (Accent on 4 sides), abacus."
@@ -106,57 +170,561 @@
    3.66,
    0.69
   ],
-  "tris": 8282,
+  "tris": 16064,
   "tris_lod": 28,
   "collision_hulls": 1,
   "desc": "Roof/floor slab 256x256x48, carved frieze edge, 12u joint between neighbouring slabs."
  },
  "MK_RingTier": {
   "dims_units": [
-   512.0,
-   512.0,
-   40.0
+   511.4,
+   511.4,
+   40.9
   ],
   "dims_m": [
-   7.32,
-   7.32,
-   0.57
+   7.31,
+   7.31,
+   0.58
   ],
-  "tris": 6344,
-  "tris_lod": 384,
+  "tris": 18161,
+  "tris_lod": 768,
   "collision_hulls": 16,
   "desc": "Round tier r256/r192, 40 tall. Nest at scales 1, .75, .5625 for a stepped dais; alone = kerb."
  },
  "MK_DoorSteps": {
   "dims_units": [
-   184.0,
-   72.0,
-   59.2
+   183.7,
+   71.8,
+   59.1
   ],
   "dims_m": [
-   2.63,
+   2.62,
    1.03,
-   0.85
+   0.84
   ],
-  "tris": 1740,
+  "tris": 4743,
   "tris_lod": 60,
   "collision_hulls": 1,
   "desc": "Entrance flight: 3 risers (17u) from ground to a 51u house plinth, with low cheeks. Origin on the plinth face below the door; place at base level with the wall's rotation."
  },
- "MK_Door": {
+ "MK_Gate_Carved": {
   "dims_units": [
-   98.8,
-   21.4,
-   154.0
+   527.9,
+   120.7,
+   402.0
   ],
   "dims_m": [
-   1.41,
-   0.31,
-   2.2
+   7.54,
+   1.72,
+   5.74
   ],
-  "tris": 10224,
-  "tris_lod": 1344,
+  "tris": 48690,
+  "tris_lod": 228,
+  "collision_hulls": 3,
+  "desc": "Town gate option (standalone portal, 528x120x402): carved trilithon - two piers faced with Argonian wardens, a lintel with glyph/serpent panels round a central mask, stepped cornice. 288u clear passage along Y; origin at the passage's bottom centre. citylib gate(style='carved')."
+ },
+ "MK_Gate_Corbel": {
+  "dims_units": [
+   528.0,
+   120.8,
+   422.2
+  ],
+  "dims_m": [
+   7.54,
+   1.73,
+   6.03
+  ],
+  "tris": 47814,
+  "tris_lod": 260,
+  "collision_hulls": 15,
+  "desc": "Town gate option (standalone portal, 528x120x422): Labna-style corbel arch - piers with glyph panels, six 24u corbel steps closing at 344u, fret frieze with a mask boss, stepped cornice. 288u passage along Y; origin at the passage's bottom centre. citylib gate(style='corbel')."
+ },
+ "MK_Parapet": {
+  "dims_units": [
+   256.0,
+   43.7,
+   65.0
+  ],
+  "dims_m": [
+   3.66,
+   0.62,
+   0.93
+  ],
+  "tris": 6733,
+  "tris_lod": 28,
   "collision_hulls": 1,
-  "desc": "Separate door leaf (Skyrim DOOR/activator): 100x154 lashed plank door, origin at the hinge. Place with attach(<MK_WallDoor ref>, 'door'); opens by rotating about local Z."
+  "desc": "Terrace-edge parapet 256 long, 64 high: jointed body and a 4u-overhang cap. Outer face y=0 flush with the terrace face below, faces -Y like a wall. Placed by citylib on every exposed terrace edge (gaps at stair heads and buildings)."
+ },
+ "MK_ParapetPost": {
+  "dims_units": [
+   66.1,
+   67.1,
+   90.0
+  ],
+  "dims_m": [
+   0.94,
+   0.96,
+   1.29
+  ],
+  "tris": 4177,
+  "tris_lod": 44,
+  "collision_hulls": 1,
+  "desc": "Square parapet post 64 wide, 90 high, origin at its centre: corners, run ends and stair heads."
+ },
+ "MK_RoofRim": {
+  "dims_units": [
+   255.8,
+   42.9,
+   40.0
+  ],
+  "dims_m": [
+   3.65,
+   0.61,
+   0.57
+  ],
+  "tris": 3333,
+  "tris_lod": 20,
+  "collision_hulls": 1,
+  "desc": "Roof-edge rim 256 long: a low jointed kerb with a cap around a flat roof, 28u above the roof top. Outer face y=0 flush with the MK_Roof edge (faces -Y like a wall); building() puts one on every edge cell of the top roof."
+ },
+ "MK_Riprap_A": {
+  "dims_units": [
+   343.6,
+   132.7,
+   88.7
+  ],
+  "dims_m": [
+   4.91,
+   1.9,
+   1.27
+  ],
+  "tris": 9612,
+  "tris_lod": 5121,
+  "collision_hulls": 7,
+  "desc": "Rubble boulders along 256u of retaining-wall foot (wall face y=0, stones toward -Y, sunk into the ground). Two variants; placed by citylib under exposed terrace edges at ground."
+ },
+ "MK_Riprap_B": {
+  "dims_units": [
+   255.1,
+   105.3,
+   91.3
+  ],
+  "dims_m": [
+   3.64,
+   1.5,
+   1.3
+  ],
+  "tris": 4580,
+  "tris_lod": 2035,
+  "collision_hulls": 3,
+  "desc": "Rubble boulders along 256u of retaining-wall foot (wall face y=0, stones toward -Y, sunk into the ground). Two variants; placed by citylib under exposed terrace edges at ground."
+ },
+ "MK_Platform_E": {
+  "dims_units": [
+   267.5,
+   265.0,
+   255.3
+  ],
+  "dims_m": [
+   3.82,
+   3.79,
+   3.65
+  ],
+  "tris": 15329,
+  "tris_lod": 16,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: E)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_ES": {
+  "dims_units": [
+   267.5,
+   267.5,
+   255.4
+  ],
+  "dims_m": [
+   3.82,
+   3.82,
+   3.65
+  ],
+  "tris": 19376,
+  "tris_lod": 22,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ES)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_ESW": {
+  "dims_units": [
+   270.0,
+   267.5,
+   255.7
+  ],
+  "dims_m": [
+   3.86,
+   3.82,
+   3.65
+  ],
+  "tris": 27246,
+  "tris_lod": 28,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ESW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_EW": {
+  "dims_units": [
+   270.0,
+   265.0,
+   255.5
+  ],
+  "dims_m": [
+   3.86,
+   3.79,
+   3.65
+  ],
+  "tris": 18045,
+  "tris_lod": 22,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: EW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_N": {
+  "dims_units": [
+   265.0,
+   267.5,
+   255.3
+  ],
+  "dims_m": [
+   3.79,
+   3.82,
+   3.65
+  ],
+  "tris": 11932,
+  "tris_lod": 16,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: N)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_NE": {
+  "dims_units": [
+   267.5,
+   267.5,
+   255.4
+  ],
+  "dims_m": [
+   3.82,
+   3.82,
+   3.65
+  ],
+  "tris": 19833,
+  "tris_lod": 22,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: EN)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_NS": {
+  "dims_units": [
+   265.0,
+   270.0,
+   256.1
+  ],
+  "dims_m": [
+   3.79,
+   3.86,
+   3.66
+  ],
+  "tris": 18869,
+  "tris_lod": 22,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: NS)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_NW": {
+  "dims_units": [
+   267.5,
+   267.5,
+   255.4
+  ],
+  "dims_m": [
+   3.82,
+   3.82,
+   3.65
+  ],
+  "tris": 20322,
+  "tris_lod": 22,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: NW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_S": {
+  "dims_units": [
+   265.0,
+   260.5,
+   255.3
+  ],
+  "dims_m": [
+   3.79,
+   3.72,
+   3.65
+  ],
+  "tris": 11432,
+  "tris_lod": 16,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: S)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_SW": {
+  "dims_units": [
+   267.5,
+   267.5,
+   255.4
+  ],
+  "dims_m": [
+   3.82,
+   3.82,
+   3.65
+  ],
+  "tris": 19892,
+  "tris_lod": 22,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: SW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_T": {
+  "dims_units": [
+   265.0,
+   265.0,
+   257.0
+  ],
+  "dims_m": [
+   3.79,
+   3.79,
+   3.67
+  ],
+  "tris": 17676,
+  "tris_lod": 20,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: T)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TE": {
+  "dims_units": [
+   267.5,
+   265.0,
+   258.0
+  ],
+  "dims_m": [
+   3.82,
+   3.79,
+   3.69
+  ],
+  "tris": 25733,
+  "tris_lod": 26,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ET)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TES": {
+  "dims_units": [
+   264.3,
+   267.5,
+   257.5
+  ],
+  "dims_m": [
+   3.78,
+   3.82,
+   3.68
+  ],
+  "tris": 25477,
+  "tris_lod": 32,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: EST)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TESW": {
+  "dims_units": [
+   270.0,
+   267.5,
+   257.0
+  ],
+  "dims_m": [
+   3.86,
+   3.82,
+   3.67
+  ],
+  "tris": 33277,
+  "tris_lod": 38,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ESTW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TN": {
+  "dims_units": [
+   265.0,
+   267.5,
+   257.5
+  ],
+  "dims_m": [
+   3.79,
+   3.82,
+   3.68
+  ],
+  "tris": 25544,
+  "tris_lod": 26,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: NT)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TNE": {
+  "dims_units": [
+   267.5,
+   267.5,
+   257.5
+  ],
+  "dims_m": [
+   3.82,
+   3.82,
+   3.68
+  ],
+  "tris": 34105,
+  "tris_lod": 32,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ENT)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TNES": {
+  "dims_units": [
+   267.5,
+   270.0,
+   257.0
+  ],
+  "dims_m": [
+   3.82,
+   3.86,
+   3.67
+  ],
+  "tris": 33105,
+  "tris_lod": 38,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ENST)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TNEW": {
+  "dims_units": [
+   270.0,
+   267.5,
+   257.5
+  ],
+  "dims_m": [
+   3.86,
+   3.82,
+   3.68
+  ],
+  "tris": 32691,
+  "tris_lod": 38,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ENTW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TNSW": {
+  "dims_units": [
+   267.5,
+   270.0,
+   257.0
+  ],
+  "dims_m": [
+   3.82,
+   3.86,
+   3.67
+  ],
+  "tris": 33709,
+  "tris_lod": 38,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: NSTW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TNW": {
+  "dims_units": [
+   267.5,
+   264.3,
+   258.3
+  ],
+  "dims_m": [
+   3.82,
+   3.78,
+   3.69
+  ],
+  "tris": 25847,
+  "tris_lod": 32,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: NTW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TS": {
+  "dims_units": [
+   265.0,
+   267.5,
+   257.0
+  ],
+  "dims_m": [
+   3.79,
+   3.82,
+   3.67
+  ],
+  "tris": 16566,
+  "tris_lod": 26,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: ST)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TSW": {
+  "dims_units": [
+   267.5,
+   267.5,
+   258.0
+  ],
+  "dims_m": [
+   3.82,
+   3.82,
+   3.69
+  ],
+  "tris": 25870,
+  "tris_lod": 32,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: STW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_TW": {
+  "dims_units": [
+   267.5,
+   265.0,
+   257.5
+  ],
+  "dims_m": [
+   3.82,
+   3.79,
+   3.68
+  ],
+  "tris": 17347,
+  "tris_lod": 26,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: TW)",
+  "variant_of": "MK_Platform"
+ },
+ "MK_Platform_W": {
+  "dims_units": [
+   260.5,
+   265.0,
+   255.3
+  ],
+  "dims_m": [
+   3.72,
+   3.79,
+   3.65
+  ],
+  "tris": 11519,
+  "tris_lod": 16,
+  "collision_hulls": 1,
+  "desc": "MK_Platform with buried sides culled (exposed: W)",
+  "variant_of": "MK_Platform"
  }
 }

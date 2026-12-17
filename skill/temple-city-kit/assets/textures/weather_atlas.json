@@ -1,0 +1,21 @@
+{
+ "grid": 4,
+ "slots": [
+  "drip",
+  "drip_algal",
+  "blotch",
+  "algae",
+  "lichen_orange",
+  "lichen_white",
+  "lichen_green",
+  "damp",
+  "soot",
+  "calcite",
+  "bleach",
+  "moss_film",
+  "wash",
+  "",
+  "",
+  ""
+ ]
+}

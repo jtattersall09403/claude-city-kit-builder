@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jungle city kit</title>
+<meta name="claude:search" content="An explorable 3D model of a terraced jungle temple city built from a small modular stone kit for a Skyrim mod, with carved doorways, carved stone doors, town gates, weathering, moss and instanced jungle plants. Orbit or fly around the stepped pyramid, plaza, houses and colonnades, jump to four compass views, and inspect each kit piece with its size and how often it is used. Overcast daylight on grey limestone.">
+<style>
+:root{color-scheme:dark;--bg:#14130f;--ink:#efe8d8;--dim:#b4ab96;--acc:#e48a3a;--panel:rgba(20,19,15,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Work Sans",system-ui,sans-serif;overflow:hidden}
+canvas{display:block}
+#ui{position:fixed;left:12px;top:12px;max-width:min(360px,calc(100vw - 24px));background:var(--panel);border-radius:10px;padding:12px 14px;backdrop-filter:blur(6px)}
+h1{font:600 20px/1.1 "Cinzel",serif;margin:0 0 4px;letter-spacing:.02em}
+p{margin:0 0 8px;color:var(--dim);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+button{font:inherit;font-size:13px;min-height:36px;padding:6px 11px;border-radius:7px;border:1px solid #4a4436;background:#26231b;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1206}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#kit{display:none;margin-top:6px;font-size:13px}
+#kit table{border-collapse:collapse;width:100%}
+#kit td{padding:3px 4px;border-top:1px solid #3a3529}
+#kit td:last-child,#kit td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+#help{position:fixed;right:12px;bottom:12px;background:var(--panel);padding:8px 12px;border-radius:8px;font-size:12px;color:var(--dim)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:500 16px system-ui;color:var(--dim)}
+.lbl{position:fixed;transform:translate(-50%,-100%);font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;pointer-events:none;white-space:nowrap}
+@media(max-width:600px){#help{display:none}}
+.amt{gap:8px;align-items:center;flex-wrap:nowrap;font-size:12px;margin:2px 0}.amt input{flex:1;min-width:0}.amt b{font-weight:400;width:5.6em;flex:none}.amt span{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.amtnote{font-size:11px;color:var(--dim);margin:2px 0 6px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="load">Loading the kit…</div>
+<div id="ui">
+  <h1>Jungle temple city kit</h1>
+  <p id="sum">Every stone surface here is a modular kit piece on a 256-unit (3.66 m) Skyrim grid.</p>
+  <div class="row" id="views"></div>
+  <div class="row">
+    <button id="bKit" aria-pressed="false">Kit pieces</button>
+    <button id="bGrid" aria-pressed="false">Grid</button>
+    <button id="bMan" aria-pressed="false">1.75 m figure</button>
+    <button id="bFly" aria-pressed="false">Walk</button>
+    <button id="bWx" aria-pressed="true">Weathering</button>
+    <button id="bPl" aria-pressed="true">Plants</button>
+    <button id="bCol" aria-pressed="false">Collision</button>
+    <button id="bLit" aria-pressed="true">Lights</button>
+  </div>
+  <label class="row amt"><b>Weathering</b><input id="wxAmt" type="range" min="0" max="150" value="100"> <span id="wxPct">100%</span></label>
+  <label class="row amt"><b>Moss</b><input id="msAmt" type="range" min="0" max="100" value="35"> <span id="msPct">35%</span></label>
+  <label class="row amt"><b>Plants</b><input id="plAmt" type="range" min="0" max="100" value="30"> <span id="plPct">30%</span></label>
+  <div class="amtnote">Moss and Plants: 100% = completely overgrown; the starting values are the authored look. Weathering: 100% = as built, up to 1.5× stronger stains.</div>
+  <div id="kit"></div>
+</div>
+<div id="help">Drag to orbit · right-drag to pan · wheel to zoom · Walk: WASD + drag to look, Shift run (on the collision mesh; free flight with Q/E if none)</div>
+<div id="status" style="position:fixed;right:12px;bottom:10px;font:12px system-ui;color:var(--dim)"></div>
+<script>
+// any failure before or during loading replaces the "Loading" text with the reason
+const showErr = m => { const l = document.getElementById('load'); if (l) l.textContent = 'Could not load the scene: ' + m; };
+addEventListener('error', e => showErr(e.message || 'a file failed to load'));
+addEventListener('unhandledrejection', e => showErr((e.reason && e.reason.message) || String(e.reason)));
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {OrbitControls} from './lib/OrbitControls.js';
+{
+const Q = new URLSearchParams(location.search);
+const CELL = 256;
+// Kit catalogue comes from kit/kit_stats.json (written by build_kit.py): base pieces only;
+// cull variants (variant_of) are loaded on demand from the layout.
+let PIECES = [];
+const INFO = {};
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); }
+catch(e){ document.getElementById('load').textContent = 'This browser could not start WebGL (3D graphics). Turn on hardware acceleration, or try another browser.'; throw e; }
+let nLoaded = 0;
+const status = m => { const l = document.getElementById('load'); if (l) l.textContent = m; else document.getElementById('status').textContent = m; };
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xb9c4cc);
+scene.fog = new THREE.Fog(0xb9c4cc, 30000, 70000);
+const camera = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 20, 200000);
+camera.up.set(0,0,1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI*0.495;
+
+// world is Z-up in Skyrim units
+const world = new THREE.Group(); scene.add(world);
+
+scene.add(new THREE.HemisphereLight(0xd6e0ee, 0x5a5e52, 1.6));
+const sun = new THREE.DirectionalLight(0xfff3e2, 2.5);
+sun.position.set(9000, -6000, 8000);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+const sc = sun.shadow.camera; sc.left=-8000; sc.right=8000; sc.top=8000; sc.bottom=-8000; sc.near=100; sc.far=40000;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 8;
+sun.target.position.set(0, 1500, 0);
+scene.add(sun, sun.target);
+
+// ---------- ground (stand-in for Skyrim landscape): grass with dirt paths, water left out
+function groundTexture(){
+  const S = 2048, span = 80*CELL, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  const P = (x,y)=>[S/2 + x*CELL/span*S, S/2 - y*CELL/span*S];
+  g.fillStyle = '#3e4a26'; g.fillRect(0,0,S,S);
+  for(let i=0;i<9000;i++){ // mottling
+    const x=Math.random()*S,y=Math.random()*S,r=2+Math.random()*10;
+    g.fillStyle=`rgba(${30+Math.random()*60|0},${55+Math.random()*50|0},${20+Math.random()*25|0},.35)`;
+    g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+  g.filter = 'blur(10px)'; g.globalAlpha = .85; g.strokeStyle = '#6a665a'; g.lineCap='round'; g.lineJoin='round';
+  const path = (pts,w)=>{ g.lineWidth = w*S/80; g.beginPath(); pts.forEach((p,i)=>{const [x,y]=P(...p); i?g.lineTo(x,y):g.moveTo(x,y)}); g.stroke(); };
+  g.fillStyle = '#6a665a';
+  const rect = (x0,y0,x1,y1)=>{const [a,b]=P(x0,y1),[c2,d]=P(x1,y0); g.fillRect(a,b,c2-a,d-b)};
+  rect(-14,-8.5,13,-4);          // south forecourt
+  rect(5,-4,14,9);               // east quay
+  path([[0,-8],[0,-10],[0,-14],[-3,-22],[-2,-40]],2.2);
+  path([[0,-10],[-9,-12],[-22,-16]],1.4);
+  path([[0,-10],[10,-12],[24,-14]],1.4);
+  path([[0,16],[0,19],[-7,18],[-10,24],[-8,40]],1.6);
+  path([[0,19],[7,18],[11,25],[9,40]],1.6);
+  path([[-7,9],[-14,10],[-14,16],[-7,18]],1.3);
+  path([[7,9],[14,10],[14,16],[7,18]],1.3);
+  g.filter='none'; g.globalAlpha=1;
+  for(let i=0;i<14000;i++){ const x=Math.random()*S,y=Math.random()*S; g.fillStyle=`rgba(${40+Math.random()*50|0},${50+Math.random()*40|0},${25+Math.random()*20|0},.25)`; g.fillRect(x,y,2+Math.random()*4,2+Math.random()*4); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80*CELL, 80*CELL),
+  new THREE.MeshStandardMaterial({map: groundTexture(), roughness: 1}));
+ground.position.z = -1; ground.receiveShadow = true; world.add(ground);
+
+const grid = new THREE.GridHelper(60*CELL, 60, 0xffe27a, 0xffe27a);
+grid.rotation.x = Math.PI/2; grid.material.transparent = true; grid.material.opacity = .35;
+grid.position.set(0,0,2); grid.visible = false; world.add(grid);
+
+const man = new THREE.Mesh(new THREE.CapsuleGeometry(20, 122-40, 4, 12),
+  new THREE.MeshStandardMaterial({color:0xd04a2a}));
+man.rotation.x = Math.PI/2; man.position.set(0, -2.5*CELL, 2*CELL+61); man.castShadow = true;
+man.visible = false; world.add(man);
+
+// ---------- kit
+// Each map is looked for as .png then .jpg (a published copy keeps PNG only where there is
+// alpha), so the same page works on the full build and on a slim copy.
+const imgLoader = new THREE.ImageLoader();
+function loadTex(base){
+  const t = new THREE.Texture(), exts = ['png', 'jpg'];
+  const tryExt = i => imgLoader.load(`${base}.${exts[i]}`, img=>{ t.image = img; t.needsUpdate = true; }, undefined,
+    ()=>{ if (i + 1 < exts.length) tryExt(i + 1); else console.warn('missing texture', base); });
+  tryExt(0); return t;
+}
+const TEX = {}, NRM = {};
+for (const n of ['masonry','paving','trim','accent','roofcap','wood','monolith','mortar','carved','rubble','weather_atlas','moss','moss_fringe','plants_atlas','bark']) {
+  const t = loadTex(`textures/${n}`);
+  t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  TEX[n] = t;
+  const nm = loadTex(`textures/${n}_n`);
+  nm.flipY = false; nm.wrapS = nm.wrapT = THREE.RepeatWrapping; nm.anisotropy = 8;
+  NRM[n] = nm;
+}
+const MATS = {
+  Masonry: new THREE.MeshStandardMaterial({map: TEX.masonry, normalMap: NRM.masonry, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+  Paving:  new THREE.MeshStandardMaterial({map: TEX.paving, normalMap: NRM.paving, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+  Trim:    new THREE.MeshStandardMaterial({map: TEX.trim, normalMap: NRM.trim, normalScale: new THREE.Vector2(1.0,1.0), roughness: .9}),
+  Accent:  new THREE.MeshStandardMaterial({map: TEX.accent, normalMap: NRM.accent, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
+  Wood: new THREE.MeshStandardMaterial({map: TEX.wood, normalMap: NRM.wood, normalScale: new THREE.Vector2(1.0,1.0), roughness: .8}),
+  RoofCap: new THREE.MeshStandardMaterial({map: TEX.roofcap, normalMap: NRM.roofcap, normalScale: new THREE.Vector2(1.0,1.0), roughness: .95}),
+  Monolith: new THREE.MeshStandardMaterial({map: TEX.monolith, normalMap: NRM.monolith, normalScale: new THREE.Vector2(1.0,1.0), roughness: .92}),
+  Rubble: new THREE.MeshStandardMaterial({map: TEX.rubble, normalMap: NRM.rubble, normalScale: new THREE.Vector2(1.2,1.2), roughness: .96}),
+  Mortar: new THREE.MeshStandardMaterial({map: TEX.mortar, normalMap: NRM.mortar, normalScale: new THREE.Vector2(1.2,1.2), roughness: 1}),
+  Carved: new THREE.MeshStandardMaterial({map: TEX.carved, normalMap: NRM.carved, normalScale: new THREE.Vector2(1.0,1.0), roughness: .85}),
+};
+// weathering layer (separate from the kit): decals blend over the stone, moss is real geometry
+if (Q.get('clay') === '1') for (const k in MATS) { MATS[k].map = null; MATS[k].normalMap = null; MATS[k].color.set(0xb0b0b0); MATS[k].needsUpdate = true; }   // geometry-only check
+// Moss coverage on the stone itself (the Skyrim directional-material equivalent): one uniform
+// from 0 (clean) to 1 (completely moss-covered). Moss takes tops first, then wet north faces,
+// dark joints and recesses and low walls, broken up by large-scale world noise; the moss
+// geometry layer (cushions, ropes, fringe) is shown in step with it.
+const MOSS_U = {uMoss: {value: .35}};
+const MOSS_TEX = texLoaderMoss();
+function texLoaderMoss(){ const t = loadTex('textures/moss'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function mossify(mat){
+  mat.onBeforeCompile = sh=>{
+    sh.uniforms.uMoss = MOSS_U.uMoss; sh.uniforms.tMoss = {value: MOSS_TEX};
+    sh.vertexShader = 'varying vec3 vMWPos; varying vec3 vMWNrm;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      mat4 mwM = modelMatrix;
+      #ifdef USE_INSTANCING
+        mwM = modelMatrix * instanceMatrix;
+      #endif
+      vMWPos = (mwM * vec4(transformed, 1.0)).xyz; vMWNrm = normalize(mat3(mwM) * objectNormal);`);
+    sh.fragmentShader = `uniform float uMoss; uniform sampler2D tMoss; varying vec3 vMWPos; varying vec3 vMWNrm;
+      float mh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float mn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+        return mix(mix(mix(mh(i), mh(i+vec3(1,0,0)), f.x), mix(mh(i+vec3(0,1,0)), mh(i+vec3(1,1,0)), f.x), f.y),
+                   mix(mix(mh(i+vec3(0,0,1)), mh(i+vec3(1,0,1)), f.x), mix(mh(i+vec3(0,1,1)), mh(i+vec3(1,1,1)), f.x), f.y), f.z); }
+      float mfbm(vec3 p){ return .55*mn(p) + .3*mn(p*2.7) + .15*mn(p*7.3); }
+      ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float mAmt = 0.0;
+      if (uMoss > 0.0) {                    // uniform branch: no cost at or below the authored amount
+      vec3 mN = normalize(vMWNrm);
+      float mLum = dot(diffuseColor.rgb, vec3(.3333));
+      float mScore = mN.z * .55 + max(mN.y, 0.0) * .25 + (mfbm(vMWPos / 420.0) - .5) * 1.1
+                   + (mfbm(vMWPos / 40.0) - .5) * .35 + (.30 - mLum) * 1.2 - clamp(vMWPos.z / 2000.0, 0.0, 1.0) * .2;
+      float mThr = 1.55 - uMoss * 3.2;
+      mAmt = smoothstep(mThr - .10, mThr + .10, mScore);
+      vec3 mA = abs(mN);
+      vec2 mUV = mA.z > .55 ? vMWPos.xy : (mA.x > mA.y ? vMWPos.yz : vMWPos.xz);
+      vec3 mCol = texture2D(tMoss, mUV / 110.0).rgb * (.85 + .3 * mn(vMWPos / 90.0));
+      diffuseColor.rgb = mix(diffuseColor.rgb, mCol, mAmt);
+      }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor = mix(roughnessFactor, 1.0, mAmt);`);
+  };
+  mat.customProgramCacheKey = ()=>'moss2';
+}
+for (const k of Object.keys(MATS)) if (k !== 'Wood') mossify(MATS[k]);
+MATS.WeatherDecal = new THREE.MeshStandardMaterial({map: TEX.weather_atlas, normalMap: NRM.weather_atlas, vertexColors: true,
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, roughness: .95});
+MATS.Moss = new THREE.MeshStandardMaterial({color: 0xffffff, map: TEX.moss, normalMap: NRM.moss, normalScale: new THREE.Vector2(1.2,1.2), vertexColors: true, roughness: 1});
+MATS.MossFringe = new THREE.MeshStandardMaterial({map: TEX.moss_fringe, normalMap: NRM.moss_fringe, vertexColors: true,
+  alphaTest: .45, side: THREE.DoubleSide, roughness: 1});
+// plant layer: alpha-tested two-sided leaves, bark stems (no collision)
+MATS.Leaves = new THREE.MeshStandardMaterial({map: TEX.plants_atlas, normalMap: NRM.plants_atlas, vertexColors: true,
+  alphaTest: .5, side: THREE.DoubleSide, roughness: .55});
+MATS.Bark = new THREE.MeshStandardMaterial({map: TEX.bark, normalMap: NRM.bark, vertexColors: true, roughness: .9});
+MATS.Leaves.color.setScalar(1.25); MATS.Bark.color.setScalar(1.25);
+MATS.Moss.color.setScalar(1.25); MATS.MossFringe.color.setScalar(1.25); MATS.WeatherDecal.color.setScalar(1.25);
+const loader = new GLTFLoader();
+const geoms = {};  // piece -> [{geometry, material}]
+// glTF with an embedded base64 buffer -> in-memory GLB, so nothing is fetched from a data: URI
+// (the artifact viewer's security policy blocks fetch() of data: URIs)
+async function loadGLTF(url){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const j = await res.json();
+  nLoaded++;
+  const bin = Uint8Array.from(atob(j.buffers[0].uri.split(',')[1]), c=>c.charCodeAt(0));
+  delete j.buffers[0].uri; j.buffers[0].byteLength = bin.length;
+  const js = new TextEncoder().encode(JSON.stringify(j)); const js2 = new Uint8Array(js.length + (4-js.length%4)%4).fill(32); js2.set(js);
+  const bp = (4-bin.length%4)%4, total = 12 + 8 + js2.length + 8 + bin.length + bp;
+  const ab = new ArrayBuffer(total), dv = new DataView(ab), u8 = new Uint8Array(ab);
+  dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,total,true);
+  dv.setUint32(12,js2.length,true); dv.setUint32(16,0x4E4F534A,true); u8.set(js2,20);
+  const o = 20 + js2.length; dv.setUint32(o,bin.length+bp,true); dv.setUint32(o+4,0x004E4942,true); u8.set(bin,o+8);
+  return loader.parseAsync(ab, '');
+}
+async function loadPiece(p){
+  const g = await loadGLTF(`kit/${p}.gltf.json`);
+  const parts = [];
+  g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false);
+    const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+    parts.push({geometry: geo, material: MATS[o.material.name] || MATS.Masonry}); }});
+  geoms[p] = parts;
+}
+
+const cityGroup = new THREE.Group(); world.add(cityGroup);
+const wxGroup = new THREE.Group(); world.add(wxGroup);
+const plGroup = new THREE.Group(); world.add(plGroup);
+const PL_PIECES = [];
+const PL_INST = [];   // instanced plant meshes: the Plants slider shows a fraction of each
+async function loadPlants(){
+  let idx; try { idx = await (await fetch('plants/plants.json')).json(); } catch(e){ return; }
+  const refs = await (await fetch('plants/plants_layout.json')).json().catch(()=>[]);
+  for (const name of Object.keys(idx.lib)) { PL_PIECES.push(name); INFO[name] = idx.lib[name].desc; }
+  if (idx.authored_at != null && Q.get('plants') === null) { plAmt.value = Math.round(idx.authored_at * 100); document.getElementById('plPct').textContent = plAmt.value + '%'; }
+  await Promise.all(Object.keys(idx.lib).map(async name=>{
+    let g; try { g = await loadGLTF(`plants/lib/${name}.gltf.json`); } catch(e){ return; }   // missing piece: skip it
+    const parts = [];
+    g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false); const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+      parts.push({geometry: geo, material: MATS[o.material.name] || MATS.Leaves}); }});
+    geoms[name] = parts;
+  }));
+  const by = {}; for (const r of refs) (by[r.p] ||= []).push(r);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0,0,1), s = new THREE.Vector3(), v = new THREE.Vector3();
+  let seed = 7; const rnd = ()=>((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const [p, list0] of Object.entries(by)) { counts[p] = list0.length;
+    // rank order (plants.py 'k': authored dressing first, then the overgrowth, wettest and most
+    // sheltered first); random where a layout has no ranks. The slider shows the refs with k < value.
+    const list = list0.map(r=>[r.k ?? rnd(), r]).sort((a,b)=>a[0]-b[0]);
+    for (const part of geoms[p] || []) { const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+      im.userData.full = list.length; im.userData.k = Float32Array.from(list, x=>x[0]); PL_INST.push(im);
+      list.forEach(([, r],i)=>{ q.setFromAxisAngle(z, r.r*Math.PI/180); s.setScalar(r.s); v.set(r.x,r.y,r.z); m.compose(v,q,s); im.setMatrixAt(i,m); });
+      im.castShadow = im.receiveShadow = true; plGroup.add(im); } }
+  await Promise.all(idx.ivy.map(async f=>{ const g = await loadGLTF('plants/' + f.file);
+    g.scene.traverse(o=>{ if(o.isMesh){ o.material = MATS[o.material.name] || MATS.Leaves; o.castShadow = o.receiveShadow = true; plGroup.add(o.clone()); }}); }));
+}
+// Amount sliders: each weathering/moss mesh's triangles are re-ordered by a random rank per
+// connected patch (a stain, a moss cushion or rope), so drawRange shows whole patches, thinned
+// evenly. Fringe cards take the rank of the nearest moss patch, so they go with their cushion.
+const WX_GEO = {decal: [], moss: []};
+function patches(geo){
+  const I = geo.index.array, P = geo.attributes.position.array, nv = P.length / 3, nt = I.length / 3;
+  const par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+  const find = x=>{ while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  for (let t = 0; t < nt; t++) for (const [a, b] of [[0,1],[1,2]]) { const ra = find(I[3*t+a]), rb = find(I[3*t+b]); if (ra !== rb) par[ra] = rb; }
+  const id = new Int32Array(nv).fill(-1), triP = new Int32Array(nt), cen = []; let n = 0;
+  for (let t = 0; t < nt; t++) { const r = find(I[3*t]); if (id[r] < 0) { id[r] = n++; cen.push([0,0,0,0]); }
+    const k = id[r], c = cen[k]; triP[t] = k; for (let j = 0; j < 3; j++) { const v = I[3*t+j]; c[0] += P[3*v]; c[1] += P[3*v+1]; c[2] += P[3*v+2]; c[3] += 3; } }
+  for (const c of cen) { c[0] /= c[3]; c[1] /= c[3]; c[2] /= c[3]; }
+  return {triP, cen};
+}
+function applyRanks(geo, triP, rank){
+  const I = geo.index.array, nt = I.length / 3, ord = Array.from({length: nt}, (_, t)=>t);
+  ord.sort((a, b)=>rank[triP[a]] - rank[triP[b]]);
+  const J = new I.constructor(I.length), R = new Float32Array(nt);
+  ord.forEach((t, k)=>{ J[3*k] = I[3*t]; J[3*k+1] = I[3*t+1]; J[3*k+2] = I[3*t+2]; R[k] = rank[triP[t]]; });
+  geo.setIndex(new THREE.BufferAttribute(J, 1)); geo.userData.rank = R;
+}
+function rankFile(meshes, over){   // over: extra moss beyond the authored amount ranks above MOSS_AT
+  const rnd = ()=>over ? MOSS_AT + (1 - MOSS_AT) * Math.random() : (MOSS_AT_SET ? MOSS_AT * Math.random() : Math.random());
+  const moss = meshes.filter(m=>m.material === MATS.Moss && m.geometry.index), fr = meshes.filter(m=>m.material === MATS.MossFringe && m.geometry.index);
+  const cell = 96, grid = new Map();
+  for (const m of meshes) { if (!m.geometry.index || m.material === MATS.MossFringe) continue;
+    const {triP, cen} = patches(m.geometry), rank = cen.map(()=>m.material === MATS.WeatherDecal ? Math.random() : rnd());
+    if (m.material === MATS.Moss) cen.forEach((c, k)=>{ const key = Math.floor(c[0]/cell) + ',' + Math.floor(c[1]/cell) + ',' + Math.floor(c[2]/cell);
+      (grid.get(key) || grid.set(key, []).get(key)).push([c, rank[k]]); });
+    applyRanks(m.geometry, triP, rank); (m.material === MATS.Moss ? WX_GEO.moss : WX_GEO.decal).push(m.geometry); }
+  for (const m of fr) { const {triP, cen} = patches(m.geometry);
+    const rank = cen.map(c=>{ let best = 1e9, r = rnd(); const gx = Math.floor(c[0]/cell), gy = Math.floor(c[1]/cell), gz = Math.floor(c[2]/cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++)
+        for (const [q, rr] of grid.get((gx+dx) + ',' + (gy+dy) + ',' + (gz+dz)) || []) { const d = (q[0]-c[0])**2 + (q[1]-c[1])**2 + (q[2]-c[2])**2; if (d < best) { best = d; r = rr; } }
+      return r; });
+    applyRanks(m.geometry, triP, rank); WX_GEO.moss.push(m.geometry); }
+}
+function showFraction(list, f){
+  for (const g of list) { const R = g.userData.rank; let lo = 0, hi = R.length;      // triangles with rank < f
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (R[mid] < f) lo = mid + 1; else hi = mid; }
+    g.setDrawRange(0, f >= 1 ? Infinity : lo * 3); }
+}
+function setWear(v){ const f = v / 100;                 // below 100%: fewer and fainter stains; above: stronger
+  showFraction(WX_GEO.decal, Math.min(1, Math.sqrt(f))); MATS.WeatherDecal.opacity = f <= 1 ? Math.sqrt(f) : f; }
+// Moss slider: 0 bare; MOSS_AT (from weathering.json) the authored look = every authored patch;
+// above it the extra patches grow in and the shader moss spreads until every surface is covered at 100%
+let MOSS_AT = .35, MOSS_AT_SET = false;
+function setMoss(v){ const f = v / 100;
+  MOSS_U.uMoss.value = Q.get('clay') === '1' ? 0 : Math.max(0, (f - MOSS_AT) / (1 - MOSS_AT));
+  showFraction(WX_GEO.moss, f); }
+async function loadWeathering(){
+  let idx; try { idx = await (await fetch('weather/weathering.json')).json(); } catch(e){ return 0; }
+  if (idx.moss_authored_at != null) { MOSS_AT = idx.moss_authored_at; MOSS_AT_SET = true;
+    if (Q.get('moss') === null) { msAmt.value = Math.round(MOSS_AT * 100); document.getElementById('msPct').textContent = msAmt.value + '%'; } }
+  await Promise.all(idx.files.map(async f=>{
+    const g = await loadGLTF('weather/' + f.file), meshes = [];
+    g.scene.traverse(o=>{ if(o.isMesh){ o.material = MATS[o.material.name] || MATS.WeatherDecal;
+      o.castShadow = o.material === MATS.Moss || o.material === MATS.MossFringe; o.receiveShadow = true;
+      if (o.material === MATS.WeatherDecal) o.renderOrder = 2; meshes.push(o); wxGroup.add(o.clone()); }});
+    try { rankFile(meshes, f.kind === 'MXo'); } catch(e) { console.warn('amount ranks', f.file, e); }
+  }));
+  setWear(+wxAmt.value); setMoss(+msAmt.value);
+  return idx.tris;
+}
+// Skyrim terrain + water (terrain_export.py), when the place was fitted to terrain
+async function loadTerrain(){
+  let g; try { g = await loadGLTF('terrain/terrain.gltf.json'); } catch(e){ return false; }
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d');
+  const id = cx.createImageData(256, 256);                       // neutral detail: slope colours stay readable
+  for (let i = 0; i < id.data.length; i += 4){ const v = 205 + Math.random()*50; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 255; }
+  cx.putImageData(id, 0, 0); const dt = new THREE.CanvasTexture(cv); dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.colorSpace = THREE.SRGBColorSpace;
+  const tm = new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, map: dt});
+  tm.onBeforeCompile = sh => {                                   // contour line every 64u (quarter cell): reads level fit
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vZ;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvZ = position.z;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vZ;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        { float f = abs(fract(vZ / 64.0) - 0.5) * 2.0; float w = fwidth(vZ / 64.0) * 2.0;
+          float major = abs(fract(vZ / 256.0) - 0.5) * 2.0; float wm = fwidth(vZ / 256.0) * 2.5;
+          diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(0.0, w, f));
+          diffuseColor.rgb *= mix(0.6, 1.0, smoothstep(0.0, wm, major)); }`);
+  };
+  g.scene.traverse(o=>{ if(o.isMesh){ const m = o.clone(); m.material = tm; m.receiveShadow = true; world.add(m); }});
+  ground.visible = false; ground.userData.off = true;
+  try { const w = await loadGLTF('terrain/water.gltf.json');
+    const wm = new THREE.MeshStandardMaterial({color:0x34504a, transparent:true, opacity:.8, roughness:.12, metalness:.1});
+    w.scene.traverse(o=>{ if(o.isMesh){ const m = o.clone(); m.material = wm; world.add(m); }}); } catch(e){}
+  return true;
+}
+// Scene collision (collision.py): overlay + the surface the Walk mode stands on. Plants/moss have none.
+const colGroup = new THREE.Group(); colGroup.visible = false; world.add(colGroup);
+let colMesh = null;
+async function loadCollision(){
+  try { const g = await loadGLTF('collision/scene_col.gltf.json');
+    g.scene.traverse(o=>{ if(o.isMesh && !colMesh){ colMesh = o.clone();
+      colMesh.material = new THREE.MeshBasicMaterial({color:0xff3355, wireframe:true, transparent:true, opacity:.45, depthTest:false});
+      colMesh.renderOrder = 5; colGroup.add(colMesh); }});
+  } catch(e) {}
+}
+const kitGroup = new THREE.Group(); kitGroup.visible = false; world.add(kitGroup);
+let counts = {};
+function buildCity(layout){
+  const by = {};
+  for (const r of layout) (by[r.p] ||= []).push(r);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0,0,1), s = new THREE.Vector3(), v = new THREE.Vector3();
+  for (const [p, list] of Object.entries(by)) {
+    counts[p] = list.length;
+    for (const part of geoms[p]) {
+      const im = new THREE.InstancedMesh(part.geometry, part.material, list.length);
+      list.forEach((r,i)=>{ q.setFromAxisAngle(z, r.r*Math.PI/180); s.setScalar(r.s); v.set(r.x,r.y,r.z);
+        m.compose(v,q,s); im.setMatrixAt(i,m); });
+      im.castShadow = im.receiveShadow = true;
+      cityGroup.add(im);
+    }
+  }
+}
+// Timelapse (?tl=1, driven by tools/timelapse.js): the city rebuilt one reference per frame in a
+// construction order (ground up, foundations before walls before roofs, row by row), the camera
+// orbiting slowly; then moss and weathering appear and the plants grow in.
+function setupTimelapse(layout){
+  const cat = p => /Platform|Riprap|Stair|Ring/.test(p) ? 0 : /Roof$/.test(p) ? 2 : /RoofRim/.test(p) ? 3 : /DoorStone|^MK_Door$/.test(p) ? 4 : 1;
+  const order = layout.map((r,i)=>i).sort((a,b)=>{ const A = layout[a], B = layout[b];
+    return Math.floor(A.z/64) - Math.floor(B.z/64) || cat(A.p) - cat(B.p) || Math.round(A.y/128) - Math.round(B.y/128) || A.x - B.x; });
+  const sorted = order.map(i=>layout[i]);
+  cityGroup.clear(); buildCity(sorted);
+  const ims = cityGroup.children, seen = {}, cnt = {};
+  const pos = sorted.map(r=>(seen[r.p] = (seen[r.p]||0) + 1));     // r is the n-th ref of its piece
+  for (const im of ims) { im.userData.full = im.count; im.count = 0; }
+  const byPiece = {}; let k = 0;
+  for (const [p] of Object.entries(sorted.reduce((o,r)=>(o[r.p]=1,o),{}))) byPiece[p] = ims.slice(k, k += geoms[p].length);
+  const N = sorted.length, TAIL = 75, cx = 0, cy = 5*CELL;
+  wxGroup.visible = false; litGroup.visible = false; for (const im of PL_INST) im.count = 0;
+  let done = 0;
+  window.__tl = { frames: N + TAIL, frame(f){
+    while (done < Math.min(f, N)) { const r = sorted[done]; for (const im of byPiece[r.p]) im.count = pos[done]; done++; }
+    if (f > N) { wxGroup.visible = true; litGroup.visible = f > N + TAIL * .3; const g = Math.min(1, (f - N) / (TAIL * .6));
+      setPlants(g * plAmt.value / 100); }
+    const t = f / (N + TAIL), a = THREE.MathUtils.degToRad(-120 + 75 * t);
+    camera.position.set(cx + Math.cos(a) * 30*CELL, cy + Math.sin(a) * 30*CELL, 17*CELL);
+    camera.lookAt(cx, cy - 1.5*CELL, 0.5*CELL);
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/jpeg', .88);
+  }};
+}
+// Light points (lights.json from citylib.lights()): a glowing marker per point, coloured by kind,
+// with a thin stem showing which way the mount faces. They mark where the Skyrim fixtures go.
+const litGroup = new THREE.Group(); world.add(litGroup);
+const LIT_COL = {sconce_wall: 0xffa04a, brazier_post: 0xff7a2a, brazier_standing: 0xff5a1a, lamp_hanging: 0xffd27a};
+async function loadLights(){
+  let L; try { const r = await fetch('lights.json'); if (!r.ok) return; L = await r.json(); } catch(e){ return; }
+  const by = {}; for (const l of L) (by[l.kind] ||= []).push(l);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0,0,1), s = new THREE.Vector3(1,1,1), v = new THREE.Vector3();
+  for (const [k, list] of Object.entries(by)) {
+    const mat = new THREE.MeshBasicMaterial({color: LIT_COL[k] || 0xffaa55});
+    const ball = new THREE.InstancedMesh(new THREE.SphereGeometry(k === 'brazier_standing' ? 16 : 10, 12, 8), mat, list.length);
+    const stem = new THREE.InstancedMesh(new THREE.BoxGeometry(3, 18, 3).translate(0, -9, 0), mat, list.length);
+    list.forEach((l, i)=>{ q.setFromAxisAngle(z, l.r * Math.PI/180);
+      const off = k === 'sconce_wall' ? 18 : k === 'lamp_hanging' ? -24 : 14;      // fixture body sits off the mount
+      const dir = new THREE.Vector3(0, -1, 0).applyQuaternion(q);
+      v.set(l.x, l.y, l.z); if (k === 'sconce_wall') v.addScaledVector(dir, off); else v.z += off;
+      m.compose(v, q, s); ball.setMatrixAt(i, m);
+      m.compose(new THREE.Vector3(l.x, l.y, l.z), q, s); stem.setMatrixAt(i, m); });
+    litGroup.add(ball, stem);
+  }
+  litGroup.userData.n = L.length;
+}
+const labels = [];
+function buildKitView(){
+  [...PIECES, ...PL_PIECES].forEach((p,i)=>{
+    const x = (i%4 - 1.5)*700, y = (Math.floor(i/4) - .5)*-800 + 40*CELL;
+    for (const part of geoms[p]) { const me = new THREE.Mesh(part.geometry, part.material); me.position.set(x,y,0); me.castShadow = me.receiveShadow = true; kitGroup.add(me); }
+    const el = document.createElement('div'); el.className='lbl'; el.textContent = p.replace('MK_',''); el.hidden = true; document.body.append(el);
+    labels.push({el, pos: new THREE.Vector3(x, y, 330)});
+  });
+}
+
+// ---------- views (azimuth = direction the camera looks FROM)
+const VIEWS = {
+  South:{az:-90, el:38, d:10500, t:[0, 4*CELL, 1*CELL]},
+  East:{az:-10, el:38, d:10500, t:[0, 4*CELL, 1*CELL]},
+  West:{az:190, el:38, d:10500, t:[0, 4*CELL, 1*CELL]},
+  North:{az:90, el:38, d:10500, t:[0, 5*CELL, 1*CELL]},
+};
+function setView(name){
+  const V = VIEWS[name]; const a = V.az*Math.PI/180, e = V.el*Math.PI/180;
+  controls.target.set(...V.t);
+  camera.position.set(V.t[0] + V.d*Math.cos(e)*Math.cos(a), V.t[1] + V.d*Math.cos(e)*Math.sin(a), V.t[2] + V.d*Math.sin(e));
+  const sa = a + 0.9, se = 50*Math.PI/180;
+  sun.position.set(12000*Math.cos(se)*Math.cos(sa), 1500 + 12000*Math.cos(se)*Math.sin(sa), 12000*Math.sin(se));
+  controls.update();
+  for (const b of document.querySelectorAll('#views button')) b.setAttribute('aria-pressed', b.textContent===name);
+}
+const vbox = document.getElementById('views');
+vbox.innerHTML = Object.keys(VIEWS).map(k=>`<button>${k}</button>`).join('');
+vbox.addEventListener('click', e=>{ if(e.target.tagName==='BUTTON'){ fly(false); showKit(false); setView(e.target.textContent);} });
+
+function toggle(btn, on){ btn.setAttribute('aria-pressed', on); }
+const bKit = document.getElementById('bKit'), bGrid = document.getElementById('bGrid'), bMan = document.getElementById('bMan'), bFly = document.getElementById('bFly');
+function showKit(on){
+  toggle(bKit,on); kitGroup.visible = on; cityGroup.visible = !on; ground.visible = !on && !ground.userData.off; wxGroup.visible = !on && bWx.getAttribute('aria-pressed') === 'true'; plGroup.visible = !on && bPl.getAttribute('aria-pressed') === 'true';
+  document.getElementById('kit').style.display = on ? 'block':'none';
+  labels.forEach(l=>l.el.hidden = !on);
+  if(on){ const sx = innerWidth > 800 ? -380 : 0; controls.target.set(sx, 40*CELL+100, 60); camera.position.set(sx, 40*CELL - 4300, 2700); controls.update(); }
+}
+bKit.onclick = ()=>showKit(bKit.getAttribute('aria-pressed')!=='true');
+bGrid.onclick = ()=>{ grid.visible = !grid.visible; toggle(bGrid, grid.visible); };
+bMan.onclick = ()=>{ man.visible = !man.visible; toggle(bMan, man.visible); };
+
+// ---------- walk / fly mode
+let flying = false, yaw = 0, pitch = -0.2; const keys = {};
+// Walk: with a collision mesh the camera is a player (eye 120u, gravity, 45u step-up, blocked by
+// hulls at knee and chest height); without one it flies freely (Q/E up/down).
+const feet = new THREE.Vector3(); let vz = 0; const EYE = 120, STEP = 45;
+const rc = new THREE.Raycaster(); const DOWNV = new THREE.Vector3(0,0,-1);
+function floorAt(p, from){ rc.set(new THREE.Vector3(p.x, p.y, from), DOWNV); rc.far = 8000;
+  const h = colMesh ? rc.intersectObject(colMesh, false)[0] : null; return h ? h.point.z : 0; }
+function fly(on){
+  flying = on; toggle(bFly, on); controls.enabled = !on;
+  if(on){ camera.position.set(0, -14*CELL, 170); yaw = Math.PI/2; pitch = 0.05;
+    feet.set(camera.position.x, camera.position.y, floorAt(camera.position, 8000)); vz = 0; }
+}
+function walkStep(dt){
+  const sp = (keys.ShiftLeft||keys.ShiftRight ? 700 : 330)*dt;
+  const h = new THREE.Vector3(Math.cos(yaw), Math.sin(yaw), 0), r = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
+  const mv = new THREE.Vector3();
+  if(keys.KeyW) mv.add(h); if(keys.KeyS) mv.sub(h); if(keys.KeyD) mv.add(r); if(keys.KeyA) mv.sub(r);
+  if(mv.lengthSq() > 0){ mv.normalize().multiplyScalar(sp);
+    let blocked = false;
+    for(const k of [STEP + 5, 100]){ rc.set(feet.clone().setZ(feet.z + k), mv.clone().normalize()); rc.far = sp + 22;
+      if(rc.intersectObject(colMesh, false).length){ blocked = true; break; } }
+    if(!blocked){ const nx = feet.clone().add(mv); const fz = floorAt(nx, feet.z + STEP + 10);
+      if(fz - feet.z <= STEP) feet.copy(nx); } }
+  const fz = floorAt(feet, feet.z + STEP + 10);
+  if(feet.z - fz > 2){ vz -= 1800*dt; feet.z = Math.max(fz, feet.z + vz*dt); } else { feet.z = fz; vz = 0; }
+  camera.position.set(feet.x, feet.y, feet.z + EYE);
+}
+bFly.onclick = ()=>fly(!flying);
+const bWx = document.getElementById('bWx');
+bWx.onclick = ()=>{ const on = bWx.getAttribute('aria-pressed') !== 'true'; toggle(bWx, on); wxGroup.visible = on; };
+if (Q.get('wx') === '0') { toggle(bWx, false); wxGroup.visible = false; }
+const bCol = document.getElementById('bCol');
+bCol.onclick = ()=>{ const on = bCol.getAttribute('aria-pressed') !== 'true'; toggle(bCol, on); colGroup.visible = on; };
+const bLit = document.getElementById('bLit');
+bLit.onclick = ()=>{ const on = bLit.getAttribute('aria-pressed') !== 'true'; toggle(bLit, on); litGroup.visible = on; };
+if (Q.get('lit') === '0') { toggle(bLit, false); litGroup.visible = false; }
+const bPl = document.getElementById('bPl');
+bPl.onclick = ()=>{ const on = bPl.getAttribute('aria-pressed') !== 'true'; toggle(bPl, on); plGroup.visible = on; };
+if (Q.get('pl') === '0') { toggle(bPl, false); plGroup.visible = false; }
+const plAmt = document.getElementById('plAmt'), wxAmt = document.getElementById('wxAmt'), msAmt = document.getElementById('msAmt');
+wxAmt.oninput = ()=>{ document.getElementById('wxPct').textContent = wxAmt.value + '%'; setWear(+wxAmt.value); };
+msAmt.oninput = ()=>{ document.getElementById('msPct').textContent = msAmt.value + '%'; setMoss(+msAmt.value); };
+for (const [el, q] of [[wxAmt, 'wear'], [msAmt, 'moss'], [plAmt, 'plants']]) if (Q.get(q) !== null) el.value = Q.get(q);
+document.getElementById('wxPct').textContent = wxAmt.value + '%'; document.getElementById('msPct').textContent = msAmt.value + '%'; setMoss(+msAmt.value);
+function setPlants(f){ for (const im of PL_INST) { const K = im.userData.k; let lo = 0, hi = K.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (K[mid] < f) lo = mid + 1; else hi = mid; } im.count = f >= 1 ? K.length : lo; } }
+plAmt.oninput = ()=>{ document.getElementById('plPct').textContent = plAmt.value + '%'; setPlants(plAmt.value / 100); };
+addEventListener('keydown', e=>{ keys[e.code] = true; });
+addEventListener('keyup', e=>{ keys[e.code] = false; });
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e=>{ if(flying) drag = [e.clientX, e.clientY]; });
+addEventListener('pointerup', ()=>drag = null);
+addEventListener('pointermove', e=>{ if(flying && drag){ yaw -= (e.clientX-drag[0])*0.004; pitch = Math.max(-1.4, Math.min(1.4, pitch-(e.clientY-drag[1])*0.004)); drag=[e.clientX,e.clientY]; } });
+
+const clock = new THREE.Clock();
+function frame(){
+  const dt = Math.min(clock.getDelta(), .05);
+  if(flying && colMesh){
+    walkStep(dt);
+    camera.lookAt(camera.position.clone().add(new THREE.Vector3(Math.cos(yaw)*Math.cos(pitch), Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch))));
+  } else if(flying){
+    const sp = (keys.ShiftLeft||keys.ShiftRight ? 2400 : 700)*dt;
+    const f = new THREE.Vector3(Math.cos(yaw)*Math.cos(pitch), Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch));
+    const r = new THREE.Vector3(Math.sin(yaw), -Math.cos(yaw), 0);
+    if(keys.KeyW) camera.position.addScaledVector(f, sp);
+    if(keys.KeyS) camera.position.addScaledVector(f, -sp);
+    if(keys.KeyD) camera.position.addScaledVector(r, sp);
+    if(keys.KeyA) camera.position.addScaledVector(r, -sp);
+    if(keys.KeyE) camera.position.z += sp; if(keys.KeyQ) camera.position.z -= sp;
+    camera.lookAt(camera.position.clone().add(f));
+  } else controls.update();
+  renderer.render(scene, camera);
+  if(kitGroup.visible) for(const l of labels){ const p = l.pos.clone().project(camera);
+    l.el.style.left = (p.x+1)/2*innerWidth+'px'; l.el.style.top = (1-p.y)/2*innerHeight+'px'; }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+(async ()=>{ try {
+  const stats = await (await fetch('kit/kit_stats.json')).json().catch(()=>({}));
+  for (const [k, v] of Object.entries(stats)) if (!v.variant_of) { PIECES.push(k); INFO[k] = (v.desc||'').split('. ')[0]; }
+  const layout = await (await fetch('layout.json')).json();
+  // cull variants (MK_Platform_TNE etc.) are separate meshes of a base piece: load whatever the layout uses
+  const VARIANTS = [...new Set(layout.map(r => r.p))].filter(p => !PIECES.includes(p));
+  const kitN = PIECES.length + VARIANTS.length;
+  const tick = setInterval(()=>status(`Loading the kit… ${Math.min(nLoaded, kitN)} of ${kitN} pieces`), 250);
+  await Promise.all([...PIECES, ...VARIANTS].map(loadPiece));
+  clearInterval(tick);
+  buildCity(layout);
+  await loadTerrain();
+  // show the city now; the layers stream in behind it
+  status('Preparing the scene…');
+  await new Promise(r => setTimeout(r, 30));
+  document.getElementById('load').remove();
+  setView(Q.get('view') || 'South');
+  if(Q.get('cam')){ const c=Q.get('cam').split(',').map(Number), t=Q.get('tgt').split(',').map(Number); camera.position.set(c[0]*CELL,c[1]*CELL,c[2]*CELL); controls.target.set(t[0]*CELL,t[1]*CELL,t[2]*CELL); controls.update(); }
+  if(Q.get('hideui')) { document.getElementById('ui').style.display='none'; document.getElementById('help').style.display='none'; }
+  if (!Q.get('tl')) frame();
+  status('Adding weathering and moss…'); await loadWeathering();
+  status('Adding plants…'); await loadPlants(); plAmt.oninput();
+  status('Adding collision…'); await loadCollision();
+  await loadLights();
+  status('');
+  if (Q.get('col') === '1') { toggle(bCol, true); colGroup.visible = true; }
+  if (Q.get('walk') === '1') fly(true);
+  buildKitView();
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${Object.keys(counts).filter(k=>k===p||k.startsWith(p+'_')).reduce((a,k)=>a+counts[k],0)}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
+  document.getElementById('sum').textContent = `Every stone surface here is one of ${PIECES.length} modular kit pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references, plus weathering, moss and instanced plants (no collision on plants).`;
+  if(Q.get('kit')) showKit(true);
+  if(Q.get('grid')) bGrid.click();
+  if(Q.get('man')) bMan.click();
+  if (Q.get('tl')) setupTimelapse(layout);
+  setTimeout(()=>window.__ready = true, 1500);
+} catch(e){ const l=document.getElementById('load'); if(l) l.textContent = 'Could not load the scene: ' + e.message; else status('Could not load: ' + e.message); console.error(e); } })();
+}
+</script>
+</body>
+</html>
