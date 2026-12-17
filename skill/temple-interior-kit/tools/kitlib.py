@@ -2237,6 +2237,9 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         cs = _np.abs((Dn * jdir).sum(1))
         tgt = _np.where(dj < JZ, _np.minimum(tgt, aniso(cs, JFINE, 2.6)), tgt)    # joints: never coarser
         tgt = _np.where(WD, _np.maximum(tgt, 2.2), tgt)
+        # lime has no crisp detail: a sliver of plaster beside a frame caps its fillet near zero and
+        # would refine without end
+        tgt = _np.where((Mi == PLAS) | (Mi == PAINT), _np.maximum(tgt, 1.2), tgt)
         sel = L > 1.5 * tgt
         split = [cand[i][0] for i in _np.where(sel)[0]]
         if os.environ.get("KDEBUG"):
