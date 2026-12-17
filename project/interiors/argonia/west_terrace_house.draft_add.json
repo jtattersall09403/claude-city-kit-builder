@@ -95,7 +95,7 @@
   },
   {
    "key": "west_terrace_house.7",
-   "base": "MKI_WallDoorStucco",
+   "base": "MKI_WallDoorStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -108,20 +108,20 @@
   },
   {
    "key": "west_terrace_house.8",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
-    640.0,
-    256.0,
-    0
+    590.0,
+    268.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "West terrace house: door leaf, level 0"
+   "why": "West terrace house: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "west_terrace_house.9",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -160,7 +160,7 @@
   },
   {
    "key": "west_terrace_house.12",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -173,7 +173,7 @@
   },
   {
    "key": "west_terrace_house.13",
-   "base": "MKI_WallDoorStucco",
+   "base": "MKI_WallDoorStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -186,16 +186,16 @@
   },
   {
    "key": "west_terrace_house.14",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
-    1024.0,
-    384.0,
-    0
+    1012.0,
+    334.0,
+    16
    ],
    "rot_z": 4.7124,
-   "why": "West terrace house: door leaf, level 0"
+   "why": "West terrace house: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "west_terrace_house.15",
@@ -290,7 +290,7 @@
   },
   {
    "key": "west_terrace_house.22",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -303,7 +303,7 @@
   },
   {
    "key": "west_terrace_house.23",
-   "base": "MKI_WallDoorStucco",
+   "base": "MKI_WallDoorStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -342,7 +342,7 @@
   },
   {
    "key": "west_terrace_house.26",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -355,7 +355,7 @@
   },
   {
    "key": "west_terrace_house.27",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -368,7 +368,7 @@
   },
   {
    "key": "west_terrace_house.28",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -381,7 +381,7 @@
   },
   {
    "key": "west_terrace_house.29",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -394,7 +394,7 @@
   },
   {
    "key": "west_terrace_house.30",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -407,7 +407,7 @@
   },
   {
    "key": "west_terrace_house.31",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -420,7 +420,7 @@
   },
   {
    "key": "west_terrace_house.32",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -433,7 +433,7 @@
   },
   {
    "key": "west_terrace_house.33",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -446,7 +446,7 @@
   },
   {
    "key": "west_terrace_house.34",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -459,7 +459,7 @@
   },
   {
    "key": "west_terrace_house.35",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -472,7 +472,7 @@
   },
   {
    "key": "west_terrace_house.36",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -485,7 +485,7 @@
   },
   {
    "key": "west_terrace_house.37",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [
@@ -498,7 +498,7 @@
   },
   {
    "key": "west_terrace_house.38",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIWestTerraceHouse",
    "pos": [

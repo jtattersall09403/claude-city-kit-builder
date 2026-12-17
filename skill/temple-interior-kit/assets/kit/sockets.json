@@ -1,0 +1,182 @@
+{
+ "MKI_WallDoor": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoor_Carved": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoor_Corbel": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorPlain": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorPlain_Carved": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorPlain_Corbel": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorStucco": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorStucco_Carved": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorStucco_Corbel": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorTimber": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorTimber_Carved": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorTimber_Corbel": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorNiche": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorNiche_Carved": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ },
+ "MKI_WallDoorNiche_Corbel": {
+  "door": {
+   "pos": [
+    -50,
+    12,
+    16
+   ],
+   "rot": 0,
+   "piece": "MKI_DoorStone",
+   "desc": "hinge line of the leaf (MKI_DoorStone, or MKI_DoorPlank); room face +Y"
+  }
+ }
+}

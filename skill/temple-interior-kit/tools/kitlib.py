@@ -1587,21 +1587,28 @@ def finish(b, name, mats, bevel=0, weather=None, seed=0, lod=False, joints=None)
         _relief_faces(base, only=(ACC,))   # carved panels were displaced before joining
         sculpt(base, weather, b.wood_boxes, seed=(weather or {}).get("seed", seed), joints=joints, reliefs=b.reliefs)
     bpy.context.view_layer.objects.active = base
-    dec = (weather or {}).get("decimate")
-    budget = (weather or {}).get("budget", TRI_BUDGET)
-    ntri = sum(len(p.vertices) - 2 for p in base.data.polygons)
-    if not lod and ntri > budget:              # over budget: collapse to it (dense open faces go first)
-        dec = min(dec or 1.0, budget / ntri)
-    if dec and not lod:                       # quadric collapse: keeps carved shape, drops flat-field tris
-        d = base.modifiers.new("D", "DECIMATE"); d.decimate_type = "COLLAPSE"; d.ratio = dec
-        bpy.ops.object.modifier_apply(modifier="D")
     t = base.modifiers.new("T", "TRIANGULATE")
     bpy.ops.object.modifier_apply(modifier="T")
-    # smooth shading with sharp edges above 35 deg: displaced stone faces shade softly (no
-    # triangle facets) while arrises, chips and cracks stay crisp; exported as split normals
     if base.data.has_custom_normals:          # stale per-loop normals survive booleans/retessellation
         bpy.ops.mesh.customdata_custom_splitnormals_clear()
-    base.data.validate(clean_customdata=False)
+    base.data.validate(clean_customdata=False)   # drops the degenerate triangles the sculpt leaves
+    dec = (weather or {}).get("decimate")
+    budget = (weather or {}).get("budget", TRI_BUDGET)
+    if not lod and tri_count(base) > budget:   # over budget: collapse to it (dense open faces go first)
+        dec = min(dec or 1.0, budget / tri_count(base))
+    if dec and not lod:                       # quadric collapse: keeps carved shape, drops flat-field tris
+        keep, want = base.data.copy(), tri_count(base) * dec
+        d = base.modifiers.new("D", "DECIMATE"); d.decimate_type = "COLLAPSE"; d.ratio = dec
+        d.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier="D")
+        base.data.validate(clean_customdata=False)
+        if tri_count(base) < .8 * want:       # the collapse ran away: keep the full mesh
+            print(f"WARNING {name}: decimate gave {tri_count(base)} of {int(want)} tris; kept the full mesh")
+            old = base.data; base.data = keep; bpy.data.meshes.remove(old)
+        else:
+            bpy.data.meshes.remove(keep)
+    # smooth shading with sharp edges above 35 deg: displaced stone faces shade softly (no
+    # triangle facets) while arrises, chips and cracks stay crisp; exported as split normals
     for p in base.data.polygons:
         p.use_smooth = True
     # sculpted: every arris is rolled, so shading is smooth throughout (a hard edge only past

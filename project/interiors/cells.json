@@ -7,14 +7,15 @@
    -1,
    0
   ],
-  "refs": 53,
-  "markers": 14,
+  "refs": 56,
+  "markers": 15,
   "counts": {
    "MKI_Slab": 15,
-   "MKI_WallPlain": 10,
-   "MKI_WallStucco": 7,
+   "MKI_WallPlain": 13,
+   "MKI_WallStucco": 6,
+   "MKI_Rail": 1,
    "MKI_WallDoorStucco": 1,
-   "MKI_Door": 1,
+   "MKI_DoorStone": 1,
    "MKI_Stair": 1,
    "MKI_Pier": 18
   }
@@ -31,7 +32,7 @@
   "counts": {
    "MKI_Slab": 8,
    "MKI_WallDoorPlain": 1,
-   "MKI_Door": 1,
+   "MKI_DoorStone": 1,
    "MKI_WallPlain": 7,
    "MKI_Pier": 8
   }
@@ -50,7 +51,7 @@
    "MKI_Slab": 14,
    "MKI_Wall": 5,
    "MKI_WallDoor": 3,
-   "MKI_Door": 2,
+   "MKI_DoorStone": 2,
    "MKI_WallTimber": 5,
    "MKI_WallDoorTimber": 1,
    "MKI_Vault": 4,
@@ -73,7 +74,7 @@
   "counts": {
    "MKI_Slab": 12,
    "MKI_WallDoorTimber": 3,
-   "MKI_Door": 2,
+   "MKI_DoorStone": 2,
    "MKI_WallTimber": 5,
    "MKI_WallStucco": 5,
    "MKI_WallDoorStucco": 1,
@@ -88,14 +89,14 @@
    -1,
    0
   ],
-  "refs": 74,
+  "refs": 76,
   "markers": 23,
   "counts": {
    "MKI_Slab": 23,
-   "MKI_WallPlain": 12,
-   "MKI_WallNiche": 5,
+   "MKI_WallPlain": 15,
+   "MKI_WallNiche": 4,
    "MKI_WallDoorStucco": 2,
-   "MKI_Door": 1,
+   "MKI_DoorStone": 1,
    "MKI_WallStucco": 6,
    "MKI_WallDoorNiche": 1,
    "MKI_Stair": 1,
@@ -114,7 +115,7 @@
   "counts": {
    "MKI_Slab": 2,
    "MKI_WallDoorPlain": 1,
-   "MKI_Door": 1,
+   "MKI_DoorStone": 1,
    "MKI_WallPlain": 3,
    "MKI_Pier": 4
   }
@@ -126,14 +127,17 @@
   "levels": [
    0
   ],
-  "refs": 35,
-  "markers": 18,
+  "refs": 38,
+  "markers": 19,
   "counts": {
    "MKI_Slab": 12,
    "MKI_WallPlain": 9,
    "MKI_WallDoorPlain": 1,
-   "MKI_Door": 1,
-   "MKI_Pier": 12
+   "MKI_DoorStone": 1,
+   "MKI_Pier": 10,
+   "MKI_PierWarden": 2,
+   "MKI_SerpentGuardian": 2,
+   "MKI_HistStele": 1
   }
  },
  {
@@ -148,7 +152,7 @@
   "counts": {
    "MKI_Slab": 4,
    "MKI_WallDoor": 3,
-   "MKI_Door": 3,
+   "MKI_DoorStone": 3,
    "MKI_Wall": 3,
    "MKI_Pier": 6
   }
@@ -161,14 +165,15 @@
    -1,
    0
   ],
-  "refs": 53,
-  "markers": 14,
+  "refs": 56,
+  "markers": 15,
   "counts": {
    "MKI_Slab": 15,
-   "MKI_WallPlain": 10,
-   "MKI_WallTimber": 7,
+   "MKI_WallPlain": 13,
+   "MKI_WallTimber": 6,
+   "MKI_Rail": 1,
    "MKI_WallDoorTimber": 1,
-   "MKI_Door": 1,
+   "MKI_DoorStone": 1,
    "MKI_Stair": 1,
    "MKI_Pier": 18
   }
@@ -185,22 +190,26 @@
    2,
    3
   ],
-  "refs": 457,
-  "markers": 215,
+  "refs": 480,
+  "markers": 218,
   "counts": {
    "MKI_Slab": 146,
-   "MKI_WallPlain": 28,
+   "MKI_WallPlain": 34,
    "MKI_Vault": 10,
    "MKI_WallHigh": 6,
-   "MKI_Rail": 21,
+   "MKI_Rail": 23,
    "MKI_Wall": 52,
    "MKI_WallDoor": 9,
-   "MKI_Door": 5,
-   "MKI_WallNiche": 27,
+   "MKI_DoorStone": 5,
+   "MKI_PoolKerb": 10,
+   "MKI_WallNiche": 29,
    "MKI_WallDoorNiche": 1,
    "MKI_WallDoorPlain": 1,
    "MKI_Stair": 5,
-   "MKI_Pier": 146
+   "MKI_Pier": 134,
+   "MKI_SerpentColumn": 12,
+   "MKI_SerpentGuardian": 2,
+   "MKI_HistStele": 1
   }
  },
  {
@@ -216,7 +225,7 @@
    "MKI_Slab": 12,
    "MKI_WallTimber": 5,
    "MKI_WallDoorStucco": 3,
-   "MKI_Door": 2,
+   "MKI_DoorStone": 2,
    "MKI_WallStucco": 5,
    "MKI_WallDoorTimber": 1,
    "MKI_Pier": 11

@@ -43,16 +43,16 @@
   },
   {
    "key": "back_terrace_house_w.3",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
-    384.0,
-    256.0,
-    0
+    334.0,
+    268.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "Back terrace house (west): door leaf, level 0"
+   "why": "Back terrace house (west): stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "back_terrace_house_w.4",
@@ -225,7 +225,7 @@
   },
   {
    "key": "back_terrace_house_w.17",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
@@ -238,7 +238,7 @@
   },
   {
    "key": "back_terrace_house_w.18",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
@@ -251,7 +251,7 @@
   },
   {
    "key": "back_terrace_house_w.19",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
@@ -264,7 +264,7 @@
   },
   {
    "key": "back_terrace_house_w.20",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
@@ -277,7 +277,7 @@
   },
   {
    "key": "back_terrace_house_w.21",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
@@ -290,7 +290,7 @@
   },
   {
    "key": "back_terrace_house_w.22",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
@@ -303,7 +303,7 @@
   },
   {
    "key": "back_terrace_house_w.23",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [
@@ -316,7 +316,7 @@
   },
   {
    "key": "back_terrace_house_w.24",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseW",
    "pos": [

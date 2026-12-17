@@ -1,21 +1,51 @@
 {
- "MKI_Door": {
-  "editor_id": "MKI_Door",
-  "kind": "door",
-  "model": "mki/mki_door.nif",
-  "what": "door leaf"
- },
- "MKI_Pier": {
-  "editor_id": "MKI_Pier",
+ "MKI_DoorStone": {
+  "editor_id": "MKI_DoorStone",
   "kind": "static",
-  "model": "mki/mki_pier.nif",
-  "what": "pier at a grid corner"
+  "model": "mki/mki_doorstone.nif",
+  "what": "stone door leaf (closed, at a load door)"
  },
- "MKI_Rail": {
-  "editor_id": "MKI_Rail",
+ "MKI_HistStele__faded": {
+  "editor_id": "MKI_HistStele__faded",
   "kind": "static",
-  "model": "mki/mki_rail.nif",
-  "what": "gallery parapet"
+  "model": "mki/mki_histstele__faded.nif",
+  "what": "Hist stele - faded paint"
+ },
+ "MKI_PierWarden": {
+  "editor_id": "MKI_PierWarden",
+  "kind": "static",
+  "model": "mki/mki_pierwarden.nif",
+  "what": "carved warden pier"
+ },
+ "MKI_Pier__faded": {
+  "editor_id": "MKI_Pier__faded",
+  "kind": "static",
+  "model": "mki/mki_pier__faded.nif",
+  "what": "pier at a grid corner - faded paint"
+ },
+ "MKI_PoolKerb__faded": {
+  "editor_id": "MKI_PoolKerb__faded",
+  "kind": "static",
+  "model": "mki/mki_poolkerb__faded.nif",
+  "what": "pool kerb - faded paint"
+ },
+ "MKI_Rail__faded": {
+  "editor_id": "MKI_Rail__faded",
+  "kind": "static",
+  "model": "mki/mki_rail__faded.nif",
+  "what": "gallery parapet - faded paint"
+ },
+ "MKI_SerpentColumn": {
+  "editor_id": "MKI_SerpentColumn",
+  "kind": "static",
+  "model": "mki/mki_serpentcolumn.nif",
+  "what": "serpent-coiled column"
+ },
+ "MKI_SerpentGuardian": {
+  "editor_id": "MKI_SerpentGuardian",
+  "kind": "static",
+  "model": "mki/mki_serpentguardian.nif",
+  "what": "serpent guardian statue"
  },
  "MKI_Slab": {
   "editor_id": "MKI_Slab",
@@ -29,29 +59,17 @@
   "model": "mki/mki_stair.nif",
   "what": "stair flight"
  },
- "MKI_Vault": {
-  "editor_id": "MKI_Vault",
+ "MKI_Vault__faded": {
+  "editor_id": "MKI_Vault__faded",
   "kind": "static",
-  "model": "mki/mki_vault.nif",
-  "what": "corbel vault course"
+  "model": "mki/mki_vault__faded.nif",
+  "what": "corbel vault course - faded paint"
  },
- "MKI_Wall": {
-  "editor_id": "MKI_Wall",
+ "MKI_WallDoorNiche__faded": {
+  "editor_id": "MKI_WallDoorNiche__faded",
   "kind": "static",
-  "model": "mki/mki_wall.nif",
-  "what": "wall skin"
- },
- "MKI_WallDoor": {
-  "editor_id": "MKI_WallDoor",
-  "kind": "static",
-  "model": "mki/mki_walldoor.nif",
-  "what": "wall skin with doorway"
- },
- "MKI_WallDoorNiche": {
-  "editor_id": "MKI_WallDoorNiche",
-  "kind": "static",
-  "model": "mki/mki_walldoorniche.nif",
-  "what": "wall skin with doorway (niche)"
+  "model": "mki/mki_walldoorniche__faded.nif",
+  "what": "wall skin with doorway (niche) - faded paint"
  },
  "MKI_WallDoorPlain": {
   "editor_id": "MKI_WallDoorPlain",
@@ -59,11 +77,11 @@
   "model": "mki/mki_walldoorplain.nif",
   "what": "wall skin with doorway (plain)"
  },
- "MKI_WallDoorStucco": {
-  "editor_id": "MKI_WallDoorStucco",
+ "MKI_WallDoorStucco__faded": {
+  "editor_id": "MKI_WallDoorStucco__faded",
   "kind": "static",
-  "model": "mki/mki_walldoorstucco.nif",
-  "what": "wall skin with doorway (stucco)"
+  "model": "mki/mki_walldoorstucco__faded.nif",
+  "what": "wall skin with doorway (stucco) - faded paint"
  },
  "MKI_WallDoorTimber": {
   "editor_id": "MKI_WallDoorTimber",
@@ -71,17 +89,23 @@
   "model": "mki/mki_walldoortimber.nif",
   "what": "wall skin with doorway (timber)"
  },
- "MKI_WallHigh": {
-  "editor_id": "MKI_WallHigh",
+ "MKI_WallDoor__faded": {
+  "editor_id": "MKI_WallDoor__faded",
   "kind": "static",
-  "model": "mki/mki_wallhigh.nif",
-  "what": "upper wall of a hall"
+  "model": "mki/mki_walldoor__faded.nif",
+  "what": "wall skin with doorway - faded paint"
  },
- "MKI_WallNiche": {
-  "editor_id": "MKI_WallNiche",
+ "MKI_WallHigh__faded": {
+  "editor_id": "MKI_WallHigh__faded",
   "kind": "static",
-  "model": "mki/mki_wallniche.nif",
-  "what": "wall skin (niche)"
+  "model": "mki/mki_wallhigh__faded.nif",
+  "what": "upper wall of a hall - faded paint"
+ },
+ "MKI_WallNiche__faded": {
+  "editor_id": "MKI_WallNiche__faded",
+  "kind": "static",
+  "model": "mki/mki_wallniche__faded.nif",
+  "what": "wall skin (niche) - faded paint"
  },
  "MKI_WallPlain": {
   "editor_id": "MKI_WallPlain",
@@ -89,16 +113,22 @@
   "model": "mki/mki_wallplain.nif",
   "what": "wall skin (plain)"
  },
- "MKI_WallStucco": {
-  "editor_id": "MKI_WallStucco",
+ "MKI_WallStucco__faded": {
+  "editor_id": "MKI_WallStucco__faded",
   "kind": "static",
-  "model": "mki/mki_wallstucco.nif",
-  "what": "wall skin (stucco)"
+  "model": "mki/mki_wallstucco__faded.nif",
+  "what": "wall skin (stucco) - faded paint"
  },
  "MKI_WallTimber": {
   "editor_id": "MKI_WallTimber",
   "kind": "static",
   "model": "mki/mki_walltimber.nif",
   "what": "wall skin (timber)"
+ },
+ "MKI_Wall__faded": {
+  "editor_id": "MKI_Wall__faded",
+  "kind": "static",
+  "model": "mki/mki_wall__faded.nif",
+  "what": "wall skin - faded paint"
  }
 }

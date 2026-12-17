@@ -17,7 +17,7 @@
   },
   {
    "key": "east_terrace_hall.1",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -30,7 +30,7 @@
   },
   {
    "key": "east_terrace_hall.2",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoor__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -43,16 +43,16 @@
   },
   {
    "key": "east_terrace_hall.3",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    256.0,
-    384.0,
-    0
+    268.0,
+    434.0,
+    16
    ],
    "rot_z": 1.5708,
-   "why": "East terrace hall: door leaf, level 0"
+   "why": "East terrace hall: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "east_terrace_hall.4",
@@ -69,7 +69,7 @@
   },
   {
    "key": "east_terrace_hall.5",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoor__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -82,20 +82,20 @@
   },
   {
    "key": "east_terrace_hall.6",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
-    640.0,
-    256.0,
-    0
+    590.0,
+    268.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "East terrace hall: door leaf, level 0"
+   "why": "East terrace hall: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "east_terrace_hall.7",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoor__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -173,7 +173,7 @@
   },
   {
    "key": "east_terrace_hall.13",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -186,7 +186,7 @@
   },
   {
    "key": "east_terrace_hall.14",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -212,7 +212,7 @@
   },
   {
    "key": "east_terrace_hall.16",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -225,7 +225,7 @@
   },
   {
    "key": "east_terrace_hall.17",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -303,7 +303,7 @@
   },
   {
    "key": "east_terrace_hall.23",
-   "base": "MKI_Vault",
+   "base": "MKI_Vault__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -316,7 +316,7 @@
   },
   {
    "key": "east_terrace_hall.24",
-   "base": "MKI_WallHigh",
+   "base": "MKI_WallHigh__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -342,7 +342,7 @@
   },
   {
    "key": "east_terrace_hall.26",
-   "base": "MKI_Vault",
+   "base": "MKI_Vault__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -381,7 +381,7 @@
   },
   {
    "key": "east_terrace_hall.29",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -394,7 +394,7 @@
   },
   {
    "key": "east_terrace_hall.30",
-   "base": "MKI_Rail",
+   "base": "MKI_Rail__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -407,7 +407,7 @@
   },
   {
    "key": "east_terrace_hall.31",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -433,7 +433,7 @@
   },
   {
    "key": "east_terrace_hall.33",
-   "base": "MKI_Vault",
+   "base": "MKI_Vault__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -446,7 +446,7 @@
   },
   {
    "key": "east_terrace_hall.34",
-   "base": "MKI_WallHigh",
+   "base": "MKI_WallHigh__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -472,7 +472,7 @@
   },
   {
    "key": "east_terrace_hall.36",
-   "base": "MKI_Vault",
+   "base": "MKI_Vault__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -511,7 +511,7 @@
   },
   {
    "key": "east_terrace_hall.39",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -524,7 +524,7 @@
   },
   {
    "key": "east_terrace_hall.40",
-   "base": "MKI_WallStucco",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -550,7 +550,7 @@
   },
   {
    "key": "east_terrace_hall.42",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -563,7 +563,7 @@
   },
   {
    "key": "east_terrace_hall.43",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -576,7 +576,7 @@
   },
   {
    "key": "east_terrace_hall.44",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -589,7 +589,7 @@
   },
   {
    "key": "east_terrace_hall.45",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -602,7 +602,7 @@
   },
   {
    "key": "east_terrace_hall.46",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -615,7 +615,7 @@
   },
   {
    "key": "east_terrace_hall.47",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -628,7 +628,7 @@
   },
   {
    "key": "east_terrace_hall.48",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -641,7 +641,7 @@
   },
   {
    "key": "east_terrace_hall.49",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -654,7 +654,7 @@
   },
   {
    "key": "east_terrace_hall.50",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -667,7 +667,7 @@
   },
   {
    "key": "east_terrace_hall.51",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -680,7 +680,7 @@
   },
   {
    "key": "east_terrace_hall.52",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -693,7 +693,7 @@
   },
   {
    "key": "east_terrace_hall.53",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -706,7 +706,7 @@
   },
   {
    "key": "east_terrace_hall.54",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -719,7 +719,7 @@
   },
   {
    "key": "east_terrace_hall.55",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -732,7 +732,7 @@
   },
   {
    "key": "east_terrace_hall.56",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -745,7 +745,7 @@
   },
   {
    "key": "east_terrace_hall.57",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -758,7 +758,7 @@
   },
   {
    "key": "east_terrace_hall.58",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -771,7 +771,7 @@
   },
   {
    "key": "east_terrace_hall.59",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -784,7 +784,7 @@
   },
   {
    "key": "east_terrace_hall.60",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -797,7 +797,7 @@
   },
   {
    "key": "east_terrace_hall.61",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [
@@ -810,7 +810,7 @@
   },
   {
    "key": "east_terrace_hall.62",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIEastTerraceHall",
    "pos": [

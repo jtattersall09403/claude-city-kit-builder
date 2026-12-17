@@ -95,16 +95,16 @@
   },
   {
    "key": "market_undercroft.7",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
-    640.0,
-    256.0,
-    0
+    590.0,
+    268.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "Market undercroft: door leaf, level 0"
+   "why": "Market undercroft: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "market_undercroft.8",
@@ -303,7 +303,7 @@
   },
   {
    "key": "market_undercroft.23",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -316,7 +316,7 @@
   },
   {
    "key": "market_undercroft.24",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -329,7 +329,7 @@
   },
   {
    "key": "market_undercroft.25",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -342,7 +342,7 @@
   },
   {
    "key": "market_undercroft.26",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -355,7 +355,7 @@
   },
   {
    "key": "market_undercroft.27",
-   "base": "MKI_Pier",
+   "base": "MKI_PierWarden",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -364,11 +364,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Market undercroft: pier at a grid corner, level 0"
+   "why": "Market undercroft: carved warden pier, level 0"
   },
   {
    "key": "market_undercroft.28",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -381,7 +381,7 @@
   },
   {
    "key": "market_undercroft.29",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -394,7 +394,7 @@
   },
   {
    "key": "market_undercroft.30",
-   "base": "MKI_Pier",
+   "base": "MKI_PierWarden",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -403,11 +403,11 @@
     0
    ],
    "rot_z": 0.0,
-   "why": "Market undercroft: pier at a grid corner, level 0"
+   "why": "Market undercroft: carved warden pier, level 0"
   },
   {
    "key": "market_undercroft.31",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -420,7 +420,7 @@
   },
   {
    "key": "market_undercroft.32",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -433,7 +433,7 @@
   },
   {
    "key": "market_undercroft.33",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -446,7 +446,7 @@
   },
   {
    "key": "market_undercroft.34",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIMarketUndercroft",
    "pos": [
@@ -456,6 +456,45 @@
    ],
    "rot_z": 0.0,
    "why": "Market undercroft: pier at a grid corner, level 0"
+  },
+  {
+   "key": "market_undercroft.35",
+   "base": "MKI_SerpentGuardian",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    732.0,
+    618.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Market undercroft: serpent guardian statue, level 0"
+  },
+  {
+   "key": "market_undercroft.36",
+   "base": "MKI_HistStele__faded",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    640.0,
+    618.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Market undercroft: Hist stele, level 0"
+  },
+  {
+   "key": "market_undercroft.37",
+   "base": "MKI_SerpentGuardian",
+   "kind": "static",
+   "space": "MKIMarketUndercroft",
+   "pos": [
+    548.0,
+    618.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Market undercroft: serpent guardian statue, level 0"
   }
  ],
  "doors": [

@@ -30,7 +30,7 @@
   },
   {
    "key": "shrine.2",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoor__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -43,20 +43,20 @@
   },
   {
    "key": "shrine.3",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIShrine",
    "pos": [
-    128.0,
-    0.0,
-    0
+    78.0,
+    12.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "Shrine at the pyramid foot: door leaf, level 0"
+   "why": "Shrine at the pyramid foot: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "shrine.4",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -69,7 +69,7 @@
   },
   {
    "key": "shrine.5",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -108,7 +108,7 @@
   },
   {
    "key": "shrine.8",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoor__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -121,20 +121,20 @@
   },
   {
    "key": "shrine.9",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIShrine",
    "pos": [
-    384.0,
-    0.0,
-    0
+    334.0,
+    12.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "Shrine at the pyramid foot: door leaf, level 0"
+   "why": "Shrine at the pyramid foot: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "shrine.10",
-   "base": "MKI_WallDoor",
+   "base": "MKI_WallDoor__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -147,20 +147,20 @@
   },
   {
    "key": "shrine.11",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIShrine",
    "pos": [
-    384.0,
-    256.0,
-    0
+    434.0,
+    244.0,
+    16
    ],
    "rot_z": 3.1416,
-   "why": "Shrine at the pyramid foot: door leaf, level 0"
+   "why": "Shrine at the pyramid foot: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "shrine.12",
-   "base": "MKI_Wall",
+   "base": "MKI_Wall__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -173,7 +173,7 @@
   },
   {
    "key": "shrine.13",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -186,7 +186,7 @@
   },
   {
    "key": "shrine.14",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -199,7 +199,7 @@
   },
   {
    "key": "shrine.15",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -212,7 +212,7 @@
   },
   {
    "key": "shrine.16",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -225,7 +225,7 @@
   },
   {
    "key": "shrine.17",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [
@@ -238,7 +238,7 @@
   },
   {
    "key": "shrine.18",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIShrine",
    "pos": [

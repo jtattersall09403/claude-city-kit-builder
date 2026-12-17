@@ -354,7 +354,9 @@ python3 tools/make_nif.py
 python3 tools/make_manifest.py assets/kit
 ```
 
-A full build of the pieces takes about 45 minutes; `--only` rebuilds a few. `make_nif.py` writes
+A full build of the pieces takes about 45 minutes; `--only` rebuilds a few. The meshes, NIFs,
+texture PNGs and DDS are not in git (`.gitignore`): a fresh checkout runs these steps before
+`make_viewer.py` or the copy into Skyrim. The kit's JSON descriptions are tracked. `make_nif.py` writes
 the NIFs without a NIF library and reads each one back to check it against the format
 (`assets/kit/nif/nif_report.json`). Then recompile a settlement, run its sealed-room test and
 walk it: a wall piece whose mesh lost a part shows up there as a leak. After changing a piece,

@@ -1,8 +1,10 @@
 # Generated, reproducible with the rebuild in SKILL.md ("Changing the kit"): the piece meshes
 # (glb/fbx/obj/blend, LOD, collision, view meshes, NIFs), the texture PNGs and DDS. The kit's
-# JSON descriptions (kit.json, kit_stats.json, collision.json, sockets.json, materials.json)
+# JSON descriptions (kit.json, kit_stats.json, collision.json, sockets.json, materials.json,
+# features.json; not the .gltf.json meshes)
 # and the texture generators' JSON (joints, atlases) stay tracked.
 assets/kit/**
 !assets/kit/*.json
 assets/textures/*.png
 assets/textures/dds/
+assets/kit/*.gltf.json

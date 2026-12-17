@@ -43,16 +43,16 @@
   },
   {
    "key": "forge_store.3",
-   "base": "MKI_Door",
-   "kind": "door",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
-    384.0,
-    256.0,
-    0
+    334.0,
+    268.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "Forge back room: door leaf, level 0"
+   "why": "Forge back room: stone door leaf (closed, at a load door), level 0"
   },
   {
    "key": "forge_store.4",
@@ -95,7 +95,7 @@
   },
   {
    "key": "forge_store.7",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
@@ -108,7 +108,7 @@
   },
   {
    "key": "forge_store.8",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
@@ -121,7 +121,7 @@
   },
   {
    "key": "forge_store.9",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [
@@ -134,7 +134,7 @@
   },
   {
    "key": "forge_store.10",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIForgeStore",
    "pos": [

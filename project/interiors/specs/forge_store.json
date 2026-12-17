@@ -2,6 +2,7 @@
  "id": "forge_store",
  "name": "Forge back room",
  "generated": true,
+ "paint": "faded",
  "exterior": {
   "key": "-11.5,-2.5",
   "w": 1,
@@ -10,7 +11,9 @@
   "doors": [
    [
     "S",
-    0
+    0,
+    "plain",
+    "stone"
    ]
   ],
   "origin_cell": [
@@ -32,7 +35,9 @@
    "x": 1,
    "y": 1,
    "side": "S",
-   "type": "load"
+   "type": "load",
+   "frame": "plain",
+   "leaf": "stone"
   }
  ],
  "stairs": [],

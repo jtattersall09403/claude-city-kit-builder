@@ -1,7 +1,7 @@
 # Jungle temple city: interiors
 
 Every enclosed building of the exterior settlement (`../viewer/layout.json`) has an interior cell
-here, entered by teleport door: 11 cells, 868 placed pieces, all from the kit in
+here, entered by teleport door: 11 cells, 902 placed pieces, all from the kit in
 [`skill/temple-interior-kit`](../../skill/temple-interior-kit/SKILL.md). Rooms are unfurnished;
 lights, doors and water are marker rows for the furnishing agent. This folder is that skill's
 recipe run on this settlement.
@@ -13,19 +13,19 @@ recipe run on this settlement.
 
 ## The cells
 
-| Cell | Exterior building (x0,y0) | Levels | Rooms (wall style) | Load doors | Refs | Triangles |
+| Cell | Exterior building (x0,y0) | Levels | Rooms (wall style) | Load doors | Refs | Triangles (full detail) |
 |---|---|---|---|---|---|---|
-| `back_terrace_house_e` | -9,4.5 | -1, 0 | one-room home (stucco), cellar store (plain) | 1 | 53 | 62k |
-| `back_terrace_house_w` | -11.5,4 | 0 | one-room home (plain) | 1 | 25 | 30k |
-| `east_terrace_hall` | 6.5,5 | 0, 1 | common room (carved, hall), kitchen (timber), gallery (stucco) | 2 | 63 | 93k |
-| `east_terrace_house` | 7,2 | 0 | hearth room (timber), sleeping room (stucco) | 2 | 39 | 54k |
-| `forecourt_house` | -4.5,-5 | -1, 0 | hearth room (stucco), sleeping room (niche), cellar store (plain) | 1 | 74 | 100k |
-| `forge_store` | -11.5,-2.5 | 0 | smith's store (plain) | 1 | 11 | 14k |
-| `market_undercroft` | 1.5,-3 | 0 | traders' store (plain, hall) | 1 | 35 | 42k |
-| `shrine` | -3.5,4 | 0 | shrine (carved) | 3 | 19 | 29k |
-| `smith_house` | -11.5,-1.5 | -1, 0 | hearth room (timber), cellar store (plain) | 1 | 53 | 76k |
-| `temple_pyramid` | -1.5,9 | -2, -1, 0, 1, 2, 3 | summit temple (carved), upper gallery (carved), hall of records (niche), pool hall (carved, hall), inner sanctum (carved), offering store (niche), stair lobby (plain), crypt balcony (plain), crypt (plain, hall) | 5 | 457 | 657k |
-| `west_terrace_house` | -8.5,-1.5 | 0 | hearth room (stucco), sleeping room (timber) | 2 | 39 | 52k |
+| `back_terrace_house_e` | -9,4.5 | -1, 0 | one-room home (stucco), cellar store (plain) | 1 | 56 | 4.5M |
+| `back_terrace_house_w` | -11.5,4 | 0 | one-room home (plain) | 1 | 25 | 2.1M |
+| `east_terrace_hall` | 6.5,5 | 0, 1 | common room (carved, hall), kitchen (timber), gallery (stucco) | 2 | 63 | 4.9M |
+| `east_terrace_house` | 7,2 | 0 | hearth room (timber), sleeping room (stucco) | 2 | 39 | 3.1M |
+| `forecourt_house` | -4.5,-5 | -1, 0 | hearth room (stucco), sleeping room (niche), cellar store (plain) | 1 | 76 | 6.3M |
+| `forge_store` | -11.5,-2.5 | 0 | smith's store (plain) | 1 | 11 | 0.8M |
+| `market_undercroft` | 1.5,-3 | 0 | traders' store (plain, hall) | 1 | 38 | 3.2M |
+| `shrine` | -3.5,4 | 0 | shrine (carved) | 3 | 19 | 1.4M |
+| `smith_house` | -11.5,-1.5 | -1, 0 | hearth room (timber), cellar store (plain) | 1 | 56 | 4.6M |
+| `temple_pyramid` | -1.5,9 | -2, -1, 0, 1, 2, 3 | summit temple (carved), upper gallery (carved), hall of records (niche), pool hall (carved, hall), inner sanctum (carved), offering store (niche), stair lobby (plain), crypt balcony (plain), crypt (plain, hall) | 5 | 480 | 39.7M |
+| `west_terrace_house` | -8.5,-1.5 | 0 | hearth room (stucco), sleeping room (timber) | 2 | 39 | 3.1M |
 
 - **Same size, shape and doors as outside.** A building of w x d cells has an interior of w x d
   cells, wall faces 32 units inside the grid line, and a load door behind each exterior door bay.
@@ -39,9 +39,11 @@ recipe run on this settlement.
   storeys from a sunk pool to the underside of the temple, on a ring of columns. Off the hall floor
   are the sanctum, a store and the stair lobby; in its south-east corner a stair goes down to a
   balcony over the crypt, a corbel-vaulted hall two storeys high, reached by an open flight. The
-  shrine at the pyramid's foot has a back door into the pool hall. About 657k triangles,
-  kept whole so its five stairs need no load screens; `room_bound` and `portal` markers are there
-  for culling.
+  pool hall's ring is twelve serpent-wound columns, with serpent guardians at the pool steps and
+  warden piers at its doors. The shrine at the pyramid's foot has a back door into the pool hall.
+  Kept whole so its five stairs need no load screens; `room_bound` and `portal` markers are there
+  for culling. At full detail it is about 40M triangles, which is too heavy for one cell in the
+  game; see "Checked, and not".
 - **Halls.** Three kinds are built here: the pyramid's galleried pool hall (`columns: ring`), its
   crypt (`vault: corbel`), and `east_terrace_hall`, where `hall` in `plan.json` turned a two-storey
   house into a corbel-vaulted common room with an open stair to a gallery. `market_undercroft` is
@@ -52,6 +54,14 @@ recipe run on this settlement.
 - **`forge_store`** is a one-cell lean-to behind the forge's north wall, entered from the forge.
 - **`market_undercroft`** is inside the plaza terrace, entered by a door bay in the market hall's
   north wall. Nothing is built for it outside, so it is listed under `interior_only` in `plan.json`.
+  It has a Hist stele shrine (`feature` marker) at its clear end; `east_terrace_hall` has no clear
+  floor for one.
+- **Doors.** Every door bay of this settlement is the exterior's plain frame with a stone leaf, so
+  every interior doorway here is `frame: plain`, `leaf: stone`. The kit's other frames (carved,
+  corbel) and the plank leaf are used when the exterior's layout asks for them.
+- **Paint.** Each room has a paint level (`fresh`, `faded`, `ghost`). Every room here is
+  `faded`, the default; set `paint` on a room or spec to change it. Faded and ghost pieces use
+  their own NIFs (`__faded`, `__ghost`).
 
 ## Files
 
@@ -86,21 +96,18 @@ $T/render_shots.sh walk shots.txt ../../docs/renders/interiors   # then convert 
 
 ## Into Skyrim
 
-1. **Meshes.** Copy `skill/temple-interior-kit/assets/kit/nif/*.nif` to `Data/meshes/mki/` and
-   `assets/textures/dds/*.dds` to `Data/textures/mki/`. The NIFs are Skyrim SE format, one
-   BSTriShape per material, texture paths `textures\mki\mki_<set>.dds` and `mki_<set>_n.dds`.
-   The GLB, FBX and OBJ files hold the same meshes for any other route.
-2. **Collision.** Already in the NIFs: a fixed rigid body on the static layer with one convex
-   shape for slab, wall, pier, rail and door, three for a doorway, two for the vault course, one
-   ramp for the stair (the same shapes `kit.json` lists). No MOPP.
-3. **Records.** A STAT per piece except `MKI_Door`, which should be a DOOR record (or swap it for
-   a door you already have: the opening is 96 x 168).
-4. **Cells.** One interior CELL per `cells/<id>.json`; place the rows of
-   `interior_placements.csv` (use `rot_z_skyrim_deg`).
-5. **Doors.** For each row of `doors.csv`: the interior door reference at `int_*`, its teleport
-   target at the exterior door (`ext_*`, world units of the exterior scene), and the arrival marker
-   at `arrive_*`. Rows with `to = <cell>#<door id>` pair two interior doors.
-6. **Lights and dressing.** From `interior_markers.csv`.
+Follow [HANDOFF_ARGONIA.md](HANDOFF_ARGONIA.md). In short:
+
+1. **Meshes and textures.** Generated by the skill (`make_nif.py`, `make_dds.py`), not committed:
+   `assets/kit/nif/*.nif` to `Data/meshes/mki/`, `assets/textures/dds/*.dds` to
+   `Data/textures/mki/`. Skyrim SE NIFs, one BSTriShape per material (split under 60k vertices),
+   2K textures with normal maps. Pieces with paint or painted carving have `__faded` and `__ghost`
+   NIFs.
+2. **Collision.** In the NIFs: a fixed rigid body with the convex shapes `kit.json` lists.
+3. **Records.** Every piece is a STAT, door leaves included (the load door is a marker row; the
+   doorway opening is 104 x 172 with a 16-unit threshold).
+4. **Cells, doors, lights.** From `argonia/`, or from `interior_placements.csv`, `doors.csv` and
+   `interior_markers.csv` (use `rot_z_skyrim_deg`).
 
 ## Checked, and not
 
@@ -109,12 +116,16 @@ $T/render_shots.sh walk shots.txt ../../docs/renders/interiors   # then convert 
 - **Viewer:** a simulated walk in every cell stays inside its walls and reaches every level; a
   scripted walk goes from the pyramid's summit door down every stair to the crypt floor, and a
   gallery parapet holds a walker pushed at it.
-- **NIF files:** read back by the writer, and read by `skyrim-argonia`'s own NIF readers with
-  nothing skipped: bounds and collision match the sources, and the stair's walking surface is
-  37.9 degrees against that project's 45-degree limit. Shader and texture blocks have only the
-  writer's read-back behind them.
-- **Rows for `skyrim-argonia`:** laid with that project's transform and passed through its
-  sealed-room test; no cell leaks (`argonia/sealed_check.json`; the pyramid on LOD meshes).
+- **NIF files:** all 69 read back and verified by the writer (vertex and triangle counts, both
+  texture slots). The previous kit's NIFs were also read by `skyrim-argonia`'s readers; this one's
+  have not been.
+- **Rows for `skyrim-argonia`:** laid with that project's transform; every base in
+  `argonia/bases.json` has a NIF. Its sealed-room test was passed by the previous kit and has
+  not been rerun on this one.
+- **Surface:** every piece is sculpted (multiscale noise, broken edges) and capped at 100k
+  triangles. The skill's `mesh_audit.py` still finds flat patches of 20 to 30 units (30 to 45 cm)
+  and straight runs of similar length, where the 2K normal maps carry the millimetre detail and
+  the geometry does not.
 - **Not done here:** nothing was opened in NifSkope, the Creation Kit or the game; no plugin
   records or navmesh (that project's build makes them); the sun-beam effect and bright pane of the
   light wells are left to the furnishing agent.

@@ -134,19 +134,58 @@
   },
   {
    "key": "back_terrace_house_e.10",
+   "base": "MKI_WallPlain",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    128.0,
+    512.0,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): wall skin (plain), level 0"
+  },
+  {
+   "key": "back_terrace_house_e.11",
+   "base": "MKI_WallPlain",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    128.0,
+    768.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Back terrace house (east): wall skin (plain), level 0"
+  },
+  {
+   "key": "back_terrace_house_e.12",
+   "base": "MKI_WallPlain",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    0.0,
+    640.0,
+    0
+   ],
+   "rot_z": 1.5708,
+   "why": "Back terrace house (east): wall skin (plain), level 0"
+  },
+  {
+   "key": "back_terrace_house_e.13",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
     128.0,
     640.0,
-    0
+    304
    ],
    "rot_z": 0.0,
-   "why": "Back terrace house (east): floor / ceiling slab, level 0"
+   "why": "Back terrace house (east): floor / ceiling slab, level 1"
   },
   {
-   "key": "back_terrace_house_e.11",
+   "key": "back_terrace_house_e.14",
    "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -159,7 +198,7 @@
    "why": "Back terrace house (east): wall skin (plain), level -1"
   },
   {
-   "key": "back_terrace_house_e.12",
+   "key": "back_terrace_house_e.15",
    "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -172,59 +211,59 @@
    "why": "Back terrace house (east): wall skin (plain), level -1"
   },
   {
-   "key": "back_terrace_house_e.13",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    384.0,
-    640.0,
-    -304
-   ],
-   "rot_z": 0.0,
-   "why": "Back terrace house (east): floor / ceiling slab, level -1"
-  },
-  {
-   "key": "back_terrace_house_e.14",
-   "base": "MKI_WallPlain",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    384.0,
-    768.0,
-    -304
-   ],
-   "rot_z": 3.1416,
-   "why": "Back terrace house (east): wall skin (plain), level -1"
-  },
-  {
-   "key": "back_terrace_house_e.15",
-   "base": "MKI_Slab",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    640.0,
-    640.0,
-    -304
-   ],
-   "rot_z": 0.0,
-   "why": "Back terrace house (east): floor / ceiling slab, level -1"
-  },
-  {
    "key": "back_terrace_house_e.16",
-   "base": "MKI_WallPlain",
+   "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
+    384.0,
     640.0,
-    768.0,
     -304
    ],
-   "rot_z": 3.1416,
-   "why": "Back terrace house (east): wall skin (plain), level -1"
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): floor / ceiling slab, level -1"
   },
   {
    "key": "back_terrace_house_e.17",
+   "base": "MKI_WallPlain",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    384.0,
+    768.0,
+    -304
+   ],
+   "rot_z": 3.1416,
+   "why": "Back terrace house (east): wall skin (plain), level -1"
+  },
+  {
+   "key": "back_terrace_house_e.18",
+   "base": "MKI_Slab",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    640.0,
+    640.0,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): floor / ceiling slab, level -1"
+  },
+  {
+   "key": "back_terrace_house_e.19",
+   "base": "MKI_WallPlain",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    640.0,
+    768.0,
+    -304
+   ],
+   "rot_z": 3.1416,
+   "why": "Back terrace house (east): wall skin (plain), level -1"
+  },
+  {
+   "key": "back_terrace_house_e.20",
    "base": "MKI_WallPlain",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -237,7 +276,7 @@
    "why": "Back terrace house (east): wall skin (plain), level -1"
   },
   {
-   "key": "back_terrace_house_e.18",
+   "key": "back_terrace_house_e.21",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -250,7 +289,7 @@
    "why": "Back terrace house (east): floor / ceiling slab, level 0"
   },
   {
-   "key": "back_terrace_house_e.19",
+   "key": "back_terrace_house_e.22",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -263,8 +302,8 @@
    "why": "Back terrace house (east): floor / ceiling slab, level 1"
   },
   {
-   "key": "back_terrace_house_e.20",
-   "base": "MKI_WallStucco",
+   "key": "back_terrace_house_e.23",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -276,8 +315,21 @@
    "why": "Back terrace house (east): wall skin (stucco), level 0"
   },
   {
-   "key": "back_terrace_house_e.21",
-   "base": "MKI_WallStucco",
+   "key": "back_terrace_house_e.24",
+   "base": "MKI_Rail__faded",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    384.0,
+    512.0,
+    0
+   ],
+   "rot_z": 3.1416,
+   "why": "Back terrace house (east): gallery parapet, level 0"
+  },
+  {
+   "key": "back_terrace_house_e.25",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -289,7 +341,7 @@
    "why": "Back terrace house (east): wall skin (stucco), level 0"
   },
   {
-   "key": "back_terrace_house_e.22",
+   "key": "back_terrace_house_e.26",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -302,7 +354,7 @@
    "why": "Back terrace house (east): floor / ceiling slab, level 0"
   },
   {
-   "key": "back_terrace_house_e.23",
+   "key": "back_terrace_house_e.27",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -315,8 +367,8 @@
    "why": "Back terrace house (east): floor / ceiling slab, level 1"
   },
   {
-   "key": "back_terrace_house_e.24",
-   "base": "MKI_WallDoorStucco",
+   "key": "back_terrace_house_e.28",
+   "base": "MKI_WallDoorStucco__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -328,21 +380,21 @@
    "why": "Back terrace house (east): wall skin with doorway (stucco), level 0"
   },
   {
-   "key": "back_terrace_house_e.25",
-   "base": "MKI_Door",
-   "kind": "door",
+   "key": "back_terrace_house_e.29",
+   "base": "MKI_DoorStone",
+   "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
-    640.0,
-    256.0,
-    0
+    590.0,
+    268.0,
+    16
    ],
    "rot_z": 0.0,
-   "why": "Back terrace house (east): door leaf, level 0"
+   "why": "Back terrace house (east): stone door leaf (closed, at a load door), level 0"
   },
   {
-   "key": "back_terrace_house_e.26",
-   "base": "MKI_WallStucco",
+   "key": "back_terrace_house_e.30",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -354,7 +406,7 @@
    "why": "Back terrace house (east): wall skin (stucco), level 0"
   },
   {
-   "key": "back_terrace_house_e.27",
+   "key": "back_terrace_house_e.31",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -367,8 +419,8 @@
    "why": "Back terrace house (east): floor / ceiling slab, level 1"
   },
   {
-   "key": "back_terrace_house_e.28",
-   "base": "MKI_WallStucco",
+   "key": "back_terrace_house_e.32",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -380,20 +432,7 @@
    "why": "Back terrace house (east): wall skin (stucco), level 0"
   },
   {
-   "key": "back_terrace_house_e.29",
-   "base": "MKI_WallStucco",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    256.0,
-    640.0,
-    0
-   ],
-   "rot_z": 1.5708,
-   "why": "Back terrace house (east): wall skin (stucco), level 0"
-  },
-  {
-   "key": "back_terrace_house_e.30",
+   "key": "back_terrace_house_e.33",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -406,7 +445,7 @@
    "why": "Back terrace house (east): floor / ceiling slab, level 0"
   },
   {
-   "key": "back_terrace_house_e.31",
+   "key": "back_terrace_house_e.34",
    "base": "MKI_Slab",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -419,8 +458,8 @@
    "why": "Back terrace house (east): floor / ceiling slab, level 1"
   },
   {
-   "key": "back_terrace_house_e.32",
-   "base": "MKI_WallStucco",
+   "key": "back_terrace_house_e.35",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -432,8 +471,8 @@
    "why": "Back terrace house (east): wall skin (stucco), level 0"
   },
   {
-   "key": "back_terrace_house_e.33",
-   "base": "MKI_WallStucco",
+   "key": "back_terrace_house_e.36",
+   "base": "MKI_WallStucco__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -445,7 +484,7 @@
    "why": "Back terrace house (east): wall skin (stucco), level 0"
   },
   {
-   "key": "back_terrace_house_e.34",
+   "key": "back_terrace_house_e.37",
    "base": "MKI_Stair",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
@@ -458,51 +497,12 @@
    "why": "Back terrace house (east): stair flight, level -1"
   },
   {
-   "key": "back_terrace_house_e.35",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    0,
-    256,
-    -304
-   ],
-   "rot_z": 0.0,
-   "why": "Back terrace house (east): pier at a grid corner, level -1"
-  },
-  {
-   "key": "back_terrace_house_e.36",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    0,
-    512,
-    -304
-   ],
-   "rot_z": 0.0,
-   "why": "Back terrace house (east): pier at a grid corner, level -1"
-  },
-  {
-   "key": "back_terrace_house_e.37",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    0,
-    768,
-    -304
-   ],
-   "rot_z": 0.0,
-   "why": "Back terrace house (east): pier at a grid corner, level -1"
-  },
-  {
    "key": "back_terrace_house_e.38",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
-    256,
+    0,
     256,
     -304
    ],
@@ -511,12 +511,12 @@
   },
   {
    "key": "back_terrace_house_e.39",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
-    256,
-    768,
+    0,
+    512,
     -304
    ],
    "rot_z": 0.0,
@@ -524,12 +524,12 @@
   },
   {
    "key": "back_terrace_house_e.40",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
-    512,
-    256,
+    0,
+    768,
     -304
    ],
    "rot_z": 0.0,
@@ -537,24 +537,11 @@
   },
   {
    "key": "back_terrace_house_e.41",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
-    512,
-    768,
-    -304
-   ],
-   "rot_z": 0.0,
-   "why": "Back terrace house (east): pier at a grid corner, level -1"
-  },
-  {
-   "key": "back_terrace_house_e.42",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    768,
+    256,
     256,
     -304
    ],
@@ -562,13 +549,26 @@
    "why": "Back terrace house (east): pier at a grid corner, level -1"
   },
   {
-   "key": "back_terrace_house_e.43",
-   "base": "MKI_Pier",
+   "key": "back_terrace_house_e.42",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
+    256,
     768,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): pier at a grid corner, level -1"
+  },
+  {
+   "key": "back_terrace_house_e.43",
+   "base": "MKI_Pier__faded",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
     512,
+    256,
     -304
    ],
    "rot_z": 0.0,
@@ -576,11 +576,11 @@
   },
   {
    "key": "back_terrace_house_e.44",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
-    768,
+    512,
     768,
     -304
    ],
@@ -589,50 +589,50 @@
   },
   {
    "key": "back_terrace_house_e.45",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
+    768,
     256,
-    256,
-    0
+    -304
    ],
    "rot_z": 0.0,
-   "why": "Back terrace house (east): pier at a grid corner, level 0"
+   "why": "Back terrace house (east): pier at a grid corner, level -1"
   },
   {
    "key": "back_terrace_house_e.46",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
-    256,
+    768,
     512,
-    0
+    -304
    ],
    "rot_z": 0.0,
-   "why": "Back terrace house (east): pier at a grid corner, level 0"
+   "why": "Back terrace house (east): pier at a grid corner, level -1"
   },
   {
    "key": "back_terrace_house_e.47",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    768,
+    768,
+    -304
+   ],
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): pier at a grid corner, level -1"
+  },
+  {
+   "key": "back_terrace_house_e.48",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
     256,
-    768,
-    0
-   ],
-   "rot_z": 0.0,
-   "why": "Back terrace house (east): pier at a grid corner, level 0"
-  },
-  {
-   "key": "back_terrace_house_e.48",
-   "base": "MKI_Pier",
-   "kind": "static",
-   "space": "MKIBackTerraceHouseE",
-   "pos": [
-    512,
     256,
     0
    ],
@@ -641,7 +641,46 @@
   },
   {
    "key": "back_terrace_house_e.49",
-   "base": "MKI_Pier",
+   "base": "MKI_Pier__faded",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    256,
+    512,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): pier at a grid corner, level 0"
+  },
+  {
+   "key": "back_terrace_house_e.50",
+   "base": "MKI_Pier__faded",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    256,
+    768,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): pier at a grid corner, level 0"
+  },
+  {
+   "key": "back_terrace_house_e.51",
+   "base": "MKI_Pier__faded",
+   "kind": "static",
+   "space": "MKIBackTerraceHouseE",
+   "pos": [
+    512,
+    256,
+    0
+   ],
+   "rot_z": 0.0,
+   "why": "Back terrace house (east): pier at a grid corner, level 0"
+  },
+  {
+   "key": "back_terrace_house_e.52",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -653,8 +692,8 @@
    "why": "Back terrace house (east): pier at a grid corner, level 0"
   },
   {
-   "key": "back_terrace_house_e.50",
-   "base": "MKI_Pier",
+   "key": "back_terrace_house_e.53",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -666,8 +705,8 @@
    "why": "Back terrace house (east): pier at a grid corner, level 0"
   },
   {
-   "key": "back_terrace_house_e.51",
-   "base": "MKI_Pier",
+   "key": "back_terrace_house_e.54",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [
@@ -679,8 +718,8 @@
    "why": "Back terrace house (east): pier at a grid corner, level 0"
   },
   {
-   "key": "back_terrace_house_e.52",
-   "base": "MKI_Pier",
+   "key": "back_terrace_house_e.55",
+   "base": "MKI_Pier__faded",
    "kind": "static",
    "space": "MKIBackTerraceHouseE",
    "pos": [

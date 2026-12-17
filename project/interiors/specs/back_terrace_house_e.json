@@ -2,6 +2,7 @@
  "id": "back_terrace_house_e",
  "name": "Back terrace house (east)",
  "generated": true,
+ "paint": "faded",
  "exterior": {
   "key": "-9,4.5",
   "w": 2,
@@ -10,7 +11,9 @@
   "doors": [
    [
     "S",
-    1
+    1,
+    "plain",
+    "stone"
    ]
   ],
   "origin_cell": [
@@ -39,7 +42,9 @@
    "x": 2,
    "y": 1,
    "side": "S",
-   "type": "load"
+   "type": "load",
+   "frame": "plain",
+   "leaf": "stone"
   }
  ],
  "stairs": [

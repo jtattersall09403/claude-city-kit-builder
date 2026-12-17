@@ -2,6 +2,7 @@
  "id": "west_terrace_house",
  "name": "West terrace house",
  "generated": true,
+ "paint": "faded",
  "exterior": {
   "key": "-8.5,-1.5",
   "w": 3,
@@ -10,11 +11,15 @@
   "doors": [
    [
     "E",
-    0
+    0,
+    "plain",
+    "stone"
    ],
    [
     "S",
-    1
+    1,
+    "plain",
+    "stone"
    ]
   ],
   "origin_cell": [
@@ -37,14 +42,18 @@
    "x": 3,
    "y": 1,
    "side": "E",
-   "type": "load"
+   "type": "load",
+   "frame": "plain",
+   "leaf": "stone"
   },
   {
    "level": 0,
    "x": 2,
    "y": 1,
    "side": "S",
-   "type": "load"
+   "type": "load",
+   "frame": "plain",
+   "leaf": "stone"
   },
   {
    "level": 0,

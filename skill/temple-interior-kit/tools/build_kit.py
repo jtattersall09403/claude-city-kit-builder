@@ -75,7 +75,7 @@ for idx, (name, spec, hidden) in enumerate(JOBS):
     stats[name] = {"dims_units": dims, "dims_m": [round(v * 0.0142875, 2) for v in dims],
                    "tris": kitlib.tri_count(ob), "tris_lod": kitlib.tri_count(lod),
                    "collision_hulls": len(hulls), "desc": spec["desc"],
-                   "materials": sorted({m.name for m in ob.data.materials if m}),
+                   "materials": sorted({ob.data.materials[f.material_index].name for f in ob.data.polygons}),
                    "anchors": pieces_interior.ANCHORS.get(name, []),
                    "seams": [list(x) for x in spec["weather"].get("seams", [])]}
     if hidden:

@@ -1,51 +1,308 @@
 {
- "id": "temple_pyramid", "name": "Summit temple and the halls inside the pyramid",
+ "id": "temple_pyramid",
+ "name": "Summit temple and the halls inside the pyramid",
  "about": "Entered at the top. Grid cell (0,0) is world cell x -4.5, y 6. Level 3 is the summit temple (exactly the exterior 3x2 with its four doors); its stair goes down to galleries on levels 2 and 1 that look into the pool hall H, a hall whose floor is level 0 and whose middle rises three storeys to the underside of the temple. From the hall floor a stair in the south-east corner goes down to a balcony over the crypt C, a corbel-vaulted hall two storeys high under the pyramid. `envelope` is the largest rectangle that stays inside the stone at each level.",
- "exterior": {"key": "-1.5,9", "w": 3, "d": 2, "storeys": 1, "doors": [["S", 0], ["S", 1], ["S", 2], ["N", 1]], "origin_cell": [3, 3], "level": 3},
- "envelope": {"2": [2, 2, 7, 6], "1": [2, 1, 7, 7], "0": [1, 0, 8, 8]},
+ "exterior": {
+  "key": "-1.5,9",
+  "w": 3,
+  "d": 2,
+  "storeys": 1,
+  "doors": [
+   [
+    "S",
+    0
+   ],
+   [
+    "S",
+    1
+   ],
+   [
+    "S",
+    2
+   ],
+   [
+    "N",
+    1
+   ]
+  ],
+  "origin_cell": [
+   3,
+   3
+  ],
+  "level": 3
+ },
+ "envelope": {
+  "2": [
+   2,
+   2,
+   7,
+   6
+  ],
+  "1": [
+   2,
+   1,
+   7,
+   7
+  ],
+  "0": [
+   1,
+   0,
+   8,
+   8
+  ]
+ },
  "levels": {
-  "3":  [".........", ".........", ".........", "...ZZZ...", "...ZZZ...", ".........", ".........", "........."],
-  "2":  [".........", ".........", "..PPPPP..", "..PPPPP..", "..PHHHP..", "..PHHHP..", ".........", "........."],
-  "1":  [".........", ".....RR..", "..RRRRR..", "..RHHHR..", "..RHHHR..", "..RHHHR..", "..RRRRR..", "........."],
-  "0":  [".........", ".UUTTTVV.", ".HHHHHHH.", ".HHHHHHH.", ".HHHHHHH.", ".HHHHHHH.", ".HHHHHHH.", "........."],
-  "-1": [".........", ".........", ".........", ".........", ".........", ".CCCCCAA.", ".CCCCCAA.", ".CCCCCAA."],
-  "-2": [".........", ".........", ".........", ".........", ".........", ".CCCCC...", ".CCCCC...", ".CCCCC..."]
+  "3": [
+   ".........",
+   ".........",
+   ".........",
+   "...ZZZ...",
+   "...ZZZ...",
+   ".........",
+   ".........",
+   "........."
+  ],
+  "2": [
+   ".........",
+   ".........",
+   "..PPPPP..",
+   "..PPPPP..",
+   "..PHHHP..",
+   "..PHHHP..",
+   ".........",
+   "........."
+  ],
+  "1": [
+   ".........",
+   ".....RR..",
+   "..RRRRR..",
+   "..RHHHR..",
+   "..RHHHR..",
+   "..RHHHR..",
+   "..RRRRR..",
+   "........."
+  ],
+  "0": [
+   ".........",
+   ".UUTTTVV.",
+   ".HHHHHHH.",
+   ".HHHHHHH.",
+   ".HHHHHHH.",
+   ".HHHHHHH.",
+   ".HHHHHHH.",
+   "........."
+  ],
+  "-1": [
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".CCCCCAA.",
+   ".CCCCCAA.",
+   ".CCCCCAA."
+  ],
+  "-2": [
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".........",
+   ".CCCCC...",
+   ".CCCCC...",
+   ".CCCCC..."
+  ]
  },
  "halls": {
-  "H": {"vault": "flat", "columns": "ring"},
-  "C": {"vault": "corbel", "axis": "x"}
+  "H": {
+   "vault": "flat",
+   "columns": "ring",
+   "column_style": "serpent"
+  },
+  "C": {
+   "vault": "corbel",
+   "axis": "x"
+  }
  },
  "doors": [
-  {"level": 3, "x": 4, "y": 3, "side": "S", "type": "load"},
-  {"level": 3, "x": 3, "y": 3, "side": "S", "type": "load"},
-  {"level": 3, "x": 5, "y": 3, "side": "S", "type": "load"},
-  {"level": 3, "x": 4, "y": 4, "side": "N", "type": "load"},
-  {"level": 0, "x": 2, "y": 6, "side": "S", "type": "inner"},
-  {"level": 0, "x": 4, "y": 6, "side": "S", "type": "inner"},
-  {"level": 0, "x": 7, "y": 6, "side": "S", "type": "inner"},
-  {"level": 0, "x": 2, "y": 1, "side": "S", "type": "load", "id": "pyramid_to_shrine", "to_cell": "shrine#shrine_to_pyramid"}
+  {
+   "level": 3,
+   "x": 4,
+   "y": 3,
+   "side": "S",
+   "type": "load"
+  },
+  {
+   "level": 3,
+   "x": 3,
+   "y": 3,
+   "side": "S",
+   "type": "load"
+  },
+  {
+   "level": 3,
+   "x": 5,
+   "y": 3,
+   "side": "S",
+   "type": "load"
+  },
+  {
+   "level": 3,
+   "x": 4,
+   "y": 4,
+   "side": "N",
+   "type": "load"
+  },
+  {
+   "level": 0,
+   "x": 2,
+   "y": 6,
+   "side": "S",
+   "type": "inner"
+  },
+  {
+   "level": 0,
+   "x": 4,
+   "y": 6,
+   "side": "S",
+   "type": "inner"
+  },
+  {
+   "level": 0,
+   "x": 7,
+   "y": 6,
+   "side": "S",
+   "type": "inner"
+  },
+  {
+   "level": 0,
+   "x": 2,
+   "y": 1,
+   "side": "S",
+   "type": "load",
+   "id": "pyramid_to_shrine",
+   "to_cell": "shrine#shrine_to_pyramid"
+  }
  ],
  "stairs": [
-  {"level": 2, "x": 3, "y": 5, "dir": "S"},
-  {"level": 1, "x": 6, "y": 1, "dir": "N"},
-  {"level": 0, "x": 7, "y": 6, "dir": "W"},
-  {"level": -1, "x": 7, "y": 0, "dir": "N"},
-  {"level": -2, "x": 4, "y": 1, "dir": "E"}
+  {
+   "level": 2,
+   "x": 3,
+   "y": 5,
+   "dir": "S"
+  },
+  {
+   "level": 1,
+   "x": 6,
+   "y": 1,
+   "dir": "N"
+  },
+  {
+   "level": 0,
+   "x": 7,
+   "y": 6,
+   "dir": "W"
+  },
+  {
+   "level": -1,
+   "x": 7,
+   "y": 0,
+   "dir": "N"
+  },
+  {
+   "level": -2,
+   "x": 4,
+   "y": 1,
+   "dir": "E"
+  }
  ],
  "pools": [
-  {"level": 0, "x": 3, "y": 3}, {"level": 0, "x": 4, "y": 3}, {"level": 0, "x": 5, "y": 3},
-  {"level": 0, "x": 3, "y": 4}, {"level": 0, "x": 4, "y": 4}, {"level": 0, "x": 5, "y": 4}
+  {
+   "level": 0,
+   "x": 3,
+   "y": 3
+  },
+  {
+   "level": 0,
+   "x": 4,
+   "y": 3
+  },
+  {
+   "level": 0,
+   "x": 5,
+   "y": 3
+  },
+  {
+   "level": 0,
+   "x": 3,
+   "y": 4
+  },
+  {
+   "level": 0,
+   "x": 4,
+   "y": 4
+  },
+  {
+   "level": 0,
+   "x": 5,
+   "y": 4
+  }
  ],
- "skylights": [{"level": 0, "x": 4, "y": 6}],
+ "skylights": [
+  {
+   "level": 0,
+   "x": 4,
+   "y": 6
+  }
+ ],
  "rooms": {
-  "Z": {"use": "summit temple", "style": "carved", "note": "the way in: the room the exterior shows; the stair in the north-west bay goes down into the pyramid"},
-  "P": {"use": "upper gallery", "style": "carved", "overlooks": "H", "note": "looks two storeys down into the pool hall; stair down at the south end of the east arm"},
-  "R": {"use": "hall of records", "style": "niche", "overlooks": "H", "note": "gallery all round the pool hall; stair down to the hall floor from its north-east bay"},
-  "H": {"use": "pool hall", "style": "carved", "note": "great hall: sunk pool 3x2 cells under the three-storey middle, columns round it carrying the galleries; south door to the shrine, stair to the crypt in the south-east corner"},
-  "T": {"use": "inner sanctum", "style": "carved", "note": "lit from its own light well"},
-  "U": {"use": "offering store", "style": "niche"},
-  "V": {"use": "stair lobby", "style": "plain", "note": "stair up to the hall of records"},
-  "A": {"use": "crypt balcony", "style": "plain", "overlooks": "C", "note": "landing at the east end of the crypt vault; open stair down"},
-  "C": {"use": "crypt", "style": "plain", "note": "long corbel-vaulted hall under the pyramid"}
- }
+  "Z": {
+   "use": "summit temple",
+   "style": "carved",
+   "note": "the way in: the room the exterior shows; the stair in the north-west bay goes down into the pyramid"
+  },
+  "P": {
+   "use": "upper gallery",
+   "style": "carved",
+   "overlooks": "H",
+   "note": "looks two storeys down into the pool hall; stair down at the south end of the east arm"
+  },
+  "R": {
+   "use": "hall of records",
+   "style": "niche",
+   "overlooks": "H",
+   "note": "gallery all round the pool hall; stair down to the hall floor from its north-east bay"
+  },
+  "H": {
+   "use": "pool hall",
+   "style": "carved",
+   "note": "great hall: sunk pool 3x2 cells under the three-storey middle, columns round it carrying the galleries; south door to the shrine, stair to the crypt in the south-east corner"
+  },
+  "T": {
+   "use": "inner sanctum",
+   "style": "carved",
+   "note": "lit from its own light well"
+  },
+  "U": {
+   "use": "offering store",
+   "style": "niche"
+  },
+  "V": {
+   "use": "stair lobby",
+   "style": "plain",
+   "note": "stair up to the hall of records"
+  },
+  "A": {
+   "use": "crypt balcony",
+   "style": "plain",
+   "overlooks": "C",
+   "note": "landing at the east end of the crypt vault; open stair down"
+  },
+  "C": {
+   "use": "crypt",
+   "style": "plain",
+   "note": "long corbel-vaulted hall under the pyramid"
+  }
+ },
+ "paint": "faded"
 }

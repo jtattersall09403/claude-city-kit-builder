@@ -2,6 +2,7 @@
  "id": "market_undercroft",
  "name": "Market undercroft",
  "generated": true,
+ "paint": "faded",
  "exterior": {
   "key": "1.5,-3",
   "w": 3,
@@ -34,7 +35,9 @@
    "x": 2,
    "y": 1,
    "side": "S",
-   "type": "load"
+   "type": "load",
+   "frame": "plain",
+   "leaf": "stone"
   }
  ],
  "stairs": [],

@@ -2,6 +2,7 @@
  "id": "east_terrace_hall",
  "name": "East terrace hall",
  "generated": true,
+ "paint": "faded",
  "exterior": {
   "key": "6.5,5",
   "w": 3,
@@ -10,11 +11,15 @@
   "doors": [
    [
     "S",
-    1
+    1,
+    "plain",
+    "stone"
    ],
    [
     "W",
-    0
+    0,
+    "plain",
+    "stone"
    ]
   ],
   "origin_cell": [
@@ -43,14 +48,18 @@
    "x": 2,
    "y": 1,
    "side": "S",
-   "type": "load"
+   "type": "load",
+   "frame": "plain",
+   "leaf": "stone"
   },
   {
    "level": 0,
    "x": 1,
    "y": 1,
    "side": "W",
-   "type": "load"
+   "type": "load",
+   "frame": "plain",
+   "leaf": "stone"
   },
   {
    "level": 0,
