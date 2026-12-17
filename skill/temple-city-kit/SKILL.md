@@ -198,12 +198,18 @@ Rebuild only what changed: `--steps weather`, `--steps plants,collision`, and so
    - climbs up shaded faces;
    - wraps on columns;
    - covers on neglected terraces;
-   - scatters at wall feet and on the ground;
-   - single plants at gates and focal points.
+   - ferns and tufts rooted in the masonry (terrace tops, roofs, riprap);
+   - single plants at gates and focal points, standing on built pieces.
+
+   This layer dresses the **buildings** only. Ground cover (grass, undergrowth, trees on the
+   terrain) belongs to the mod's own landscape tools: `scatter` and `place` drop anything that
+   would stand on the terrain (spec `"ground_plants": 1` turns that off).
 
    Ivy comes from a library grown once on kit templates (`PL_Ivy*`). Each op places instanced
    refs that fit the spot: a curtain never hangs into the tier below, and a climber never
-   passes a wall top. Plants have no collision.
+   passes a wall top. Ivy is built the Skyrim way: thin stems, leaves on alpha-tested sprig
+   cards (one card = a cluster of ~25 leaves) and hanging strands as ribbons of strand cards,
+   so a piece is 0.2–6k triangles. Plants have no collision.
 3. **Light points** (`references/lighting.md`). The layout step already wrote `lights.json`
    from the pieces' light sockets and the rules in `lights()`:
    - sconces beside doorways and on gate piers;
@@ -236,12 +242,13 @@ so one build covers the whole range and the amount is chosen afterwards:
   the slider.
 - **Plants.** `plants.py` runs an overgrowth pass after the authored ops. It puts covers on
   every terrace top and roof (dense, with ferns and shrubs in them), drapes on every exposed
-  ledge, climbers up every wall and terrace face, wraps on columns, and undergrowth at wall
-  feet, riprap and over a one-cell grid of the open ground, ranked wettest and most hidden
-  first. On jungle_city: ~400 authored refs, ~11k at 100%. Each ref carries a rank `k`: authored refs below the authored amount, overgrowth
+  ledge, climbers up every wall and terrace face, wraps on columns, and ferns and tufts
+  rooted on built pieces, ranked wettest and most hidden first. Nothing goes on the terrain.
+  On jungle_city: ~230 authored refs (0.2M triangles) and ~7.7k at 100% (~10M triangles,
+  of which only what is in view and in loaded cells is drawn). Each ref carries a rank `k`: authored refs below the authored amount, overgrowth
   above it. A plant shows when `k` is below the amount.
 - **Knobs.** In the spec: `"overgrow": {"on": 1, "authored_at": .3, "cover_density": 14,
-  "top_scatter": 5, "ground_scatter": 4, ...}` for plants (`--overgrow 0` turns it off), and `"moss_over"` / `"moss_authored_at"` for moss.
+  "top_scatter": 5, ...}` for plants (`--overgrow 0` turns it off), and `"moss_over"` / `"moss_authored_at"` for moss.
   `gain` (weathering) and `amount` (plants) still scale the authored layer itself: 0 none,
   1 as authored, 2 double. Rebuild one layer with `build.py <place> --steps weather --moss 1.5`
   or `--steps plants --amount all=1.2,drape=.5`.
@@ -473,7 +480,7 @@ generators first (§B6).
    | parapet, post, roof rim, riprap strip | 3–10k |
    | town gate | ~50k |
    | plants | 0.02–0.6k per instance |
-   | ivy library pieces | 1–45k per instance |
+   | ivy library pieces | 0.2–6k per instance (sprig and strand cards) |
 
    Distant LOD uses the `_LOD` meshes (plain unions).
 2. **Review** it as in `references/piece_authoring.md` §8:

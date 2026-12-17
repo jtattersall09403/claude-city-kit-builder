@@ -17,7 +17,7 @@ K = 2                     # resolution factor over the 512-px-slot design (atlas
 S = 512 * K
 SS = 3  # supersampling for clean silhouettes
 SLOTS = ["ivy_a", "ivy_b", "ivy_young", "ivy_dead", "broadleaf", "fern", "palm_fan", "palm_feather",
-         "grass", "", "", "", "", "", "", ""]
+         "grass", "ivy_cluster_a", "ivy_cluster_b", "ivy_cluster_young", "ivy_strand_a", "ivy_strand_b", "", ""]
 R = np.random.default_rng(5)
 
 
@@ -118,6 +118,99 @@ def slot_ivy(kind, base, vein):
                     fill=0, width=max(1, int((6 - 4.5 * t0) * SS * K)))
     dm.line([P(.5, .62), P(.5, .98)], fill=255, width=int(9 * SS * K))   # petiole
     return finish(mask, hh, base, vein)
+
+
+def _paste(dst, leaf, cx, cy, size, ang, shade, layer):
+    """Composite one leaf (col, m, h at S px) into dst at centre (cx, cy) (0..1), `size` of the slot,
+    rotated `ang` rad (0 = tip up). Back-to-front: later leaves cover earlier ones."""
+    col, m, h = leaf
+    n = max(8, int(S * size))
+    deg = -math.degrees(ang)
+    def tf(a, mode):
+        im = Image.fromarray(a.astype(np.float32), "F").resize((n, n), Image.BILINEAR)
+        return np.asarray(im.rotate(deg, resample=Image.BILINEAR, expand=True), float)
+    mm = tf(m, "F")
+    cc = np.stack([tf(col[..., k], "F") for k in range(3)], -1)
+    hh = tf(h, "F")
+    H, W = mm.shape
+    x0, y0 = int(cx * S - W / 2), int(cy * S - H / 2)
+    sx0, sy0 = max(0, -x0), max(0, -y0)
+    x1, y1 = min(S, x0 + W), min(S, y0 + H)
+    if x1 <= max(0, x0) or y1 <= max(0, y0):
+        return
+    sl = (slice(max(0, y0), y1), slice(max(0, x0), x1))
+    ss = (slice(sy0, sy0 + y1 - max(0, y0)), slice(sx0, sx0 + x1 - max(0, x0)))
+    a = np.clip((mm[ss] - .35) * 4, 0, 1)
+    dcol, dm, dh = dst
+    # contact shadow on what lies below this leaf
+    sh = ndimage.gaussian_filter(a, 6 * K)
+    dcol[sl] *= (1 - .35 * sh * (dm[sl] > .5))[..., None]
+    dcol[sl] = dcol[sl] * (1 - a[..., None]) + cc[ss] * shade * a[..., None]
+    dh[sl] = dh[sl] * (1 - a) + (hh[ss] * .5 + layer * .5) * a
+    dm[sl] = np.maximum(dm[sl], mm[ss])
+
+
+def _stem(dst, pts, w0, w1):
+    dcol, dm, dh = dst
+    im = Image.new("L", (S * SS, S * SS), 0); d = ImageDraw.Draw(im)
+    for i in range(len(pts) - 1):
+        t = i / (len(pts) - 1)
+        d.line([P(*pts[i]), P(*pts[i + 1])], fill=255, width=max(1, int((w0 + (w1 - w0) * t) * SS * K)))
+    a = np.asarray(im.resize((S, S), Image.LANCZOS), float) / 255
+    dcol[:] = dcol * (1 - a[..., None]) + np.array([70, 62, 40], float) * a[..., None]
+    dm[:] = np.maximum(dm, a); dh[:] = np.maximum(dh, a * .3)
+
+
+def slot_ivy_cluster(leaves, seed, young=False):
+    """A sprig of ivy: a stem from the bottom centre with 24-30 overlapping leaves, so ONE card stands
+    in for ~25 modelled leaves (Skyrim's foliage practice). v = 0 at the stem's root, tip up."""
+    r = np.random.default_rng(seed)
+    dst = (np.zeros((S, S, 3)), np.zeros((S, S)), np.zeros((S, S)))
+    stem = [(.5 + .06 * math.sin(t * 3 + seed) * t, .97 - .85 * t) for t in np.linspace(0, 1, 30)]
+    side_stems = []
+    for k in range(3):
+        t0 = .25 + .22 * k; b = stem[int(t0 * 29)]; sd = (-1) ** (k + seed)
+        side_stems.append([(b[0] + sd * .32 * u, b[1] - .2 * u - .08 * u * u) for u in np.linspace(0, 1, 12)])
+    for st in [stem] + side_stems:
+        _stem(dst, st, 7, 2)
+    items = []
+    for st in [stem] + side_stems:
+        for i in range(2, len(st), 3 if st is stem else 3):
+            t = i / len(st); x, y = st[i]
+            sd = 1 if (i // 3) % 2 else -1
+            ang = sd * r.uniform(.35, 1.1) + r.normal(0, .15)
+            size = (.36 - .16 * t) * r.uniform(.85, 1.15) * (.8 if young else 1)
+            dx, dy = math.sin(ang) * size * .38, -math.cos(ang) * size * .38
+            items.append((r.random(), x + dx, y + dy, size, ang, r.integers(0, len(leaves))))
+    for _ in range(6):                                   # leaves facing out of the card fill the middle
+        items.append((r.random() * .5 + .5, r.uniform(.3, .7), r.uniform(.25, .8), r.uniform(.22, .3),
+                      r.normal(0, .6), r.integers(0, len(leaves))))
+    items.sort()
+    for n_, (o, x, y, size, ang, li) in enumerate(items):
+        _paste(dst, leaves[li], x, y, size, ang, .62 + .45 * n_ / len(items), n_ / len(items))
+    col, m, h = dst
+    return col, np.clip(m, 0, 1), h
+
+
+def slot_ivy_strand(leaves, seed):
+    """A hanging ivy strand: stem straight down the middle (continuous top and bottom, so strand
+    cards stack into long curtains), leaves alternating left/right, tips drooping."""
+    r = np.random.default_rng(seed)
+    dst = (np.zeros((S, S, 3)), np.zeros((S, S)), np.zeros((S, S)))
+    _stem(dst, [(.5 + .03 * math.sin(t * 9), -.02 + 1.04 * t) for t in np.linspace(0, 1, 30)], 5, 5)
+    items = []
+    for k in range(9):
+        y = .06 + k * .11 + r.uniform(-.02, .02); sd = 1 if k % 2 else -1
+        ang = math.pi - sd * r.uniform(.5, 1.2)          # tip pointing down and out
+        size = r.uniform(.24, .32)
+        items.append((r.random(), .5 + sd * size * .3, y + size * .22, size, ang, r.integers(0, len(leaves))))
+        if r.random() < .5:
+            items.append((r.random(), .5 - sd * .1, y + .05, size * .8, math.pi + r.normal(0, .3), r.integers(0, len(leaves))))
+    items.sort()
+    for n_, (o, x, y, size, ang, li) in enumerate(items):
+        _paste(dst, leaves[li], x, y, size, ang, .65 + .4 * n_ / len(items), n_ / len(items))
+    col, m, h = dst
+    return col, np.clip(m, 0, 1), h
 
 
 def slot_broadleaf():
@@ -234,10 +327,23 @@ def main():
            "ivy_dead": lambda: slot_ivy("b", (110, 78, 42), (140, 110, 70)),
            "broadleaf": slot_broadleaf, "fern": slot_fern, "palm_fan": slot_palm_fan,
            "palm_feather": slot_palm_feather, "grass": slot_grass}
+    done = {}
     for i, nm in enumerate(SLOTS):
         if not nm:
             continue
-        col, m, h = gen[nm]()
+        if nm.startswith("ivy_cluster") or nm.startswith("ivy_strand"):
+            mature = [done["ivy_a"], done["ivy_b"]] * 5 + [done["ivy_dead"]]
+            if nm == "ivy_cluster_a":
+                col, m, h = slot_ivy_cluster(mature, 11)
+            elif nm == "ivy_cluster_b":
+                col, m, h = slot_ivy_cluster(mature, 12)
+            elif nm == "ivy_cluster_young":
+                col, m, h = slot_ivy_cluster([done["ivy_young"], done["ivy_young"], done["ivy_a"]], 13, young=True)
+            else:
+                col, m, h = slot_ivy_strand(mature, 14 if nm.endswith("a") else 15)
+        else:
+            col, m, h = gen[nm]()
+        done[nm] = (col, m, h)
         r_, c_ = divmod(i, 4)
         A[r_ * S:(r_ + 1) * S, c_ * S:(c_ + 1) * S, :3] = col
         A[r_ * S:(r_ + 1) * S, c_ * S:(c_ + 1) * S, 3] = m * 255

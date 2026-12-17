@@ -302,6 +302,9 @@ def V3(c, scale=C):
     return Vector([x * scale for x in c])
 
 
+# Plants here dress the BUILDINGS (vines, ivy, plants rooted in the masonry). Ground cover is another
+# system's job, so scatter and place drop anything that would stand on the terrain.
+GROUND_PLANTS = bool(SPEC.get("ground_plants", 0))
 IVY_SLOTS = [("ivy_a", .45), ("ivy_b", .34), ("ivy_young", .14), ("ivy_dead", .07)]
 
 
@@ -374,14 +377,97 @@ def grow(p, n, d, length, climb=0.0, gravity=0.0, spiral=0.0, branch=.05, depth=
 # ivy density presets: strands per spec density unit, leaf probability per 3u step (attached, hanging),
 # leaf size at root -> tip
 IVY = {"lush": dict(strands=1.0, leaf=(1.0, .9), extra=.45, size=(9.5, 4.8)),
-       "lib": dict(strands=1.0, leaf=(.95, .85), extra=.3, size=(10.5, 5.2)),
+       "lib": dict(strands=1.0, leaf=(.95, .85), extra=.3, size=(10.5, 5.2),
+                   cards=1, card=(42, 26), card_step=6, card_p=.9, strand_w=28),
        "game": dict(strands=.6, leaf=(.8, .55), extra=0.0, size=(10.5, 5.0))}[a.ivy]
 STRAND_SCALE = IVY["strands"]
+
+
+def cluster_card(b, base, axis, face, w, h, slot, tint, fold=.22):
+    """One ivy sprig card (a whole cluster of leaves on one alpha-tested card), folded along its
+    stem so it has some volume: 6 verts, 4 tris. axis = stem root -> tip, face = upper side."""
+    axis = axis.normalized(); side = face.cross(axis).normalized(); face = axis.cross(side).normalized()
+    c = (*tint, 1)
+    def v(su, sv, lift):
+        q = base + side * ((su - .5) * w) + axis * (sv * h) + face * lift
+        nn = (face + side * (su - .5) * .5).normalized()
+        return b.vert(q, nn, slot_uv(slot, su, sv), c)
+    bl, bm, br = v(0, 0, -fold * w * .5), v(.5, 0, 0), v(1, 0, -fold * w * .5)
+    tl, tm, tr = v(0, 1, -fold * w * .5), v(.5, 1, 0), v(1, 1, -fold * w * .5)
+    b.tri(bl, bm, tm); b.tri(bl, tm, tl); b.tri(bm, br, tr); b.tri(bm, tr, tm)
+
+
+def strand_ribbon(b, pts, w, tint):
+    """Hanging run as a ribbon of strand cards: one square strand slot every w units, the strand's
+    stem following the polyline (2 tris per card)."""
+    rs = [pts[0]]; acc = 0.0
+    for k in range(1, len(pts)):
+        acc += (pts[k] - pts[k - 1]).length
+        if acc >= w * .9:
+            rs.append(pts[k]); acc = 0.0
+    if len(rs) < 2:
+        rs.append(pts[-1])
+    th = rng.uniform(0, 6.283); side = Vector((math.cos(th), math.sin(th), 0))
+    slot = rng.choice(("ivy_strand_a", "ivy_strand_b"))
+    c = (*tint, 1)
+    for k in range(len(rs) - 1):
+        a_, b_ = rs[k], rs[k + 1]
+        d = (b_ - a_).normalized()
+        sd = (side - d * side.dot(d)).normalized()
+        nn = sd.cross(d).normalized()
+        sd2 = (sd * math.cos(.25 * k) + nn * math.sin(.25 * k)).normalized()   # slow twist
+        q = [b.vert(a_ - sd2 * w / 2, nn, slot_uv(slot, 0, 1), c), b.vert(a_ + sd2 * w / 2, nn, slot_uv(slot, 1, 1), c),
+             b.vert(b_ + sd2 * w / 2, nn, slot_uv(slot, 1, 0), c), b.vert(b_ - sd2 * w / 2, nn, slot_uv(slot, 0, 0), c)]
+        b.tri(q[0], q[1], q[2]); b.tri(q[0], q[2], q[3])
+
+
+def emit_cards(pts, depth):
+    """Skyrim-weight ivy: thin stems only for the main runs, leaves as sprig cards along attached
+    stretches and strand ribbons down hanging ones (~20x fewer triangles than modelled leaves)."""
+    N = len(pts)
+    if depth == 0 or (depth == 1 and N > 20):
+        b = buf("Bark", pts[0][0])
+        ks = list(range(0, N, 8)) + ([N - 1] if (N - 1) % 8 else [])
+        r0 = max(.4, 1.1 - depth * .3)
+        tube(b, [pts[k][0] for k in ks], [r0 * (1 - .6 * k / N) for k in ks], tint=(.9, .85, .8), sides=3, uv_len=12)
+    L = buf("Leaves", pts[0][0])
+    k = 0
+    while k < N:
+        q, n, free = pts[k]
+        t = k / N
+        if free:                                       # gather the hanging run
+            j = k
+            while j < N and pts[j][2]:
+                j += 1
+            run = [pts[max(0, k - 1)][0]] + [p_[0] for p_ in pts[k:j]]
+            if len(run) >= 3:
+                sh = rng.uniform(.9, 1.15)
+                strand_ribbon(L, run, IVY["strand_w"] * rng.uniform(.85, 1.15), (sh, sh, sh * .95))
+            k = j
+            continue
+        if rng.random() < IVY["card_p"]:
+            gdir = (pts[min(k + 2, N - 1)][0] - q)
+            gdir = gdir - n * gdir.dot(n)
+            if gdir.length < 1e-3:
+                gdir = UP - n * UP.dot(n)
+            gdir = (gdir.normalized() + UP * .4).normalized()
+            spin = rng.uniform(-.7, .7)
+            axis = (gdir * math.cos(spin) + n.cross(gdir) * math.sin(spin)).normalized()
+            face = (n + Vector((rng.uniform(-.35, .35), rng.uniform(-.35, .35), rng.uniform(-.1, .4)))).normalized()
+            size = (IVY["card"][0] - (IVY["card"][0] - IVY["card"][1]) * t) * rng.uniform(.8, 1.2)
+            base = q + n * rng.uniform(1.0, 3.5) - axis * size * .3
+            slot = "ivy_cluster_young" if t > .75 and rng.random() < .6 else rng.choice(("ivy_cluster_a", "ivy_cluster_b"))
+            sh = rng.uniform(.9, 1.2)
+            cluster_card(L, base, axis, face, size * rng.uniform(.8, 1.0), size, slot, (sh, sh * rng.uniform(.97, 1.04), sh * .95),
+                         fold=rng.uniform(.15, .35))
+        k += IVY["card_step"]
 
 
 def emit_stem(pts, depth):
     if len(pts) < 3:
         return
+    if IVY.get("cards"):
+        return emit_cards(pts, depth)
     b = buf("Bark", pts[0][0]); L = buf("Leaves", pts[0][0])
     N = len(pts)
     r0 = max(.35, 1.1 - depth * .25)
@@ -495,6 +581,8 @@ def surface_point(x0, y0, x1, y1, z0, z1, where):
         if h[0] is None or h[1].z < .9:
             continue
         p = h[0]
+        if not GROUND_PLANTS and p.z < SC.ground_z(p.x, p.y) + 3:   # this layer dresses buildings only
+            continue
         if where in ("ground",) and p.z > 4:
             continue
         if where == "top" and p.z < 4:
@@ -517,6 +605,8 @@ def surface_point(x0, y0, x1, y1, z0, z1, where):
 
 
 def op_scatter(o):
+    if o.get("where") == "ground" and not GROUND_PLANTS:
+        return
     x0, y0, z0, x1, y1, z1 = [c * C for c in o["box"]]
     names = list(o["plants"]); w = [o["plants"][k] for k in names]
     smin, smax = o.get("scale", [.8, 1.25])
@@ -535,6 +625,8 @@ def op_place(o):
         h = SC.drop(o["at"][0] * C, o["at"][1] * C, 20000)
         o = dict(o, at=[o["at"][0], o["at"][1], (h[0].z if h[0] is not None else 0) / C])
     p = V3(o["at"])
+    if not GROUND_PLANTS and p.z < SC.ground_z(p.x, p.y) + 3:
+        bump("place_on_ground_skipped"); return
     REFS.append({"p": o["plant"], "x": p.x, "y": p.y, "z": p.z, "r": o.get("r", 0), "s": o.get("s", 1)})
     bump(o["plant"])
 
@@ -768,7 +860,7 @@ for o in SPEC["ops"]:
 # foot (scatter), each ranked in [A, 1] by how soon the jungle would take it: wet north faces, low
 # and shaded places and a large-scale noise first. The viewer shows the refs with k < slider, so
 # slider = A is the authored look and 100% is the place completely overgrown.
-OG = dict({"on": 1, "authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1, "cover_density": 14, "top_scatter": 5, "ground_scatter": 4},
+OG = dict({"on": 1, "authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1, "cover_density": 14, "top_scatter": 5},
           **SPEC.get("overgrow", {}))
 if a.overgrow is not None:
     OG["on"] = a.overgrow
@@ -821,18 +913,8 @@ if OG["on"]:
         elif p_ == "MK_Column" and OG["wrap"]:
             cand.append((wild(x * C, y * C, 0, 0, z * C), {"op": "wrap", "at": [x, y], "z": z, "height": 1.0}))
         elif p_.startswith("MK_Riprap") and OG["scatter"]:
-            cand.append((wild(x * C, y * C, 0, 0, 0), {"op": "scatter", "box": [x - .6, y - .9, -.3, x + .6, y + .1, .5], "where": "ground", "count": 8,
+            cand.append((wild(x * C, y * C, 0, 0, 0), {"op": "scatter", "box": [x - .6, y - .9, -.3, x + .6, y + .1, .5], "where": "any", "count": 8,
                          "plants": {"PL_Fern": 3, "PL_Palmetto": 2, "PL_Shrub": 1, "PL_GrassTuft": 2, "PL_PalmYoung": .3}}))
-    if OG["scatter"] and LAYOUT:                # open ground between buildings: undergrowth over a grid
-        xs = [r_["x"] / C for r_ in LAYOUT]; ys = [r_["y"] / C for r_ in LAYOUT]
-        gx = math.floor(min(xs)) - 2
-        while gx <= max(xs) + 2:
-            gy = math.floor(min(ys)) - 2
-            while gy <= max(ys) + 2:
-                cand.append((wild(gx * C, gy * C, 0, 0, 0) + .1, {"op": "scatter", "box": [gx - .5, gy - .5, -.5, gx + .5, gy + .5, .6], "where": "ground", "count": OG["ground_scatter"],
-                             "plants": {"PL_Fern": 4, "PL_GrassTuft": 4, "PL_Palmetto": 2, "PL_Shrub": 1.5, "PL_PalmYoung": .4}}))
-                gy += 1
-            gx += 1
     cand.sort(key=lambda t: t[0])
     for i, (_, o) in enumerate(cand):
         k0 = len(REFS)

@@ -26,10 +26,10 @@ Outputs:
 | `PL_Palmetto` | fan palm clump ~110 u | 0.4k |
 | `PL_PalmYoung` | young feather palm 1.5–2.5 m | 0.4k |
 | `PL_Shrub` | broadleaf shrub ~1.5 m | 0.6k |
-| `PL_IvyDrape_{XS,S,M,L}{A,B}` | ivy curtain over a ledge: 8 strands on 128 u of edge, falls ~70 / 150 / 235 / 330 u | 2.5–20k |
-| `PL_IvyClimb_{1,2,3}{A,B}` | ivy climbing a wall face from its foot, 1 / 1.6 / 2.4 cells high, 256 u wide | 7–44k |
-| `PL_IvyWrap_{1,2}{A,B}` | vine spiralling up a column, .8 / 1 cell | 0.6–2.7k |
-| `PL_IvyCover_{A,B,C}` | creeping patch on a terrace top, ~1.5 cells across | 8–10k |
+| `PL_IvyDrape_{XS,S,M,L}{A,B}` | ivy curtain over a ledge: 8 strands on 128 u of edge, falls ~70 / 150 / 235 / 330 u | 0.4–4.2k |
+| `PL_IvyClimb_{1,2,3}{A,B}` | ivy climbing a wall face from its foot, 1 / 1.6 / 2.4 cells high, 256 u wide | 0.8–6.3k |
+| `PL_IvyWrap_{1,2}{A,B}` | vine spiralling up a column, .8 / 1 cell | 0.2–0.6k |
+| `PL_IvyCover_{A,B,C}` | creeping patch on a terrace top, ~1.5 cells across | 1.8–1.9k |
 
 Actual counts are in `plants.json`.
 
@@ -42,8 +42,17 @@ this kit's own modules:
 - a top of `MK_Platform_T`.
 
 The variants are grown once on the template by the same stem grower used for hero ivy. Stems
-creep, branch, turn onto faces, wrap convex edges and hang free with sway, and leaves get the
-atlas' mature, young and dead slots. Each piece is saved with its origin at a measured
+creep, branch, turn onto faces, wrap convex edges and hang free with sway. Leaves are built the
+way Skyrim builds foliage, not one by one:
+- along attached stretches, a **sprig card** every ~18 u: a folded quad (4 tris) carrying an
+  atlas slot painted with a whole sprig of ~25 overlapping leaves on a stem (`ivy_cluster_a`,
+  `_b`, `_young` near the tips), tilted off the wall and spun around the growth direction;
+- down hanging stretches, a **strand ribbon**: one square strand card (`ivy_strand_a`, `_b`:
+  a stem with alternating drooping leaves, continuous top and bottom) every ~28 u, twisting
+  slowly so curtains are not flat;
+- bark tubes (3 sides) only on main runs; side branches are hidden under their cards.
+The presets live in `IVY` (`card`, `card_step`, `card_p`, `strand_w`). Expect ~20x fewer
+triangles than modelled leaves for the same coverage. Each piece is saved with its origin at a measured
 **anchor**: the ledge edge at top height, the wall foot, the column axis foot, or the top
 surface. Because kit modules share dimensions, a piece fits every ledge, wall or column of the
 kit. A new kit with different module sizes needs its own templates: add them in
@@ -90,8 +99,8 @@ Then dress:
 2. **Climbs** up shaded faces from the ground, and from terrace levels against higher walls.
 3. **Wraps** on a few columns, not all.
 4. **Covers** on neglected tops, finished with drapes on their edges.
-5. **Scatter** at wall feet everywhere (this ties buildings to the ground), plus ground plants
-   in the jungle margin.
+5. **Scatter** ferns and tufts into terrace tops, roofs and riprap. Nothing on the terrain:
+   ground cover is the landscape's job (spec `"ground_plants": 1` allows it if ever needed).
 6. **Single plants** at gates, stair heads and focal points.
 
 Review with renders against the reference and close up:
@@ -105,21 +114,19 @@ at the top of the spec (or `--amount all=1.2,drape=.5` on `plants.py` / `build.p
 authored op's density: 0 none, 1 as authored. For drapes it also scales curtain length (more =
 hangs lower) and, below 1, drops whole curtains.
 
-**Overgrowth.** After the authored ops, an overgrowth pass makes the place completely overgrown
-at 100%: dense covers (`cover_density` 14) plus `top_scatter` plants on every terrace top and
-roof, long drapes on every exposed ledge with room below, eight-stem climbers up every wall and
-every terrace face (rooted on the tier below), wraps on columns, and undergrowth at wall feet,
-at riprap and over a one-cell grid of the open ground (`ground_scatter` per cell). On
-jungle_city that is ~11k refs at 100% against ~400 authored. Triangles: ~1M authored, ~60M at
-100% (most of it the tall climbers), so 100% is the look of a fully lost city for screenshots
-and planning; for the game export at a lower amount (`assemble.py --plants=0.4` is ~19M, 0.5
-~30M) or rely on the plants' far LODs. Each candidate is scored for wildness (large-scale
-noise, the wet side, height) and ranked. Every ref carries a rank `k`: authored refs in [0,
-`authored_at`), and overgrowth refs above, wildest first. The spec's `"overgrow": {"on": 1,
-"authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1, "scatter": 1,
-"cover_density": 14, "top_scatter": 5, "ground_scatter": 4}` sets it (`--overgrow 0` turns it
-off). The viewer's Plants slider shows the refs with `k` below its value, starting at
-`authored_at`. `assemble.py --plants=0.6` exports the same set.
+**Overgrowth.** After the authored ops, an overgrowth pass makes the buildings completely
+overgrown at 100%: dense covers (`cover_density` 14) plus `top_scatter` ferns and tufts on
+every terrace top and roof, long drapes on every exposed ledge with room below, eight-stem
+climbers up every wall and every terrace face (rooted on the tier below), wraps on columns, and
+plants rooted in riprap. Nothing is placed on the terrain. Each candidate is scored for
+wildness (large-scale noise, the wet side, height) and ranked. Every ref carries a rank `k`:
+authored refs in [0, `authored_at`), and overgrowth refs above, wildest first. On jungle_city
+that is ~230 authored refs (0.2M triangles) and ~7.7k at 100% (~10M triangles summed over the
+whole city; the game only draws what is in view in the loaded cells, so 100% is shippable). The
+spec's `"overgrow": {"on": 1, "authored_at": .3, "drape": 1, "climb": 1, "cover": 1, "wrap": 1,
+"scatter": 1, "cover_density": 14, "top_scatter": 5}` sets it (`--overgrow 0` turns it off).
+The viewer's Plants slider shows the refs with `k` below its value, starting at `authored_at`.
+`assemble.py --plants=0.6` exports the same set.
 
 Plant counts are cheap because of instancing. Alpha overdraw is the cost, so avoid dense leaf
 stacks in front of the camera's usual path.
