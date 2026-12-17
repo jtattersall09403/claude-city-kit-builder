@@ -330,9 +330,12 @@ and specular lives in the normal map's alpha. What costs frame time, roughly in 
 python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.5] [--max 4096]
 ```
 
-- **Mesh:** the piece's block-out (`<kit>/lod/<P>_LOD.glb`: the same parts, unsculpted) welded,
-  its flat runs merged, collapse-decimated to `GAME_TRIS` (about 4 200 for a wall, 5 600 for a
-  doorway, 10 000 to 12 000 for the serpent statues). The block-out, not the sculpt: a noisy surface
+- **Mesh:** the piece's block-out (`<kit>/lod/<P>_LOD.glb`: the same parts, unsculpted) welded and
+  its flat runs merged, brought to `GAME_TRIS` (about 4 200 for a wall, 5 600 for a doorway,
+  10 000 to 12 000 for the serpent statues): collapsed if it is over, its longest edges split if
+  it is under. Then every vertex is laid onto the sculpt, so the outline has the sculpt's rolled,
+  wandering arrises at the scale of the triangles; vertices on a seam plane stay on it, so
+  neighbours still meet. The block-out, not the sculpt, is the starting point: a noisy surface
   gives a decimator nothing to keep. One material, so one draw call per placed piece.
 - **Maps:** one UV set (each face projected along its main axis, runs packed), and the smallest
   square map from 512 to `--max` that reaches `--density` texels per unit (4.5 = about 3 per cm;

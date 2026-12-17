@@ -11,7 +11,8 @@ per piece means one draw call per placed piece.
 
 For each <kit>/<P>.glb (the sculpt, up to kitlib.TRI_BUDGET triangles) it writes
   <kit>/game/<P>.glb            the game mesh: the piece's unsculpted block-out (<kit>/lod/<P>_LOD.glb)
-                                welded, flat runs merged, collapse-decimated to GAME_TRIS triangles;
+                                welded, flat runs merged, brought to GAME_TRIS triangles (collapsed
+                                if over, subdivided evenly if under) and laid onto the sculpt;
                                 smooth-shaded with hard edges over 60 degrees; one UV set (each face
                                 projected along its main axis, runs packed) and one material named <P>
   <kit>/game/tex/<P>.png        albedo, sRGB: the materials' textures as the sculpt carries them,
@@ -136,6 +137,35 @@ def bake_one(a):
         d = L.modifiers.new("D", "DECIMATE")    # seam-plane rims stay put without pinning
         d.decimate_type = "COLLAPSE"; d.ratio = want / n_src; d.use_collapse_triangulate = True
         bpy.context.view_layer.objects.active = L
+        bpy.ops.object.modifier_apply(modifier="D")
+    # the block-out's outline is machine-straight. Spend what is left of the budget evenly over its
+    # surface, then put every vertex on the sculpt: the game mesh takes the sculpt's rolled, wandering
+    # arrises and uneven faces at the scale of its triangles (the normal map carries the rest).
+    # Vertices on a seam plane stay on it, so neighbours still meet.
+    bm = bmesh.new(); bm.from_mesh(L.data)
+    area0 = sum(f.calc_area() for f in bm.faces)
+    lmax = math.sqrt(4 * area0 / (want * math.sqrt(3))) * 1.15     # edge of an even triangle at the budget
+    for _ in range(14):                     # longest edges first, until the budget is spent
+        if len(bm.faces) >= want:
+            break
+        long = sorted((e for e in bm.edges if e.calc_length() > lmax), key=lambda e: -e.calc_length())
+        long = long[:max(1, (want - len(bm.faces)) // 2)]
+        if not long:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=False)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    bm.to_mesh(L.data); bm.free()
+    on_seam = [(v.index, int(ax), val) for v in L.data.vertices for ax, val in seams
+               if abs(v.co[int(ax)] - val) < .05]
+    sw = L.modifiers.new("S", "SHRINKWRAP"); sw.target = H; sw.wrap_method = "NEAREST_SURFACEPOINT"
+    bpy.context.view_layer.objects.active = L
+    bpy.ops.object.modifier_apply(modifier="S")
+    for i, ax, val in on_seam:
+        L.data.vertices[i].co[ax] = val
+    n_now = sum(len(p.vertices) - 2 for p in L.data.polygons)
+    if n_now > want * 1.1:
+        d = L.modifiers.new("D", "DECIMATE"); d.decimate_type = "COLLAPSE"
+        d.ratio = want / n_now; d.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier="D")
     bm = bmesh.new(); bm.from_mesh(L.data)
     bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges)
