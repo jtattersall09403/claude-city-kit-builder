@@ -139,7 +139,7 @@ def bake_one(a):
         bpy.context.view_layer.objects.active = L
         bpy.ops.object.modifier_apply(modifier="D")
     # the block-out's outline is machine-straight. Spend what is left of the budget evenly over its
-    # surface, then put every vertex on the sculpt: the game mesh takes the sculpt's rolled, wandering
+    # surface, then move every vertex onto the sculpt: the game mesh takes the sculpt's rolled, wandering
     # arrises and uneven faces at the scale of its triangles (the normal map carries the rest).
     # Vertices on a seam plane stay on it, so neighbours still meet.
     bm = bmesh.new(); bm.from_mesh(L.data)
@@ -157,7 +157,10 @@ def bake_one(a):
     bm.to_mesh(L.data); bm.free()
     on_seam = [(v.index, int(ax), val) for v in L.data.vertices for ax, val in seams
                if abs(v.co[int(ax)] - val) < .05]
-    sw = L.modifiers.new("S", "SHRINKWRAP"); sw.target = H; sw.wrap_method = "NEAREST_SURFACEPOINT"
+    # along each vertex's own normal, both ways, a few units at most: the nearest point would pull a
+    # vertex in a concave corner (a niche, a jamb) onto the wrong face
+    sw = L.modifiers.new("S", "SHRINKWRAP"); sw.target = H; sw.wrap_method = "PROJECT"
+    sw.use_negative_direction = True; sw.use_positive_direction = True; sw.project_limit = 6.0
     bpy.context.view_layer.objects.active = L
     bpy.ops.object.modifier_apply(modifier="S")
     for i, ax, val in on_seam:

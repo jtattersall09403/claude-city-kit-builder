@@ -1726,6 +1726,9 @@ def finish(b, name, mats, bevel=0, weather=None, seed=0, lod=False, joints=None)
         _join(base, objs[1:])                  # free-form parts (boulders) are joined, not fused
     cleanup(base)
     SEAMS[:] = [tuple(s_) for s_ in (weather or {}).get("seams", ())]
+    if lod and b.cutters:                     # the block-out keeps the cuts that shape the piece (niches),
+        apply_boolean(base, [hull_object(pts, "cutter", mats, mat) for pts, mat in b.cutters], "DIFFERENCE")
+        cleanup(base)                         # so the game mesh baked from it has them too
     if not lod:
         w = weather or {}
         rng = random.Random(w.get("seed", seed))
