@@ -45,7 +45,7 @@ is the machine-readable description (snap rules, anchors, collision, materials).
 ## Files to take
 
 The meshes and textures are generated, not committed. Make them once, from
-`skill/temple-interior-kit`, with Blender's Python module (`bpy`) available (BUILDTIME, one job at
+`skill/temple-interior-kit`, with Blender's Python module (`bpy`) available (about 35 minutes for the sculpts and 100 for the bake on 4 cores, one job at
 a time: each holds a whole sculpt in memory):
 
 ```bash
@@ -105,9 +105,12 @@ bays equal to the exterior's), and every NIF is read back by the writer against 
    flags `0x82400301` / `0x8001`) and the vertex descriptor `0x0001B00000650407` (position, uv,
    normal, tangent; no vertex colours). Each NIF has one shape.
 2. **Run the sealed-room test** above on this build; it was not run on it here.
-3. **Frame time.** BUDGETLINE Add room bounds and portals from the `room_bound` and `portal`
+3. **Frame time.** Each piece is one shape (one draw call) of 1,800–12,000 triangles. A house is 11–76
+   pieces (40k–285k triangles); the Xanmeer is 480 pieces, 1.8M triangles and 480 draws, so it is the
+   one to profile. Add room bounds and portals from the `room_bound` and `portal`
    markers; that is the larger saving in a cell of many rooms. Texture memory is the other cost:
-   the maps are not streamed, so a cell holds every pair it uses (TEXMEM).
+   the maps are not streamed, so a cell holds every pair it uses (BC1 albedo plus BC3 normal: about 30 MB per 4K pair, 8 MB per 2K; a house holds 130–330 MB,
+   the Xanmeer about 400 MB). If that is too much, rerun `make_game.py --max 2048`, which quarters it.
 4. **Register the bases, then run `draft add` and the plugin build.** Not run: it needs your
    source bundles. No STAT, DOOR, CELL or navmesh was written here; your build makes them.
 5. **Header cell.** A room made new copies a source cell's header (`room.cut {"empty": true}`).

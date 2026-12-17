@@ -350,7 +350,9 @@ python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.
   baked against.
 
 A wall comes out at about 4 000 triangles and one draw call where its sculpt is 100 000 triangles
-in five materials; a large cell of 500 placed pieces is about 2 million triangles in 500 draws.
+in five materials. A house of 11 to 76 pieces is 40 000 to 285 000 triangles and holds 130 to
+330 MB of maps; the Xanmeer, 480 pieces, is 1.8 million triangles in 480 draws and about 400 MB.
+If the maps prove too much, `--max 2048` quarters them.
 
 ## Checking a piece
 
@@ -418,8 +420,8 @@ python3 tools/make_nif.py
 python3 tools/make_manifest.py assets/kit
 ```
 
-A full build of the sculpts takes about BUILDMIN minutes and the bake about BAKEMIN; `--only` redoes a
-few. Both load a whole sculpt into memory: run one at a time. The meshes, NIFs,
+A full build of the sculpts takes about 35 minutes and the bake about 100 on 4 cores; `--only` redoes
+a few. Both load a whole sculpt into memory: run one at a time. The meshes, NIFs,
 texture PNGs and DDS are not in git (`.gitignore`): a fresh checkout runs these steps before
 `make_viewer.py` or the copy into Skyrim. The kit's JSON descriptions are tracked. `make_nif.py` writes
 the NIFs without a NIF library and reads each one back to check it against the format

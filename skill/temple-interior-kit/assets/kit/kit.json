@@ -22,15 +22,14 @@
  "rotation": "degrees about Z, counter-clockwise seen from above (CSV also gives Skyrim's clockwise value)",
  "anchor_facing": "degrees CCW from the piece's local +Y; null = no direction",
  "exterior_match": "a room of w x d cells is the inside of an exterior building of w x d cells: interior wall faces sit 32u inside the grid line, exactly where the exterior MK_Wall's back is, so the clear floor is (256w - 64) x (256d - 64)",
- "paint_variants": "pieces whose materials include Paint or IntCarved also ship as <piece>__faded and <piece>__ghost NIFs",
- "materials": [
+ "game_mesh": "each piece is one shape (one draw call) of a few thousand triangles with its own albedo and normal map (specular in the normal's alpha), baked from the detailed sculpt",
+ "paint_variants": "pieces whose sculpt includes Paint or IntCarved also ship as <piece>__faded and <piece>__ghost NIFs: the same mesh on a faded albedo",
+ "sculpt_materials": [
   {
    "slot": 0,
    "name": "Masonry",
    "png": "masonry.png",
    "png_normal": "masonry_n.png",
-   "dds": "textures/mki/mki_masonry.dds",
-   "dds_normal": "textures/mki/mki_masonry_n.dds",
    "use": "ashlar courses, piers, steps"
   },
   {
@@ -38,8 +37,6 @@
    "name": "Paving",
    "png": "paving.png",
    "png_normal": "paving_n.png",
-   "dds": "textures/mki/mki_paving.dds",
-   "dds_normal": "textures/mki/mki_paving_n.dds",
    "use": "floor flags, treads, coping"
   },
   {
@@ -47,8 +44,6 @@
    "name": "Trim",
    "png": "trim.png",
    "png_normal": "trim_n.png",
-   "dds": "textures/mki/mki_trim.dds",
-   "dds_normal": "textures/mki/mki_trim_n.dds",
    "use": "door stops and small trims"
   },
   {
@@ -56,8 +51,6 @@
    "name": "Accent",
    "png": "accent.png",
    "png_normal": "accent_n.png",
-   "dds": "textures/mki/mki_accent.dds",
-   "dds_normal": "textures/mki/mki_accent_n.dds",
    "use": "fitted accent panels"
   },
   {
@@ -65,8 +58,6 @@
    "name": "RoofCap",
    "png": "roofcap.png",
    "png_normal": "roofcap_n.png",
-   "dds": "textures/mki/mki_roofcap.dds",
-   "dds_normal": "textures/mki/mki_roofcap_n.dds",
    "use": "(exterior set; unused inside)"
   },
   {
@@ -74,17 +65,13 @@
    "name": "Wood",
    "png": "wood.png",
    "png_normal": "wood_n.png",
-   "dds": "textures/mki/mki_wood.dds",
-   "dds_normal": "textures/mki/mki_wood_n.dds",
-   "use": "joists, wainscot, plates, door planks; grain along each member"
+   "use": "long grain of joists, posts, plates, wainscot, door planks; along each member"
   },
   {
    "slot": 6,
    "name": "Monolith",
    "png": "monolith.png",
    "png_normal": "monolith_n.png",
-   "dds": "textures/mki/mki_monolith.dds",
-   "dds_normal": "textures/mki/mki_monolith_n.dds",
    "use": "single dressed stones: jambs, lintels, capitals, girders, shafts"
   },
   {
@@ -92,8 +79,6 @@
    "name": "Mortar",
    "png": "mortar.png",
    "png_normal": "mortar_n.png",
-   "dds": "textures/mki/mki_mortar.dds",
-   "dds_normal": "textures/mki/mki_mortar_n.dds",
    "use": "joint packing inside the carved joints"
   },
   {
@@ -101,8 +86,6 @@
    "name": "Carved",
    "png": "carved.png",
    "png_normal": "carved_n.png",
-   "dds": "textures/mki/mki_carved.dds",
-   "dds_normal": "textures/mki/mki_carved_n.dds",
    "use": "the exterior carved atlas (door, jamb, lintel, boss, tympanum, warden pier)"
   },
   {
@@ -110,8 +93,6 @@
    "name": "Rubble",
    "png": "rubble.png",
    "png_normal": "rubble_n.png",
-   "dds": "textures/mki/mki_rubble.dds",
-   "dds_normal": "textures/mki/mki_rubble_n.dds",
    "use": "(exterior set; unused inside)"
   },
   {
@@ -119,8 +100,6 @@
    "name": "Plaster",
    "png": "plaster.png",
    "png_normal": "plaster_n.png",
-   "dds": "textures/mki/mki_plaster.dds",
-   "dds_normal": "textures/mki/mki_plaster_n.dds",
    "use": "lime plaster and limewash"
   },
   {
@@ -128,8 +107,6 @@
    "name": "Paint",
    "png": "paint.png",
    "png_normal": "paint_n.png",
-   "dds": "textures/mki/mki_paint.dds",
-   "dds_normal": "textures/mki/mki_paint_n.dds",
    "use": "painted bands; fade variants paint_faded, paint_ghost"
   },
   {
@@ -137,8 +114,6 @@
    "name": "IntCarved",
    "png": "icarved.png",
    "png_normal": "icarved_n.png",
-   "dds": "textures/mki/mki_icarved.dds",
-   "dds_normal": "textures/mki/mki_icarved_n.dds",
    "use": "the interior carved atlas (glyphs, roots, eggs, scales, Hist roundel, stele); fade variants icarved_faded, icarved_ghost"
   },
   {
@@ -146,9 +121,14 @@
    "name": "Scales",
    "png": "scales.png",
    "png_normal": "scales_n.png",
-   "dds": "textures/mki/mki_scales.dds",
-   "dds_normal": "textures/mki/mki_scales_n.dds",
    "use": "serpent skin on the serpent statues"
+  },
+  {
+   "slot": 14,
+   "name": "WoodEnd",
+   "png": "woodend.png",
+   "png_normal": "woodend_n.png",
+   "use": "end grain: the sawn or axed ends of timber members (heart at the tile centre)"
   }
  ],
  "pieces": {
@@ -159,19 +139,43 @@
     45.0,
     334.0
    ],
-   "tris": 72664,
-   "tris_lod": 76,
+   "game": {
+    "nif": "meshes/mki/mki_wall.nif",
+    "tris": 4200,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_wall.dds",
+     "textures/mki/mki_wall_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 7.66,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_wall__faded.nif",
+      "albedo": "textures/mki/mki_wall__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_wall__ghost.nif",
+      "albedo": "textures/mki/mki_wall__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_wall.nif",
+    "game_mesh": "game/MKI_Wall.glb",
+    "game_textures": [
+     "game/tex/MKI_Wall.png",
+     "game/tex/MKI_Wall_n.png"
+    ],
+    "sculpt": [
      "MKI_Wall.glb",
      "MKI_Wall.fbx",
      "MKI_Wall.obj"
     ],
-    "lod": "lod/MKI_Wall_LOD.glb",
+    "sculpt_tris": 72664,
+    "blockout": "lod/MKI_Wall_LOD.glb",
     "collision_mesh": "col/MKI_Wall_COL.glb"
    },
-   "nif": "meshes/mki/mki_wall.nif",
-   "nif_file": "nif/mki_wall.nif",
    "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
    "anchors": [
     {
@@ -214,19 +218,43 @@
     45.4,
     334.0
    ],
-   "tris": 93275,
-   "tris_lod": 278,
+   "game": {
+    "nif": "meshes/mki/mki_walldoor.nif",
+    "tris": 5598,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoor.dds",
+     "textures/mki/mki_walldoor_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.59,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoor__faded.nif",
+      "albedo": "textures/mki/mki_walldoor__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoor__ghost.nif",
+      "albedo": "textures/mki/mki_walldoor__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoor.nif",
+    "game_mesh": "game/MKI_WallDoor.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoor.png",
+     "game/tex/MKI_WallDoor_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoor.glb",
      "MKI_WallDoor.fbx",
      "MKI_WallDoor.obj"
     ],
-    "lod": "lod/MKI_WallDoor_LOD.glb",
+    "sculpt_tris": 102779,
+    "blockout": "lod/MKI_WallDoor_LOD.glb",
     "collision_mesh": "col/MKI_WallDoor_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoor.nif",
-   "nif_file": "nif/mki_walldoor.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -295,19 +323,43 @@
     47.3,
     334.0
    ],
-   "tris": 85725,
-   "tris_lod": 302,
+   "game": {
+    "nif": "meshes/mki/mki_walldoor_carved.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoor_carved.dds",
+     "textures/mki/mki_walldoor_carved_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.7,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoor_carved__faded.nif",
+      "albedo": "textures/mki/mki_walldoor_carved__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoor_carved__ghost.nif",
+      "albedo": "textures/mki/mki_walldoor_carved__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoor_carved.nif",
+    "game_mesh": "game/MKI_WallDoor_Carved.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoor_Carved.png",
+     "game/tex/MKI_WallDoor_Carved_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoor_Carved.glb",
      "MKI_WallDoor_Carved.fbx",
      "MKI_WallDoor_Carved.obj"
     ],
-    "lod": "lod/MKI_WallDoor_Carved_LOD.glb",
+    "sculpt_tris": 114953,
+    "blockout": "lod/MKI_WallDoor_Carved_LOD.glb",
     "collision_mesh": "col/MKI_WallDoor_Carved_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoor_carved.nif",
-   "nif_file": "nif/mki_walldoor_carved.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -377,19 +429,43 @@
     44.3,
     334.0
    ],
-   "tris": 91092,
-   "tris_lod": 330,
+   "game": {
+    "nif": "meshes/mki/mki_walldoor_corbel.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoor_corbel.dds",
+     "textures/mki/mki_walldoor_corbel_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.69,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoor_corbel__faded.nif",
+      "albedo": "textures/mki/mki_walldoor_corbel__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoor_corbel__ghost.nif",
+      "albedo": "textures/mki/mki_walldoor_corbel__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoor_corbel.nif",
+    "game_mesh": "game/MKI_WallDoor_Corbel.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoor_Corbel.png",
+     "game/tex/MKI_WallDoor_Corbel_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoor_Corbel.glb",
      "MKI_WallDoor_Corbel.fbx",
      "MKI_WallDoor_Corbel.obj"
     ],
-    "lod": "lod/MKI_WallDoor_Corbel_LOD.glb",
+    "sculpt_tris": 102634,
+    "blockout": "lod/MKI_WallDoor_Corbel_LOD.glb",
     "collision_mesh": "col/MKI_WallDoor_Corbel_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoor_corbel.nif",
-   "nif_file": "nif/mki_walldoor_corbel.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -459,19 +535,34 @@
     44.9,
     334.0
    ],
-   "tris": 85434,
-   "tris_lod": 64,
+   "game": {
+    "nif": "meshes/mki/mki_wallplain.nif",
+    "tris": 4200,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_wallplain.dds",
+     "textures/mki/mki_wallplain_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 7.82,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_wallplain.nif",
+    "game_mesh": "game/MKI_WallPlain.glb",
+    "game_textures": [
+     "game/tex/MKI_WallPlain.png",
+     "game/tex/MKI_WallPlain_n.png"
+    ],
+    "sculpt": [
      "MKI_WallPlain.glb",
      "MKI_WallPlain.fbx",
      "MKI_WallPlain.obj"
     ],
-    "lod": "lod/MKI_WallPlain_LOD.glb",
+    "sculpt_tris": 85434,
+    "blockout": "lod/MKI_WallPlain_LOD.glb",
     "collision_mesh": "col/MKI_WallPlain_COL.glb"
    },
-   "nif": "meshes/mki/mki_wallplain.nif",
-   "nif_file": "nif/mki_wallplain.nif",
    "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
    "anchors": [
     {
@@ -512,19 +603,34 @@
     44.1,
     334.0
    ],
-   "tris": 98736,
-   "tris_lod": 234,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorplain.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorplain.dds",
+     "textures/mki/mki_walldoorplain_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.71,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorplain.nif",
+    "game_mesh": "game/MKI_WallDoorPlain.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorPlain.png",
+     "game/tex/MKI_WallDoorPlain_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorPlain.glb",
      "MKI_WallDoorPlain.fbx",
      "MKI_WallDoorPlain.obj"
     ],
-    "lod": "lod/MKI_WallDoorPlain_LOD.glb",
+    "sculpt_tris": 98738,
+    "blockout": "lod/MKI_WallDoorPlain_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorPlain_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorplain.nif",
-   "nif_file": "nif/mki_walldoorplain.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -592,19 +698,34 @@
     46.9,
     334.0
    ],
-   "tris": 91729,
-   "tris_lod": 258,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorplain_carved.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorplain_carved.dds",
+     "textures/mki/mki_walldoorplain_carved_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.82,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorplain_carved.nif",
+    "game_mesh": "game/MKI_WallDoorPlain_Carved.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorPlain_Carved.png",
+     "game/tex/MKI_WallDoorPlain_Carved_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorPlain_Carved.glb",
      "MKI_WallDoorPlain_Carved.fbx",
      "MKI_WallDoorPlain_Carved.obj"
     ],
-    "lod": "lod/MKI_WallDoorPlain_Carved_LOD.glb",
+    "sculpt_tris": 108969,
+    "blockout": "lod/MKI_WallDoorPlain_Carved_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorPlain_Carved_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorplain_carved.nif",
-   "nif_file": "nif/mki_walldoorplain_carved.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -673,19 +794,34 @@
     45.5,
     334.0
    ],
-   "tris": 96339,
-   "tris_lod": 286,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorplain_corbel.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorplain_corbel.dds",
+     "textures/mki/mki_walldoorplain_corbel_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.71,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorplain_corbel.nif",
+    "game_mesh": "game/MKI_WallDoorPlain_Corbel.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorPlain_Corbel.png",
+     "game/tex/MKI_WallDoorPlain_Corbel_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorPlain_Corbel.glb",
      "MKI_WallDoorPlain_Corbel.fbx",
      "MKI_WallDoorPlain_Corbel.obj"
     ],
-    "lod": "lod/MKI_WallDoorPlain_Corbel_LOD.glb",
+    "sculpt_tris": 98084,
+    "blockout": "lod/MKI_WallDoorPlain_Corbel_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorPlain_Corbel_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorplain_corbel.nif",
-   "nif_file": "nif/mki_walldoorplain_corbel.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -750,23 +886,47 @@
   "MKI_WallStucco": {
    "desc": "Inner wall skin 256 x 32, style 'stucco': limewashed: lime plaster over the stone, painted dado and frieze (Hist leaves and eggs on a root cord between ochre fillets; fresh, faded or ghost), timber wall plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
    "dims_units": [
-    256.0,
-    45.2,
+    256.1,
+    45.7,
     334.0
    ],
-   "tris": 57488,
-   "tris_lod": 84,
+   "game": {
+    "nif": "meshes/mki/mki_wallstucco.nif",
+    "tris": 4201,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_wallstucco.dds",
+     "textures/mki/mki_wallstucco_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 7.83,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_wallstucco__faded.nif",
+      "albedo": "textures/mki/mki_wallstucco__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_wallstucco__ghost.nif",
+      "albedo": "textures/mki/mki_wallstucco__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_wallstucco.nif",
+    "game_mesh": "game/MKI_WallStucco.glb",
+    "game_textures": [
+     "game/tex/MKI_WallStucco.png",
+     "game/tex/MKI_WallStucco_n.png"
+    ],
+    "sculpt": [
      "MKI_WallStucco.glb",
      "MKI_WallStucco.fbx",
      "MKI_WallStucco.obj"
     ],
-    "lod": "lod/MKI_WallStucco_LOD.glb",
+    "sculpt_tris": 68997,
+    "blockout": "lod/MKI_WallStucco_LOD.glb",
     "collision_mesh": "col/MKI_WallStucco_COL.glb"
    },
-   "nif": "meshes/mki/mki_wallstucco.nif",
-   "nif_file": "nif/mki_wallstucco.nif",
    "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
    "anchors": [
     {
@@ -785,7 +945,8 @@
     "Paint",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -807,22 +968,46 @@
    "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'stucco', frame plain (monolithic jambs, one dressed lintel stone) - the room side of the matching exterior MK_WallDoor. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
    "dims_units": [
     256.0,
-    45.1,
+    45.7,
     334.0
    ],
-   "tris": 98514,
-   "tris_lod": 278,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorstucco.nif",
+    "tris": 5601,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorstucco.dds",
+     "textures/mki/mki_walldoorstucco_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.36,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoorstucco__faded.nif",
+      "albedo": "textures/mki/mki_walldoorstucco__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoorstucco__ghost.nif",
+      "albedo": "textures/mki/mki_walldoorstucco__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorstucco.nif",
+    "game_mesh": "game/MKI_WallDoorStucco.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorStucco.png",
+     "game/tex/MKI_WallDoorStucco_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorStucco.glb",
      "MKI_WallDoorStucco.fbx",
      "MKI_WallDoorStucco.obj"
     ],
-    "lod": "lod/MKI_WallDoorStucco_LOD.glb",
+    "sculpt_tris": 130364,
+    "blockout": "lod/MKI_WallDoorStucco_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorStucco_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorstucco.nif",
-   "nif_file": "nif/mki_walldoorstucco.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -842,7 +1027,8 @@
     "Paint",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -890,22 +1076,46 @@
    "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'stucco', frame carved (carved jambs, deep carved lintel, mask boss) - the room side of the matching exterior MK_WallDoor_Carved. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
    "dims_units": [
     256.0,
-    47.3,
+    48.1,
     334.0
    ],
-   "tris": 100000,
-   "tris_lod": 306,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorstucco_carved.nif",
+    "tris": 5601,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorstucco_carved.dds",
+     "textures/mki/mki_walldoorstucco_carved_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.74,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoorstucco_carved__faded.nif",
+      "albedo": "textures/mki/mki_walldoorstucco_carved__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoorstucco_carved__ghost.nif",
+      "albedo": "textures/mki/mki_walldoorstucco_carved__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorstucco_carved.nif",
+    "game_mesh": "game/MKI_WallDoorStucco_Carved.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorStucco_Carved.png",
+     "game/tex/MKI_WallDoorStucco_Carved_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorStucco_Carved.glb",
      "MKI_WallDoorStucco_Carved.fbx",
      "MKI_WallDoorStucco_Carved.obj"
     ],
-    "lod": "lod/MKI_WallDoorStucco_Carved_LOD.glb",
+    "sculpt_tris": 121761,
+    "blockout": "lod/MKI_WallDoorStucco_Carved_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorStucco_Carved_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorstucco_carved.nif",
-   "nif_file": "nif/mki_walldoorstucco_carved.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -926,7 +1136,8 @@
     "Paint",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -974,22 +1185,46 @@
    "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'stucco', frame corbel (stepped corbel head over a carved tympanum) - the room side of the matching exterior MK_WallDoor_Corbel. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
    "dims_units": [
     256.0,
-    44.8,
+    45.3,
     334.0
    ],
-   "tris": 100000,
-   "tris_lod": 326,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorstucco_corbel.nif",
+    "tris": 5601,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorstucco_corbel.dds",
+     "textures/mki/mki_walldoorstucco_corbel_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.76,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoorstucco_corbel__faded.nif",
+      "albedo": "textures/mki/mki_walldoorstucco_corbel__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoorstucco_corbel__ghost.nif",
+      "albedo": "textures/mki/mki_walldoorstucco_corbel__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorstucco_corbel.nif",
+    "game_mesh": "game/MKI_WallDoorStucco_Corbel.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorStucco_Corbel.png",
+     "game/tex/MKI_WallDoorStucco_Corbel_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorStucco_Corbel.glb",
      "MKI_WallDoorStucco_Corbel.fbx",
      "MKI_WallDoorStucco_Corbel.obj"
     ],
-    "lod": "lod/MKI_WallDoorStucco_Corbel_LOD.glb",
+    "sculpt_tris": 111564,
+    "blockout": "lod/MKI_WallDoorStucco_Corbel_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorStucco_Corbel_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorstucco_corbel.nif",
-   "nif_file": "nif/mki_walldoorstucco_corbel.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -1010,7 +1245,8 @@
     "Paint",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -1057,23 +1293,38 @@
   "MKI_WallTimber": {
    "desc": "Inner wall skin 256 x 32, style 'timber': panelled: adzed plank wainscot with skirting and rail, posts, lime plaster above, timber plate. Face looks +Y; same position and rotation as the exterior wall it backs.",
    "dims_units": [
-    256.3,
-    45.5,
+    256.4,
+    46.4,
     334.0
    ],
-   "tris": 75834,
-   "tris_lod": 268,
+   "game": {
+    "nif": "meshes/mki/mki_walltimber.nif",
+    "tris": 4201,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walltimber.dds",
+     "textures/mki/mki_walltimber_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.96,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walltimber.nif",
+    "game_mesh": "game/MKI_WallTimber.glb",
+    "game_textures": [
+     "game/tex/MKI_WallTimber.png",
+     "game/tex/MKI_WallTimber_n.png"
+    ],
+    "sculpt": [
      "MKI_WallTimber.glb",
      "MKI_WallTimber.fbx",
      "MKI_WallTimber.obj"
     ],
-    "lod": "lod/MKI_WallTimber_LOD.glb",
+    "sculpt_tris": 105693,
+    "blockout": "lod/MKI_WallTimber_LOD.glb",
     "collision_mesh": "col/MKI_WallTimber_COL.glb"
    },
-   "nif": "meshes/mki/mki_walltimber.nif",
-   "nif_file": "nif/mki_walltimber.nif",
    "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
    "anchors": [
     {
@@ -1091,7 +1342,8 @@
     "Mortar",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -1112,23 +1364,38 @@
   "MKI_WallDoorTimber": {
    "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'timber', frame plain (monolithic jambs, one dressed lintel stone) - the room side of the matching exterior MK_WallDoor. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
    "dims_units": [
-    256.5,
-    43.9,
+    256.2,
+    44.5,
     334.0
    ],
-   "tris": 100000,
-   "tris_lod": 362,
+   "game": {
+    "nif": "meshes/mki/mki_walldoortimber.nif",
+    "tris": 5601,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoortimber.dds",
+     "textures/mki/mki_walldoortimber_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.21,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoortimber.nif",
+    "game_mesh": "game/MKI_WallDoorTimber.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorTimber.png",
+     "game/tex/MKI_WallDoorTimber_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorTimber.glb",
      "MKI_WallDoorTimber.fbx",
      "MKI_WallDoorTimber.obj"
     ],
-    "lod": "lod/MKI_WallDoorTimber_LOD.glb",
+    "sculpt_tris": 131294,
+    "blockout": "lod/MKI_WallDoorTimber_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorTimber_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoortimber.nif",
-   "nif_file": "nif/mki_walldoortimber.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -1147,7 +1414,8 @@
     "Mortar",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -1194,23 +1462,38 @@
   "MKI_WallDoorTimber_Carved": {
    "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'timber', frame carved (carved jambs, deep carved lintel, mask boss) - the room side of the matching exterior MK_WallDoor_Carved. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
    "dims_units": [
-    256.3,
-    47.0,
+    256.0,
+    47.7,
     334.0
    ],
-   "tris": 100000,
-   "tris_lod": 390,
+   "game": {
+    "nif": "meshes/mki/mki_walldoortimber_carved.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoortimber_carved.dds",
+     "textures/mki/mki_walldoortimber_carved_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.14,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoortimber_carved.nif",
+    "game_mesh": "game/MKI_WallDoorTimber_Carved.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorTimber_Carved.png",
+     "game/tex/MKI_WallDoorTimber_Carved_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorTimber_Carved.glb",
      "MKI_WallDoorTimber_Carved.fbx",
      "MKI_WallDoorTimber_Carved.obj"
     ],
-    "lod": "lod/MKI_WallDoorTimber_Carved_LOD.glb",
+    "sculpt_tris": 164532,
+    "blockout": "lod/MKI_WallDoorTimber_Carved_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorTimber_Carved_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoortimber_carved.nif",
-   "nif_file": "nif/mki_walldoortimber_carved.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -1230,7 +1513,8 @@
     "Mortar",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -1277,23 +1561,38 @@
   "MKI_WallDoorTimber_Corbel": {
    "desc": "Inner wall skin with the exterior's 104 x 172 doorway and 16u threshold, style 'timber', frame corbel (stepped corbel head over a carved tympanum) - the room side of the matching exterior MK_WallDoor_Corbel. Leaf on socket 'door'; back to back, in any two styles, a 64u passage.",
    "dims_units": [
-    256.4,
-    45.2,
+    256.1,
+    45.9,
     334.0
    ],
-   "tris": 100000,
-   "tris_lod": 410,
+   "game": {
+    "nif": "meshes/mki/mki_walldoortimber_corbel.nif",
+    "tris": 5601,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoortimber_corbel.dds",
+     "textures/mki/mki_walldoortimber_corbel_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.21,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoortimber_corbel.nif",
+    "game_mesh": "game/MKI_WallDoorTimber_Corbel.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorTimber_Corbel.png",
+     "game/tex/MKI_WallDoorTimber_Corbel_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorTimber_Corbel.glb",
      "MKI_WallDoorTimber_Corbel.fbx",
      "MKI_WallDoorTimber_Corbel.obj"
     ],
-    "lod": "lod/MKI_WallDoorTimber_Corbel_LOD.glb",
+    "sculpt_tris": 140615,
+    "blockout": "lod/MKI_WallDoorTimber_Corbel_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorTimber_Corbel_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoortimber_corbel.nif",
-   "nif_file": "nif/mki_walldoortimber_corbel.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -1313,7 +1612,8 @@
     "Mortar",
     "Paving",
     "Plaster",
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -1364,19 +1664,43 @@
     43.6,
     334.0
    ],
-   "tris": 99098,
-   "tris_lod": 150,
+   "game": {
+    "nif": "meshes/mki/mki_wallniche.nif",
+    "tris": 4200,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_wallniche.dds",
+     "textures/mki/mki_wallniche_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 7.21,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_wallniche__faded.nif",
+      "albedo": "textures/mki/mki_wallniche__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_wallniche__ghost.nif",
+      "albedo": "textures/mki/mki_wallniche__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_wallniche.nif",
+    "game_mesh": "game/MKI_WallNiche.glb",
+    "game_textures": [
+     "game/tex/MKI_WallNiche.png",
+     "game/tex/MKI_WallNiche_n.png"
+    ],
+    "sculpt": [
      "MKI_WallNiche.glb",
      "MKI_WallNiche.fbx",
      "MKI_WallNiche.obj"
     ],
-    "lod": "lod/MKI_WallNiche_LOD.glb",
+    "sculpt_tris": 118660,
+    "blockout": "lod/MKI_WallNiche_LOD.glb",
     "collision_mesh": "col/MKI_WallNiche_COL.glb"
    },
-   "nif": "meshes/mki/mki_wallniche.nif",
-   "nif_file": "nif/mki_wallniche.nif",
    "snap": "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)",
    "anchors": [
     {
@@ -1437,19 +1761,43 @@
     44.5,
     334.0
    ],
-   "tris": 99212,
-   "tris_lod": 274,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorniche.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorniche.dds",
+     "textures/mki/mki_walldoorniche_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.8,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoorniche__faded.nif",
+      "albedo": "textures/mki/mki_walldoorniche__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoorniche__ghost.nif",
+      "albedo": "textures/mki/mki_walldoorniche__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorniche.nif",
+    "game_mesh": "game/MKI_WallDoorNiche.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorNiche.png",
+     "game/tex/MKI_WallDoorNiche_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorNiche.glb",
      "MKI_WallDoorNiche.fbx",
      "MKI_WallDoorNiche.obj"
     ],
-    "lod": "lod/MKI_WallDoorNiche_LOD.glb",
+    "sculpt_tris": 104278,
+    "blockout": "lod/MKI_WallDoorNiche_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorNiche_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorniche.nif",
-   "nif_file": "nif/mki_walldoorniche.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -1518,19 +1866,43 @@
     47.6,
     334.0
    ],
-   "tris": 91227,
-   "tris_lod": 298,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorniche_carved.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorniche_carved.dds",
+     "textures/mki/mki_walldoorniche_carved_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.83,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoorniche_carved__faded.nif",
+      "albedo": "textures/mki/mki_walldoorniche_carved__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoorniche_carved__ghost.nif",
+      "albedo": "textures/mki/mki_walldoorniche_carved__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorniche_carved.nif",
+    "game_mesh": "game/MKI_WallDoorNiche_Carved.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorNiche_Carved.png",
+     "game/tex/MKI_WallDoorNiche_Carved_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorNiche_Carved.glb",
      "MKI_WallDoorNiche_Carved.fbx",
      "MKI_WallDoorNiche_Carved.obj"
     ],
-    "lod": "lod/MKI_WallDoorNiche_Carved_LOD.glb",
+    "sculpt_tris": 114449,
+    "blockout": "lod/MKI_WallDoorNiche_Carved_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorNiche_Carved_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorniche_carved.nif",
-   "nif_file": "nif/mki_walldoorniche_carved.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -1600,19 +1972,43 @@
     45.4,
     334.0
    ],
-   "tris": 96586,
-   "tris_lod": 326,
+   "game": {
+    "nif": "meshes/mki/mki_walldoorniche_corbel.nif",
+    "tris": 5600,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_walldoorniche_corbel.dds",
+     "textures/mki/mki_walldoorniche_corbel_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.81,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_walldoorniche_corbel__faded.nif",
+      "albedo": "textures/mki/mki_walldoorniche_corbel__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_walldoorniche_corbel__ghost.nif",
+      "albedo": "textures/mki/mki_walldoorniche_corbel__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_walldoorniche_corbel.nif",
+    "game_mesh": "game/MKI_WallDoorNiche_Corbel.glb",
+    "game_textures": [
+     "game/tex/MKI_WallDoorNiche_Corbel.png",
+     "game/tex/MKI_WallDoorNiche_Corbel_n.png"
+    ],
+    "sculpt": [
      "MKI_WallDoorNiche_Corbel.glb",
      "MKI_WallDoorNiche_Corbel.fbx",
      "MKI_WallDoorNiche_Corbel.obj"
     ],
-    "lod": "lod/MKI_WallDoorNiche_Corbel_LOD.glb",
+    "sculpt_tris": 102343,
+    "blockout": "lod/MKI_WallDoorNiche_Corbel_LOD.glb",
     "collision_mesh": "col/MKI_WallDoorNiche_Corbel_COL.glb"
    },
-   "nif": "meshes/mki/mki_walldoorniche_corbel.nif",
-   "nif_file": "nif/mki_walldoorniche_corbel.nif",
    "snap": "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)",
    "anchors": [
     {
@@ -1682,19 +2078,34 @@
     12.4,
     155.0
    ],
-   "tris": 17072,
-   "tris_lod": 12,
+   "game": {
+    "nif": "meshes/mki/mki_doorstone.nif",
+    "tris": 2400,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_doorstone.dds",
+     "textures/mki/mki_doorstone_n.dds"
+    ],
+    "texture_px": 1024,
+    "texels_per_unit": 4.76,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_doorstone.nif",
+    "game_mesh": "game/MKI_DoorStone.glb",
+    "game_textures": [
+     "game/tex/MKI_DoorStone.png",
+     "game/tex/MKI_DoorStone_n.png"
+    ],
+    "sculpt": [
      "MKI_DoorStone.glb",
      "MKI_DoorStone.fbx",
      "MKI_DoorStone.obj"
     ],
-    "lod": "lod/MKI_DoorStone_LOD.glb",
+    "sculpt_tris": 17072,
+    "blockout": "lod/MKI_DoorStone_LOD.glb",
     "collision_mesh": "col/MKI_DoorStone_COL.glb"
    },
-   "nif": "meshes/mki/mki_doorstone.nif",
-   "nif_file": "nif/mki_doorstone.nif",
    "snap": "on its MKI_WallDoor's socket 'door': local (-50, 12, 16) of the doorway, same rotation",
    "anchors": [],
    "materials": [
@@ -1720,27 +2131,43 @@
   "MKI_DoorPlank": {
    "desc": "Plank leaf 100 x 154, the exterior MK_Door from inside: five planks, two battens rope-lashed at three points, a pull. Origin = hinge; place on the doorway's socket 'door'.",
    "dims_units": [
-    99.5,
-    19.8,
-    154.3
+    99.0,
+    20.1,
+    154.2
    ],
-   "tris": 100000,
-   "tris_lod": 23499,
+   "game": {
+    "nif": "meshes/mki/mki_doorplank.nif",
+    "tris": 2601,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_doorplank.dds",
+     "textures/mki/mki_doorplank_n.dds"
+    ],
+    "texture_px": 2048,
+    "texels_per_unit": 7.53,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_doorplank.nif",
+    "game_mesh": "game/MKI_DoorPlank.glb",
+    "game_textures": [
+     "game/tex/MKI_DoorPlank.png",
+     "game/tex/MKI_DoorPlank_n.png"
+    ],
+    "sculpt": [
      "MKI_DoorPlank.glb",
      "MKI_DoorPlank.fbx",
      "MKI_DoorPlank.obj"
     ],
-    "lod": "lod/MKI_DoorPlank_LOD.glb",
+    "sculpt_tris": 73634,
+    "blockout": "lod/MKI_DoorPlank_LOD.glb",
     "collision_mesh": "col/MKI_DoorPlank_COL.glb"
    },
-   "nif": "meshes/mki/mki_doorplank.nif",
-   "nif_file": "nif/mki_doorplank.nif",
    "snap": "on its MKI_WallDoor's socket 'door': local (-50, 12, 16) of the doorway, same rotation",
    "anchors": [],
    "materials": [
-    "Wood"
+    "Wood",
+    "WoodEnd"
    ],
    "collision": [
     {
@@ -1765,19 +2192,43 @@
     45.1,
     334.0
    ],
-   "tris": 78126,
-   "tris_lod": 94,
+   "game": {
+    "nif": "meshes/mki/mki_wallhigh.nif",
+    "tris": 5000,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_wallhigh.dds",
+     "textures/mki/mki_wallhigh_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.45,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_wallhigh__faded.nif",
+      "albedo": "textures/mki/mki_wallhigh__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_wallhigh__ghost.nif",
+      "albedo": "textures/mki/mki_wallhigh__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_wallhigh.nif",
+    "game_mesh": "game/MKI_WallHigh.glb",
+    "game_textures": [
+     "game/tex/MKI_WallHigh.png",
+     "game/tex/MKI_WallHigh_n.png"
+    ],
+    "sculpt": [
      "MKI_WallHigh.glb",
      "MKI_WallHigh.fbx",
      "MKI_WallHigh.obj"
     ],
-    "lod": "lod/MKI_WallHigh_LOD.glb",
+    "sculpt_tris": 79198,
+    "blockout": "lod/MKI_WallHigh_LOD.glb",
     "collision_mesh": "col/MKI_WallHigh_COL.glb"
    },
-   "nif": "meshes/mki/mki_wallhigh.nif",
-   "nif_file": "nif/mki_wallhigh.nif",
    "snap": "as MKI_Wall, on every level of a hall above its first",
    "anchors": [
     {
@@ -1830,19 +2281,43 @@
     130.6,
     334.0
    ],
-   "tris": 100000,
-   "tris_lod": 104,
+   "game": {
+    "nif": "meshes/mki/mki_vault.nif",
+    "tris": 4000,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_vault.dds",
+     "textures/mki/mki_vault_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.74,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_vault__faded.nif",
+      "albedo": "textures/mki/mki_vault__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_vault__ghost.nif",
+      "albedo": "textures/mki/mki_vault__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_vault.nif",
+    "game_mesh": "game/MKI_Vault.glb",
+    "game_textures": [
+     "game/tex/MKI_Vault.png",
+     "game/tex/MKI_Vault_n.png"
+    ],
+    "sculpt": [
      "MKI_Vault.glb",
      "MKI_Vault.fbx",
      "MKI_Vault.obj"
     ],
-    "lod": "lod/MKI_Vault_LOD.glb",
+    "sculpt_tris": 161626,
+    "blockout": "lod/MKI_Vault_LOD.glb",
     "collision_mesh": "col/MKI_Vault_COL.glb"
    },
-   "nif": "meshes/mki/mki_vault.nif",
-   "nif_file": "nif/mki_vault.nif",
    "snap": "as MKI_Wall, on the top level of a hall, on the two sides its vault springs from",
    "anchors": [],
    "materials": [
@@ -1920,19 +2395,43 @@
     39.5,
     73.5
    ],
-   "tris": 60496,
-   "tris_lod": 76,
+   "game": {
+    "nif": "meshes/mki/mki_rail.nif",
+    "tris": 1800,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_rail.dds",
+     "textures/mki/mki_rail_n.dds"
+    ],
+    "texture_px": 2048,
+    "texels_per_unit": 7.09,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_rail__faded.nif",
+      "albedo": "textures/mki/mki_rail__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_rail__ghost.nif",
+      "albedo": "textures/mki/mki_rail__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_rail.nif",
+    "game_mesh": "game/MKI_Rail.glb",
+    "game_textures": [
+     "game/tex/MKI_Rail.png",
+     "game/tex/MKI_Rail_n.png"
+    ],
+    "sculpt": [
      "MKI_Rail.glb",
      "MKI_Rail.fbx",
      "MKI_Rail.obj"
     ],
-    "lod": "lod/MKI_Rail_LOD.glb",
+    "sculpt_tris": 60544,
+    "blockout": "lod/MKI_Rail_LOD.glb",
     "collision_mesh": "col/MKI_Rail_COL.glb"
    },
-   "nif": "meshes/mki/mki_rail.nif",
-   "nif_file": "nif/mki_rail.nif",
    "snap": "origin on the midpoint of a cell edge, z = level*304 of the gallery floor; rotation as a wall on that side of the gallery cell (the post is then at the start of each edge going round the gallery)",
    "anchors": [],
    "materials": [
@@ -1965,19 +2464,43 @@
     27.6,
     61.4
    ],
-   "tris": 46886,
-   "tris_lod": 24,
+   "game": {
+    "nif": "meshes/mki/mki_poolkerb.nif",
+    "tris": 1800,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_poolkerb.dds",
+     "textures/mki/mki_poolkerb_n.dds"
+    ],
+    "texture_px": 2048,
+    "texels_per_unit": 7.62,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_poolkerb__faded.nif",
+      "albedo": "textures/mki/mki_poolkerb__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_poolkerb__ghost.nif",
+      "albedo": "textures/mki/mki_poolkerb__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_poolkerb.nif",
+    "game_mesh": "game/MKI_PoolKerb.glb",
+    "game_textures": [
+     "game/tex/MKI_PoolKerb.png",
+     "game/tex/MKI_PoolKerb_n.png"
+    ],
+    "sculpt": [
      "MKI_PoolKerb.glb",
      "MKI_PoolKerb.fbx",
      "MKI_PoolKerb.obj"
     ],
-    "lod": "lod/MKI_PoolKerb_LOD.glb",
+    "sculpt_tris": 46886,
+    "blockout": "lod/MKI_PoolKerb_LOD.glb",
     "collision_mesh": "col/MKI_PoolKerb_COL.glb"
    },
-   "nif": "meshes/mki/mki_poolkerb.nif",
-   "nif_file": "nif/mki_poolkerb.nif",
    "snap": "origin on the midpoint of a cell edge, z = level*304; the sunk pool cell on its +Y side",
    "anchors": [],
    "materials": [
@@ -2010,19 +2533,43 @@
     97.4,
     324.0
    ],
-   "tris": 68604,
-   "tris_lod": 76,
+   "game": {
+    "nif": "meshes/mki/mki_pier.nif",
+    "tris": 3500,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_pier.dds",
+     "textures/mki/mki_pier_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 8.92,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_pier__faded.nif",
+      "albedo": "textures/mki/mki_pier__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_pier__ghost.nif",
+      "albedo": "textures/mki/mki_pier__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_pier.nif",
+    "game_mesh": "game/MKI_Pier.glb",
+    "game_textures": [
+     "game/tex/MKI_Pier.png",
+     "game/tex/MKI_Pier_n.png"
+    ],
+    "sculpt": [
      "MKI_Pier.glb",
      "MKI_Pier.fbx",
      "MKI_Pier.obj"
     ],
-    "lod": "lod/MKI_Pier_LOD.glb",
+    "sculpt_tris": 68600,
+    "blockout": "lod/MKI_Pier_LOD.glb",
     "collision_mesh": "col/MKI_Pier_COL.glb"
    },
-   "nif": "meshes/mki/mki_pier.nif",
-   "nif_file": "nif/mki_pier.nif",
    "snap": "origin on a grid vertex (x, y multiples of 256), z = level*304; any rotation of 90; one per level stacked for a hall column",
    "anchors": [
     {
@@ -2092,19 +2639,34 @@
     103.7,
     324.0
    ],
-   "tris": 75652,
-   "tris_lod": 60,
+   "game": {
+    "nif": "meshes/mki/mki_pierwarden.nif",
+    "tris": 6000,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_pierwarden.dds",
+     "textures/mki/mki_pierwarden_n.dds"
+    ],
+    "texture_px": 2048,
+    "texels_per_unit": 4.73,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_pierwarden.nif",
+    "game_mesh": "game/MKI_PierWarden.glb",
+    "game_textures": [
+     "game/tex/MKI_PierWarden.png",
+     "game/tex/MKI_PierWarden_n.png"
+    ],
+    "sculpt": [
      "MKI_PierWarden.glb",
      "MKI_PierWarden.fbx",
      "MKI_PierWarden.obj"
     ],
-    "lod": "lod/MKI_PierWarden_LOD.glb",
+    "sculpt_tris": 75650,
+    "blockout": "lod/MKI_PierWarden_LOD.glb",
     "collision_mesh": "col/MKI_PierWarden_COL.glb"
    },
-   "nif": "meshes/mki/mki_pierwarden.nif",
-   "nif_file": "nif/mki_pierwarden.nif",
    "snap": "origin on a grid vertex, z = level*304 of a hall floor; rotation 0 or 90 (warden faces +-Y)",
    "anchors": [],
    "materials": [
@@ -2137,19 +2699,34 @@
     98.0,
     324.3
    ],
-   "tris": 99999,
-   "tris_lod": 97739,
+   "game": {
+    "nif": "meshes/mki/mki_serpentcolumn.nif",
+    "tris": 12001,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_serpentcolumn.dds",
+     "textures/mki/mki_serpentcolumn_n.dds"
+    ],
+    "texture_px": 2048,
+    "texels_per_unit": 4.65,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_serpentcolumn.nif",
+    "game_mesh": "game/MKI_SerpentColumn.glb",
+    "game_textures": [
+     "game/tex/MKI_SerpentColumn.png",
+     "game/tex/MKI_SerpentColumn_n.png"
+    ],
+    "sculpt": [
      "MKI_SerpentColumn.glb",
      "MKI_SerpentColumn.fbx",
      "MKI_SerpentColumn.obj"
     ],
-    "lod": "lod/MKI_SerpentColumn_LOD.glb",
+    "sculpt_tris": 155811,
+    "blockout": "lod/MKI_SerpentColumn_LOD.glb",
     "collision_mesh": "col/MKI_SerpentColumn_COL.glb"
    },
-   "nif": "meshes/mki/mki_serpentcolumn.nif",
-   "nif_file": "nif/mki_serpentcolumn.nif",
    "snap": "origin on a grid vertex, z = level*304 of a hall floor; any rotation of 90; MKI_Pier stacks above",
    "anchors": [],
    "materials": [
@@ -2182,19 +2759,34 @@
     111.4,
     213.2
    ],
-   "tris": 100000,
-   "tris_lod": 66307,
+   "game": {
+    "nif": "meshes/mki/mki_serpentguardian.nif",
+    "tris": 10000,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_serpentguardian.dds",
+     "textures/mki/mki_serpentguardian_n.dds"
+    ],
+    "texture_px": 2048,
+    "texels_per_unit": 6.34,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_serpentguardian.nif",
+    "game_mesh": "game/MKI_SerpentGuardian.glb",
+    "game_textures": [
+     "game/tex/MKI_SerpentGuardian.png",
+     "game/tex/MKI_SerpentGuardian_n.png"
+    ],
+    "sculpt": [
      "MKI_SerpentGuardian.glb",
      "MKI_SerpentGuardian.fbx",
      "MKI_SerpentGuardian.obj"
     ],
-    "lod": "lod/MKI_SerpentGuardian_LOD.glb",
+    "sculpt_tris": 103906,
+    "blockout": "lod/MKI_SerpentGuardian_LOD.glb",
     "collision_mesh": "col/MKI_SerpentGuardian_COL.glb"
    },
-   "nif": "meshes/mki/mki_serpentguardian.nif",
-   "nif_file": "nif/mki_serpentguardian.nif",
    "snap": "free on a hall floor, facing +Y at rot 0; in pairs either side of a stele or door",
    "anchors": [],
    "materials": [
@@ -2239,19 +2831,43 @@
     50.5,
     243.9
    ],
-   "tris": 40736,
-   "tris_lod": 44,
+   "game": {
+    "nif": "meshes/mki/mki_histstele.nif",
+    "tris": 5000,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_histstele.dds",
+     "textures/mki/mki_histstele_n.dds"
+    ],
+    "texture_px": 2048,
+    "texels_per_unit": 7.8,
+    "variants": {
+     "faded": {
+      "nif": "meshes/mki/mki_histstele__faded.nif",
+      "albedo": "textures/mki/mki_histstele__faded.dds"
+     },
+     "ghost": {
+      "nif": "meshes/mki/mki_histstele__ghost.nif",
+      "albedo": "textures/mki/mki_histstele__ghost.dds"
+     }
+    }
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_histstele.nif",
+    "game_mesh": "game/MKI_HistStele.glb",
+    "game_textures": [
+     "game/tex/MKI_HistStele.png",
+     "game/tex/MKI_HistStele_n.png"
+    ],
+    "sculpt": [
      "MKI_HistStele.glb",
      "MKI_HistStele.fbx",
      "MKI_HistStele.obj"
     ],
-    "lod": "lod/MKI_HistStele_LOD.glb",
+    "sculpt_tris": 40744,
+    "blockout": "lod/MKI_HistStele_LOD.glb",
     "collision_mesh": "col/MKI_HistStele_COL.glb"
    },
-   "nif": "meshes/mki/mki_histstele.nif",
-   "nif_file": "nif/mki_histstele.nif",
    "snap": "free on a hall floor, faces +-Y",
    "anchors": [],
    "materials": [
@@ -2295,21 +2911,36 @@
    "dims_units": [
     256.0,
     256.0,
-    51.2
+    51.8
    ],
-   "tris": 100000,
-   "tris_lod": 104,
+   "game": {
+    "nif": "meshes/mki/mki_slab.nif",
+    "tris": 3200,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_slab.dds",
+     "textures/mki/mki_slab_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 6.65,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_slab.nif",
+    "game_mesh": "game/MKI_Slab.glb",
+    "game_textures": [
+     "game/tex/MKI_Slab.png",
+     "game/tex/MKI_Slab_n.png"
+    ],
+    "sculpt": [
      "MKI_Slab.glb",
      "MKI_Slab.fbx",
      "MKI_Slab.obj"
     ],
-    "lod": "lod/MKI_Slab_LOD.glb",
+    "sculpt_tris": 147910,
+    "blockout": "lod/MKI_Slab_LOD.glb",
     "collision_mesh": "col/MKI_Slab_COL.glb"
    },
-   "nif": "meshes/mki/mki_slab.nif",
-   "nif_file": "nif/mki_slab.nif",
    "snap": "origin on a cell centre (128 + n*256), z = level*304 (floor); z = level*304 - 48 for a sunk pool; rotation always 0",
    "anchors": [
     {
@@ -2362,19 +2993,34 @@
     390.0,
     312.7
    ],
-   "tris": 100000,
-   "tris_lod": 260,
+   "game": {
+    "nif": "meshes/mki/mki_stair.nif",
+    "tris": 6500,
+    "draw_calls": 1,
+    "textures": [
+     "textures/mki/mki_stair.dds",
+     "textures/mki/mki_stair_n.dds"
+    ],
+    "texture_px": 4096,
+    "texels_per_unit": 4.33,
+    "variants": {}
+   },
    "files": {
-    "render": [
+    "nif": "nif/mki_stair.nif",
+    "game_mesh": "game/MKI_Stair.glb",
+    "game_textures": [
+     "game/tex/MKI_Stair.png",
+     "game/tex/MKI_Stair_n.png"
+    ],
+    "sculpt": [
      "MKI_Stair.glb",
      "MKI_Stair.fbx",
      "MKI_Stair.obj"
     ],
-    "lod": "lod/MKI_Stair_LOD.glb",
+    "sculpt_tris": 400000,
+    "blockout": "lod/MKI_Stair_LOD.glb",
     "collision_mesh": "col/MKI_Stair_COL.glb"
    },
-   "nif": "meshes/mki/mki_stair.nif",
-   "nif_file": "nif/mki_stair.nif",
    "snap": "origin on the centre of the first of its two cells, z = level*304; rot 0 ascends +Y (N), 90 W, 180 S, 270 E; leave the slabs above BOTH cells out (the well)",
    "anchors": [],
    "materials": [
