@@ -5,10 +5,13 @@
 <body>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script type="module">
-// Close-up review of kit pieces, clay or textured (tools/piece_shot.js drives it).
-// Serve a folder holding kit/<piece>.glb (or .gltf.json), tex/<file>.png and kit/materials.json
-// ([[material name, texture file, {roughness,...}], ...]); then open
-//   piece.html?p=MKI_Wall,MKI_Pier@0:-16:0&clay=1&cam=x,y,z&tgt=x,y,z&fov=50&light=flat|raking&ld=x,y,z
+// Close-up review of kit pieces (tools/piece_shot.js serves and drives it). Served beside kit/ (the
+// kit folder) and tex/ (the material textures):
+//   piece.html?p=MKI_Wall,MKI_Pier@0:-16:0&cam=x,y,z&tgt=x,y,z&fov=50&light=flat|raking&ld=x,y,z
+//   game=1   the game meshes (kit/game/<piece>.glb) with their baked maps (kit/game/tex); without it
+//            the sculpts (kit/<piece>.glb) with the material textures named by kit/materials.json
+//   clay=1   grey; with game=1 the baked normal map stays on (the game mesh is judged with it)
+//   variant= faded|ghost (game=1: the paint-fade albedo) or {"Paint":"_faded"} (sculpt: per material)
 //   wire=1 (triangle edges), marks=<mesh_audit --marks json> (red creases, yellow straight runs,
 //   cyan facets, blue flat patches)
 // p: pieces, each optionally @x:y:z[:rotdeg]; default: in a row 320 apart. Units are the kit's (Z up).
@@ -24,7 +27,7 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(Q.get('bg') || '#202226');
 const camera = new THREE.PerspectiveCamera(+(Q.get('fov') || 45), innerWidth/innerHeight, 1, 20000);
 camera.up.set(0,0,1);
-const CLAY = Q.get('clay') === '1';
+const CLAY = Q.get('clay') === '1', GAME = Q.get('game') === '1';
 const light = Q.get('light') || (CLAY ? 'flat' : 'raking');
 if (light === 'flat') {                       // flat grey: faceting and machine-straight edges show up
   scene.add(new THREE.HemisphereLight(0xffffff, 0x707070, 2.2));
@@ -37,12 +40,12 @@ if (light === 'flat') {                       // flat grey: faceting and machine
 const clayMat = new THREE.MeshStandardMaterial({color:0x9a9a96, roughness:.85, metalness:0});
 const MATS = {};
 async function texture(f, srgb){
-  const t = await new THREE.TextureLoader().loadAsync(`tex/${f}.png`);
+  const t = await new THREE.TextureLoader().loadAsync(f.includes('/') ? `${f}.png` : `tex/${f}.png`);
   t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 async function materials(){
-  if (CLAY) return;
+  if (CLAY || GAME) return;
   const defs = await (await fetch('kit/materials.json')).json();
   const sfx = Q.get('variant') ? JSON.parse(Q.get('variant')) : {};     // {"IntPaint":"_faded"}
   await Promise.all(defs.map(async ([m, f, o]) => {
@@ -53,8 +56,22 @@ async function materials(){
   }));
 }
 const loader = new GLTFLoader();
+async function gameMat(p){                   // the piece's own baked maps
+  const v = Q.get('variant'), [a, n] = await Promise.all([texture(`kit/game/tex/${p}${v ? '__' + v : ''}`, true),
+                                                         texture(`kit/game/tex/${p}_n`, false)]);
+  for (const t of [a, n]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return CLAY ? new THREE.MeshStandardMaterial({color:0x9a9a96, roughness:.85, normalMap:n})
+              : new THREE.MeshStandardMaterial({map:a, normalMap:n, roughness:.82});
+}
 async function load(p){
   let g;
+  if (GAME) {
+    const [gl, mat] = await Promise.all([loader.loadAsync(`kit/game/${p}.glb`), gameMat(p)]);
+    const grp = new THREE.Group();
+    gl.scene.traverse(o => { if (o.isMesh) { o.updateWorldMatrix(true, false);
+      grp.add(new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), mat)); }});
+    return grp;
+  }
   try { g = await loader.loadAsync(`kit/${p}.glb`); }
   catch (e) { const j = await (await fetch(`kit/${p}.gltf.json`)).json(); g = await loader.parseAsync(JSON.stringify(j), ''); }
   const grp = new THREE.Group();

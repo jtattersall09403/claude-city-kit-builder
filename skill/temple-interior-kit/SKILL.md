@@ -225,9 +225,10 @@ python3 -m http.server 8766 -d <work>/walk
 
 A first-person viewer, for a desk or a phone: you start at a cell's main door, stairs, walls and
 parapets are solid, a door between two cells takes you through it, and Overview shows each level
-cut open. Pieces near the eye draw their view meshes (`make_view_meshes.py`, below), the rest
-their LODs, and a cell fetches only the pieces it uses. The folder is static (`.html .js .json
-.webp`), so it can be published as it is for someone else to review.
+cut open. It draws the game meshes with their baked maps (at most 1024 px; `--tex` changes it),
+one instanced draw per piece and paint, as the game does, and a cell fetches only the pieces it
+uses. The folder is static (`.html .js .json .webp`), so it can be published as it is for
+someone else to review.
 
 Take pictures and **look at them** before calling a cell done:
 
@@ -244,10 +245,10 @@ same walls in every house.
 
 ### 6. Hand over
 
-- **Game files.** `assets/kit/nif/*.nif` go to `Data/meshes/mki/`, `assets/textures/dds/*.dds` to
-  `Data/textures/mki/`. The NIFs are Skyrim SE, shapes per material (split under 65536
-  vertices), collision inside. A piece carrying paint or painted carving also comes as `__faded`
-  and `__ghost` NIFs: the same mesh on the faded texture sets.
+- **Game files.** `assets/kit/nif/*.nif` go to `Data/meshes/mki/`, `assets/kit/game/dds/*.dds` to
+  `Data/textures/mki/`. Each NIF is Skyrim SE: the piece's game mesh as one shape on its own
+  albedo and normal map, collision inside (see "The game mesh"). A piece carrying paint or
+  painted carving also comes as `__faded` and `__ghost` NIFs: the same mesh on a faded albedo.
 - **Placements.** The CSVs above suit any importer. For a `skyrim-argonia` checkout,
   `python3 tools/to_argonia.py <work>/cells <work>/argonia` writes each cell as that project's
   `draft.add` rows (a faded piece is its own base, `MKI_Wall__faded`), and
@@ -289,36 +290,91 @@ shape, and a wall style only when a kind of room has no look of its own.
 
 ## The surface standard
 
-Every piece must survive a clay render in flat grey light without looking computer-made: no
-straight line, flat patch or evenly bent curve longer than a few centimetres, every arris broken
-and rolled so it catches a thin uneven highlight, irregularity at every scale. Design a piece for
-that from the start: stones as separate blocks with real joints, monoliths with their own
-outline, carving as height fields (the `*_h.png` atlases) displaced into the mesh, timber as
-separate boards with grain along each member. The finisher (`kitlib.finish` and `sculpt`) does
-the rest: it fuses the parts, carves the joints into recessed mortar, rolls every arris to a
-fillet, adds noise at several scales by material, and displaces the reliefs. Scale: 1 u = 1.43
-cm; the mesh carries detail to about 1 cm, the 2K normal maps (8 px per u) the millimetres.
+Every piece must survive a close look in raking light without looking computer-made: no straight
+line, flat patch or evenly bent curve longer than a few centimetres, every arris broken and rolled
+so it catches a thin uneven highlight, irregularity at every scale. Design a piece for that from
+the start: stones as separate blocks with real joints, monoliths with their own outline, carving as
+height fields (the `*_h.png` atlases) displaced into the mesh, timber as hewn or planed members
+(`b.beam`) with grain along each one and end grain on its cut ends. The finisher (`kitlib.finish`
+and `sculpt`) does the rest: it fuses the parts, carves the joints into recessed mortar, rolls every
+arris to a fillet, adds noise at several scales by material, and displaces the reliefs. Scale:
+1 u = 1.43 cm.
 
-Two knobs: `kitlib.DETAIL` (default 1.6; `KDETAIL` in the environment or `weather["detail"]` per
-piece) sets how finely open faces are sampled (lower is finer; fillets, joints and reliefs keep
-their own fine sampling), and `kitlib.TRI_BUDGET` (100 000; `weather["budget"]` per piece) caps a
-piece's triangles with a quadric collapse. Finer geometry and a higher budget buy surface at the
-cost of the game's frame time; change both together and say what you chose.
+That detailed mesh, the **sculpt** (`<kit>/<P>.glb`, up to `kitlib.TRI_BUDGET` = 400 000
+triangles), is never shipped. It is the source the game mesh is baked from. Two knobs shape it:
+`kitlib.DETAIL` (default 1.6; `KDETAIL` in the environment or `weather["detail"]` per piece) sets
+how finely open faces are sampled (lower is finer; fillets, joints and reliefs keep their own fine
+sampling), and `TRI_BUDGET` (`weather["budget"]` per piece) caps it. Neither costs frame time.
 
-Check a piece two ways, after every change to it:
+## The game mesh
+
+Skyrim shows that much surface at a playable cost by drawing very little geometry: a vanilla hall
+ramp is about 430 triangles, a castle stair about 1 200. Everything smaller than the silhouette is
+a normal map baked from a detailed sculpt, ambient occlusion and grime are painted into the colour,
+and specular lives in the normal map's alpha. What costs frame time, roughly in order:
+
+- **Draw calls.** One per shape per frame, before the triangles are counted. Many shapes in one
+  NIF cost more than many triangles in one shape.
+- **Lights.** About four lights touch each piece of geometry, and shadow-casting lights are few
+  and dear. Interiors are lit by the furnishing pass; keep the kit from needing more.
+- **What is drawn at all.** Room bounds, portals and occlusion planes stop the game drawing rooms
+  you cannot see. The cells carry `room_bound` and `portal` markers for that.
+- **Texture memory.** Skyrim does not stream textures: every map a cell uses is resident. A 2K
+  BC1 + BC3 pair is about 8 MB with mips, a 4K pair about 30 MB.
+- **Triangles**, last: a few thousand per piece is cheap; hundreds of thousands per piece is not.
+  The engine's own parallax is unreliable in SE, so shape lives in the normal map only.
+
+`tools/make_game.py` makes the game mesh for each piece:
 
 ```
-python3 tools/mesh_audit.py <kit>/MKI_Wall.glb [--marks <dir>/marks.json]
-node tools/piece_shot.js <dir> <out.png> "p=MKI_Wall&clay=1&light=flat&cam=0,300,150&tgt=0,0,130"
+python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.5] [--max 4096]
 ```
 
-`mesh_audit.py` measures, without rendering, the longest flat patch, straight feature line and
-even curve, hard creases and facets per square metre, roughness at 2, 6 and 16 u, and the longest
-edge, and names each measure over its `LIMITS`; `--marks` writes the failures for the review page
-to draw (`marks=marks.json`). `piece_shot.js` renders pieces close up from a folder holding
-`piece.html` and `lib/` (from `assets/viewer`), `kit/` (the meshes and `materials.json`) and
-`tex/` (the PNGs): `clay=1` for grey clay, `light=flat` for faceting, `light=raking&ld=x,y,z` for
-relief, `wire=1` for the triangles, `variant={"Paint":"_faded"}` for a fade. Look at the pictures.
+- **Mesh:** the piece's block-out (`<kit>/lod/<P>_LOD.glb`: the same parts, unsculpted) welded,
+  its flat runs merged, collapse-decimated to `GAME_TRIS` (about 4 200 for a wall, 5 600 for a
+  doorway, 10 000 to 12 000 for the serpent statues). The block-out, not the sculpt: a noisy surface
+  gives a decimator nothing to keep. One material, so one draw call per placed piece.
+- **Maps:** one UV set (each face projected along its main axis, runs packed), and the smallest
+  square map from 512 to `--max` that reaches `--density` texels per unit (4.5 = about 3 per cm;
+  walls come out at 4K, small pieces at 1 or 2K). Baked from the sculpt and its material textures:
+  albedo with ambient occlusion, cavity grime and broken edge highlights painted in; a tangent-space
+  normal map from the sculpt, the material normal maps and a fine grain; specular per material in
+  its alpha, brighter on worn edges. Paint-carrying pieces also get `__faded` and `__ghost`
+  albedos.
+- **Out:** `<kit>/game/<P>.glb`, `<kit>/game/tex/<P>.png`, `<P>_n.png`, and
+  `<kit>/game/game_stats.json` (triangles, map size, texels per unit). `make_dds.py` and
+  `make_nif.py` take it from there; the NIF writes the GLB's own tangents, the basis the map was
+  baked against.
+
+A wall comes out at about 4 000 triangles and one draw call where its sculpt is 100 000 triangles
+in five materials; a large cell of 500 placed pieces is about 2 million triangles in 500 draws.
+
+## Checking a piece
+
+Judge the game mesh, with its baked maps on, because that is what a player sees. Check the sculpt
+when changing how a piece is made. After every change:
+
+```
+node tools/piece_shot.js <out.png> "p=MKI_Wall&game=1&cam=0,300,150&tgt=0,0,130"
+node tools/piece_shot.js <out.png> "p=MKI_Wall&game=1&clay=1&light=raking&cam=-30,110,160&tgt=-64,20,150"
+node tools/piece_shot.js <out.png> "p=MKI_Wall&clay=1&light=flat&cam=0,300,150&tgt=0,0,130"
+python3 tools/mesh_audit.py assets/kit/MKI_Wall.glb [--marks <dir>/marks.json]
+```
+
+`piece_shot.js` renders pieces close up from `assets/viewer/piece.html`, serving `kit/` from
+`assets/kit` (`--kit` another) and `tex/` from `assets/textures`:
+
+- `game=1` shows the game mesh textured; `game=1&clay=1` shows it grey with the baked normal map
+  still on, the honest clay of a game mesh. Without `game=1` it shows the sculpt.
+- `light=flat` shows faceting; `light=raking&ld=x,y,z` shows relief; `wire=1` shows the triangles.
+- `variant=faded` shows a fade (`variant={"Paint":"_faded"}` on the sculpt).
+
+Compare the game mesh beside its sculpt from a normal distance and from arm's length: a hole, a
+black patch (a ray that missed the sculpt) or a member that has lost its shape is a fault to fix
+before anything else. `mesh_audit.py` measures the sculpt without rendering: the longest flat
+patch, straight feature line and even curve, hard creases and facets per square metre, roughness
+at 2, 6 and 16 u, and the longest edge. It names each measure over its `LIMITS`, and `--marks`
+writes the failures for the review page to draw (`marks=marks.json`). Look at the pictures.
 
 ## Changing the kit
 
@@ -326,18 +382,23 @@ relief, `wire=1` for the triangles, `variant={"Paint":"_faded"}` for a fade. Loo
   boxes, none of zero width; stacked boxes overlap by 1 rather than share a face (the exact union
   can drop parts that only touch; `finish` warns and joins them when the outline shrinks);
   carving with `b.relief(face, plane, x0, x1, z0, z1, region)` on an atlas region; curved forms
-  with `b.tube(path, radius, ...)`; collision as `col_box` / `col_hull`; anchors; `seams` for the
+  with `b.tube(path, radius, ...)`; timber with `b.beam(x0, x1, y0, y1, z0, z1, finish="hewn" or
+  "planed", sag=, seam_ends=)`, a member along its longest side with bow, twist, wane or crisp
+  arrises, tool scallops, drying checks and end grain (bury its ends a few units in what carries
+  it); collision as `col_box` / `col_hull`; anchors; `seams` for the
   planes a neighbour covers. Wall heads stop at 278 and pier heads at 268, inside the slab above:
   keep a new piece below that line. Teach `interior.py` where to place it, and give it a line in
-  `WHAT` (`tools/to_argonia.py`) and `SNAP` (`tools/make_manifest.py`). The viewer loads whatever
-  the kit holds.
+  `WHAT` (`tools/to_argonia.py`) and `SNAP` (`tools/make_manifest.py`), and a triangle target in
+  `GAME_TRIS` (`tools/make_game.py`) if the default (4 200) does not suit its silhouette. The
+  viewer loads whatever the kit holds.
 - **A new wall style** is an entry in `STYLES` and `STYLE_DESC` in `tools/pieces_interior.py`,
   drawn in `_treat`, and in `STYLES` in `tools/interior.py`. It keeps the shared outline and
   collision, so it backs every other style, and stops its treatment clear of a doorway's frame.
   Add its row to the style table in step 2.
 - **A new material** is a slot in `MATNAMES` / `TEXFILES` in `tools/kitlib.py` (with its
-  `SCULPT` entry), a generator in `tools/textures_interior.py`, and a row in `MATERIALS` in
-  `tools/make_nif.py`. Never repaint an existing slot for one settlement. A new carving is a
+  `SCULPT` entry), a generator in `tools/textures_interior.py`, its specular level and worn-edge
+  strength in `SPEC` and `EDGE` in `tools/make_game.py`, and its row in `MATS` in
+  `tools/make_manifest.py`. Never repaint an existing slot for one settlement. A new carving is a
   region drawn in `icarved()` in `tools/textures_interior.py`.
 
 Then rebuild, in this order. The stone sets and the exterior's carved atlas come first and the
@@ -348,13 +409,14 @@ python3 tools/textures_stone.py assets/textures
 python3 tools/textures_carved.py assets/textures
 python3 tools/textures_interior.py assets/textures
 python3 tools/build_kit.py --out assets/kit --tex assets/textures [--only MKI_Wall,...]
-python3 tools/make_view_meshes.py assets/kit
-python3 tools/make_dds.py assets/textures assets/textures/dds mki_
+python3 tools/make_game.py assets/kit assets/textures [--only MKI_Wall,...]
+python3 tools/make_dds.py assets/kit/game/tex assets/kit/game/dds
 python3 tools/make_nif.py
 python3 tools/make_manifest.py assets/kit
 ```
 
-A full build of the pieces takes about 45 minutes; `--only` rebuilds a few. The meshes, NIFs,
+A full build of the sculpts takes about BUILDMIN minutes and the bake about BAKEMIN; `--only` redoes a
+few. Both load a whole sculpt into memory: run one at a time. The meshes, NIFs,
 texture PNGs and DDS are not in git (`.gitignore`): a fresh checkout runs these steps before
 `make_viewer.py` or the copy into Skyrim. The kit's JSON descriptions are tracked. `make_nif.py` writes
 the NIFs without a NIF library and reads each one back to check it against the format

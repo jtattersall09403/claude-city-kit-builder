@@ -97,7 +97,7 @@ def _treat(b, style, full):
             _wainscot(b, x0, x1)
         posts = (-64, 64) if full else ()
         for xc in posts:
-            b.box(xc - 8, xc + 8, 0, FACE + 7, 20, 222, **W_)
+            b.beam(xc - 8, xc + 8, 0, FACE + 7, 24, 226)                # hewn post, from the skirting into the plate
     elif style == "niche":
         for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 8, 88, 98)                 # deep sill course
@@ -108,12 +108,12 @@ def _treat(b, style, full):
             b.box(x0, x1, 0, FACE + 3, 198, 222, **O_)          # egg-clutch frieze
         b.relief("+y", FACE + 3, -H, H, 200, 220, "eggs")
     if style in ("stucco", "timber"):                          # timber wall plate under the cornice
-        b.box(-H, H, 0, FACE + 10, 222, 236, **W_)
+        b.beam(-H, H, 0, FACE + 10, 220, 236, seam_ends=True)       # hewn plate, butt-jointed at the seams
     _cornice(b, -H, H)
 
 
 def _wainscot(b, x0, x1):
-    """Adzed plank wainscot 20..124: boards 30-34 wide, each a little proud or back and with its own
+    """Planed plank wainscot 20..124: boards 30-34 wide, each a little proud or back and with its own
     top, in a skirting and under a rail; 1.6u grooves between boards onto a dark backing board."""
     b.box(x0, x1, 0, FACE + 2, 30, 118, **W_)                  # backing: the grooves show wood, not plaster
     x = x0; i = 0
@@ -122,10 +122,10 @@ def _wainscot(b, x0, x1):
         if x1 - (x + w) < 14:
             w = x1 - x
         d = (1.0, 0.0, 1.6, 0.6)[i % 4]
-        b.box(x + .8, x + w - .8, 0, FACE + 3 + d, 30, 118 - (i % 3) * 1.2, **W_)
+        b.beam(x + .8, x + w - .8, 0, FACE + 3 + d, 30, 118 - (i % 3) * 1.2, finish="planed")
         x += w; i += 1
-    b.box(x0, x1, 0, FACE + 6, 20, 32, **W_)                   # skirting
-    b.box(x0, x1, 0, FACE + 7, 116, 128, **W_)                 # rail
+    b.beam(x0, x1, 0, FACE + 9, 20, 32, finish="planed", seam_ends=True)   # skirting: posts die into it
+    b.beam(x0, x1, 0, FACE + 5.5, 116, 128, finish="planed", seam_ends=True)  # rail: runs behind the posts
 
 
 def _niche(b, xc):
@@ -234,14 +234,14 @@ def door_plank(b):
     w, h = 100, 154
     xs = [0, 21, 40, 61, 80, 100]
     for i in range(5):
-        b.box(xs[i] + 1, xs[i + 1] - 1, 6, 12, 0, h - (i % 3) * 1.5, **W_)
+        b.beam(xs[i] + 1, xs[i + 1] - 1, 6, 12, 0, h - (i % 3) * 1.5, finish="planed")
     b.box(.6, w - .6, 7.5, 10.5, 0, h - 3, **W_)                    # tongue-and-groove core
     for z0 in (20, 116):
-        b.box(4, 96, 2, 6, z0, z0 + 14, **W_)                       # back batten
-        b.box(3, 97, 12, 17, z0 - 1, z0 + 15, **W_)                 # room-side batten
+        b.beam(4, 96, 2, 8.5, z0, z0 + 14, finish="planed")          # back batten
+        b.beam(3, 97, 9.5, 17, z0 - 1, z0 + 15)                      # room-side batten, hewn
         for xc in (10, 50, 90):
             _lash(b, xc, 12, 17, z0 - 1, z0 + 15)
-    b.box(84, 90, 17, 22, 66, 92, **W_)                             # pull
+    b.beam(84, 90, 14.5, 22, 66, 92)                                  # pull
     b.col_box(0, w, 2, 22, 0, h)
 
 
@@ -524,7 +524,7 @@ def slab(b):
         b.box(-H, H, min(s * 112, s * H), max(s * 112, s * H), -48, -30, **O_)
         b.box(min(s * 112, s * H), max(s * 112, s * H), -H, H, -48, -30, **O_)
     for xc in (-66, -22, 22, 66):                                   # adzed joists
-        b.box(xc - 9, xc + 9, -113, 113, -46, -29, **W_)
+        b.beam(xc - 9, xc + 9, -120, 120, -46, -26, sag=.8)        # ends buried 8 u in the girders         # hewn joist, a little sag
     b.col_box(-H, H, -H, H, -48, 0)
 
 

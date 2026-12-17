@@ -123,15 +123,10 @@ for (let i=0;i<NL;i++){ const l = new THREE.PointLight(0xffb060, 0, 900, 1.6); s
 async function tex(name, srgb){
   const url = URL.createObjectURL(await (await fetch(`tex/${name}.webp`)).blob());
   const t = await new THREE.TextureLoader().loadAsync(url);
-  t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-const MATS = {}, geoms = {}, loader = new GLTFLoader();
-let MATDEF = [];   // [material, texture file, three.js options] from the kit's materials.json
-// paint fade variants (a ref's `tex`): these materials swap to their faded texture sets
-const VARIANT = {faded:{Paint:['paint_faded','paint_faded_n'], IntCarved:['icarved_faded','icarved_n']},
-                 ghost:{Paint:['paint_ghost','paint_ghost_n'], IntCarved:['icarved_ghost','icarved_n']}};
-const NEAR = COARSE ? 520 : 900;   // detailed meshes within this distance of the eye, plain LOD meshes beyond
+const geoms = {}, mats = {}, loader = new GLTFLoader(), texs = {};
 // a glTF with its buffer inline, repacked as a binary glTF in memory (no second request)
 async function glbOf(url){
   const j = await (await fetch(url)).json();
@@ -145,29 +140,21 @@ async function glbOf(url){
   const o = 20 + js2.length; dv.setUint32(o,bin.length+bp,true); dv.setUint32(o+4,0x004E4942,true); u8.set(bin,o+8);
   return ab;
 }
-async function loadAssets(){
-  MATDEF = await (await fetch('materials.json')).json();
-  const texs = {}, T = (f, srgb)=>texs[f] ||= tex(f, srgb);
-  const mk = async (m, a, n, o)=>new THREE.MeshStandardMaterial({map: await T(a, true), normalMap: await T(n, false), ...o});
-  await Promise.all(MATDEF.map(async ([m,f,o])=>{
-    MATS[m] = await mk(m, f, f + '_n', o);
-    for (const [v, sw] of Object.entries(VARIANT)) if (sw[m]) MATS[m + '__' + v] = await mk(m, sw[m][0], sw[m][1], o);
+// each piece is its game mesh: one geometry, one material with the piece's own baked albedo and
+// normal map (a paint-fade variant swaps the albedo); fetched the first time a cell uses the piece
+const T = (f, srgb)=>texs[f] ||= tex(f, srgb);
+async function need(refs){
+  const want = new Set(refs.map(r=>r.p + '|' + (r.tex || '')));
+  await Promise.all([...want].map(async key=>{
+    const [p, t] = key.split('|');
+    geoms[p] ||= loader.parseAsync(await glbOf(`kit/${p}.json`), '').then(g=>{ let geo = null;
+      g.scene.traverse(o=>{ if (o.isMesh) { o.updateWorldMatrix(true,false); geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); }});
+      return geo; });
+    mats[key] ||= Promise.all([T(p + (t ? '__' + t : ''), true), T(p + '_n', false)])
+      .then(([map, normalMap])=>new THREE.MeshStandardMaterial({map, normalMap, roughness:.82}));
+    await Promise.all([geoms[p], mats[key]]);
   }));
-  const parts = async url=>{
-    const g = await loader.parseAsync(await glbOf(url), ''), out = [];
-    g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false); const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
-      out.push({geometry:geo, mat:o.material.name}); }});
-    return out;
-  };
-  partsOf = parts;
 }
-let partsOf = null;
-const pending = {};
-async function need(ps){    // a piece's meshes are fetched the first time a cell uses it
-  await Promise.all([...new Set(ps)].map(p=>pending[p] ||= Promise.all([partsOf(`kit/${p}.json`), partsOf(`kit/${p}_far.json`)])
-    .then(([near, far])=>{ geoms[p] = {near, far}; })));
-}
-const matOf = (name, tex)=>MATS[name + (tex ? '__' + tex : '')] || MATS[name] || MATS.Masonry;
 
 // ---------------------------------------------------------------- cell: meshes, markers, colliders
 const cellGroup = new THREE.Group(), markGroup = new THREE.Group(), glowGroup = new THREE.Group(); scene.add(cellGroup, markGroup, glowGroup);
@@ -198,17 +185,12 @@ function build(){
   cellGroup.clear(); markGroup.clear(); glowGroup.clear();
   const zmax = cut === null ? 1e9 : cut*PITCH + 10, by = {};
   for (const r of cell.refs) if (r.z <= zmax) (by[r.p + '|' + (r.tex || '')] ||= []).push(r);
-  // per piece and paint: a near (detailed) and a far (LOD) instanced mesh; tiers() deals the refs out
-  tierSets = [];
+  // per piece and paint: one instanced mesh, one draw call (as each placed piece is one in the game)
   for (const [key, list] of Object.entries(by)) {
-    const [p, t] = key.split('|'), set = {list, near:[], far:[]};
-    for (const tier of ['near', 'far']) for (const part of geoms[p][tier]) {
-      const im = new THREE.InstancedMesh(part.geometry, matOf(part.mat, t), list.length);
-      im.frustumCulled = false; im.count = 0; set[tier].push(im); cellGroup.add(im);
-    }
-    tierSets.push(set);
+    const im = new THREE.InstancedMesh(GEO[key.split('|')[0]], MAT[key], list.length);
+    list.forEach((r, i)=>{ _q.setFromAxisAngle(_z, r.r*Math.PI/180); _v.set(r.x, r.y, r.z); _m.compose(_v, _q, _s); im.setMatrixAt(i, _m); });
+    im.frustumCulled = false; cellGroup.add(im);
   }
-  tierAt = null; tiers();
   lights = [];
   const glow = (k, col, size)=>{ const g = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8), new THREE.MeshBasicMaterial({color:col})); g.position.set(k.x,k.y,k.z); glowGroup.add(g); return g; };
   for (const k of cell.markers) {
@@ -228,24 +210,8 @@ function build(){
   markGroup.visible = markOn;
 }
 
-let tierSets = [], tierAt = null;
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _z = new THREE.Vector3(0,0,1), _s = new THREE.Vector3(1,1,1), _v = new THREE.Vector3();
-function tiers(){            // refs near the eye draw their detailed mesh, the rest their LOD (re-dealt as the eye moves)
-  const e = mode === 'walk' ? camera.position : null;
-  if (tierAt && (e ? tierAt.distanceToSquared(e) < 60*60 : tierAt.x === 1e9)) return;
-  tierAt = e ? e.clone() : new THREE.Vector3(1e9, 1e9, 1e9);
-  for (const set of tierSets) {
-    let nn = 0, nf = 0;
-    for (const r of set.list) {
-      const near = e && Math.hypot(r.x - e.x, r.y - e.y, r.z + 120 - e.z) < NEAR;
-      _q.setFromAxisAngle(_z, r.r*Math.PI/180); _v.set(r.x, r.y, r.z); _m.compose(_v, _q, _s);
-      for (const im of (near ? set.near : set.far)) im.setMatrixAt(near ? nn : nf, _m);
-      near ? nn++ : nf++;
-    }
-    for (const im of set.near) { im.count = nn; im.instanceMatrix.needsUpdate = true; }
-    for (const im of set.far) { im.count = nf; im.instanceMatrix.needsUpdate = true; }
-  }
-}
+const GEO = {}, MAT = {};
 
 // ---------------------------------------------------------------- player
 const me = {x:0, y:0, z:0, vz:0, yaw:0, pitch:0, onGround:true};
@@ -315,7 +281,8 @@ const loadDoors = ()=>cell.markers.filter(k=>k.type==='load_door').sort((a,b)=>(
 async function setCell(id, doorId){
   cell = cells[id] ||= await (await fetch(`cells/${id}.json`)).json();
   $('load') && ($('load').textContent = 'Loading ' + cell.name + '…');
-  await need(cell.refs.map(r=>r.p));
+  await need(cell.refs);
+  for (const r of cell.refs) { const k = r.p + '|' + (r.tex || ''); GEO[r.p] = await geoms[r.p]; MAT[k] = await mats[k]; }
   $('cell').value = id; buildSolids();
   const doors = loadDoors();
   $('doors').innerHTML = doors.map((d,i)=>`<button data-i="${i}">${doorLabel(d).replace(/^Outside: /,'Door from outside: ')}</button>`).join('');
@@ -371,7 +338,6 @@ const clock = new THREE.Clock();
 function frame(){
   const dt = Math.min(clock.getDelta(), 1/30);
   if (mode === 'walk') step(dt); else orbit.update();
-  tiers();
   const ref = mode === 'walk' || cut === null ? camera.position : orbit.target;
   const near = lights.map(l=>({l, d:l.p.distanceTo(ref) * (l.sky?.4:1)})).sort((a,b)=>a.d-b.d).slice(0,NL);
   pool.forEach((pl,i)=>{ const n = near[i]; if(!n){ pl.intensity = 0; return; } pl.position.copy(n.l.p); pl.color.setHex(n.l.c); pl.intensity = n.l.i; pl.distance = n.l.d; });
@@ -382,7 +348,6 @@ addEventListener('orientationchange', ()=>setTimeout(()=>dispatchEvent(new Event
 addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 (async ()=>{ try {
   [index, HULLS] = await Promise.all([fetch('cells.json').then(r=>r.json()), fetch('collision.json').then(r=>r.json())]);
-  await loadAssets();
   $('cell').innerHTML = index.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
   // optional start state, for taking pictures: ?cell=<id>&cut=<level|all>&cam=x,y,z&tgt=x,y,z&fov=&nomark=1&hideui=1
   const Q = new URLSearchParams(location.search), want = Q.get('cell') || location.hash.slice(1).replace(/-/g,'_');

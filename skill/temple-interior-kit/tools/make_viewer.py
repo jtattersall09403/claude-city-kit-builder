@@ -2,18 +2,17 @@
 
     python3 make_viewer.py <compiled dir (holds cells/ and cells.json)> <out dir> [--kit <kit dir>] [--tex <px>]
 
-Copies the viewer page and its three.js files, each piece twice (near: the decimated
-view/<PIECE>.gltf.json from make_view_meshes.py; far: its plain LOD), the kit's materials.json and
-collision hulls, the textures the materials use (with their paint-fade variants) as WebP at most
-<px> wide (default 2048), and every cell. Serve it with `python3 -m http.server -d <out dir>`, or
-publish the folder as it is: every file is a type a static host serves (.html .js .json .webp).
+Copies the viewer page and its three.js files, each piece's game mesh (<kit>/game/<PIECE>.glb from
+make_game.py, the mesh the NIF carries) as a self-contained glTF, its baked albedo, paint-fade
+albedos and normal map (<kit>/game/tex) as WebP at most <px> wide (default 1024), the collision
+hulls, and every cell. Serve it with `python3 -m http.server -d <out dir>`, or publish the folder as
+it is: every file is a type a static host serves (.html .js .json .webp).
 """
 import argparse, base64, glob, json, os, shutil, struct
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "assets")
-VARIANT_TEX = ["paint_faded", "paint_faded_n", "paint_ghost", "paint_ghost_n", "icarved_faded", "icarved_ghost"]
 
 
 def glb_json(path):
@@ -24,15 +23,11 @@ def glb_json(path):
     return j
 
 
-def tris(j):
-    return sum(j["accessors"][p["indices"]]["count"] // 3 for m in j["meshes"] for p in m["primitives"])
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("out")
     ap.add_argument("--kit", default=os.path.join(ASSETS, "kit"))
-    ap.add_argument("--tex", type=int, default=2048)
+    ap.add_argument("--tex", type=int, default=1024)
     a = ap.parse_args()
     src, out, kit = a.src, a.out, a.kit
     for d in ("lib", "kit", "tex", "cells"):
@@ -40,20 +35,14 @@ def main():
     shutil.copy(os.path.join(ASSETS, "viewer", "index.html"), out)
     for f in glob.glob(os.path.join(ASSETS, "viewer", "lib", "*.js")):
         shutil.copy(f, os.path.join(out, "lib"))
-    for f in glob.glob(os.path.join(kit, "view", "MKI_*.gltf.json")):
-        p = os.path.basename(f)[:-len(".gltf.json")]
-        near = json.load(open(f))
-        far = glb_json(os.path.join(kit, "lod", p + "_LOD.glb"))
-        if tris(far) > tris(near):              # free-form pieces (tubes) have heavy LODs: the near mesh is lighter
-            far = near
-        json.dump(near, open(os.path.join(out, "kit", p + ".json"), "w"), separators=(",", ":"))
-        json.dump(far, open(os.path.join(out, "kit", p + "_far.json"), "w"), separators=(",", ":"))
+    game = os.path.join(kit, "game")
+    for f in sorted(glob.glob(os.path.join(game, "MKI_*.glb"))):
+        p = os.path.basename(f)[:-4]
+        json.dump(glb_json(f), open(os.path.join(out, "kit", p + ".json"), "w"), separators=(",", ":"))
     shutil.copy(os.path.join(kit, "collision.json"), out)
-    mats = json.load(open(os.path.join(kit, "materials.json")))
-    json.dump(mats, open(os.path.join(out, "materials.json"), "w"))
-    texdir = os.path.join(ASSETS, "textures")
-    for n in sorted({f for _, f, _ in mats} | {f + "_n" for _, f, _ in mats} | set(VARIANT_TEX)):
-        im = Image.open(os.path.join(texdir, n + ".png")).convert("RGB")
+    for f in sorted(glob.glob(os.path.join(game, "tex", "MKI_*.png"))):
+        n = os.path.basename(f)[:-4]
+        im = Image.open(f).convert("RGB")        # the normal map's alpha (specular) is the game's alone
         if im.width > a.tex:
             im = im.resize((a.tex, round(im.height * a.tex / im.width)), Image.LANCZOS)
         im.save(os.path.join(out, "tex", n + ".webp"), quality=90 if n.endswith("_n") else 84)

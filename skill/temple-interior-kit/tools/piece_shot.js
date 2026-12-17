@@ -1,15 +1,21 @@
 // Screenshot kit pieces close up, clay or textured, with assets/viewer/piece.html.
-//   node piece_shot.js <served dir> <out.png> "<query>" [w h]
-// <served dir> must hold piece.html + lib/ (from assets/viewer), kit/ (meshes + materials.json)
-// and tex/ (maps); make_viewer.py --review builds one. Query: see piece.html, e.g.
-//   "p=MKI_WallTimber,MKI_WallDoorTimber&clay=1&cam=0,-260,150&tgt=0,0,140"
+//   node piece_shot.js <out.png> "<query>" [w h] [--kit <kit dir>] [--tex <texture dir>]
+// Serves piece.html and lib/ from assets/viewer, kit/ from the kit folder (default assets/kit) and
+// tex/ from the material textures (default assets/textures). Query: see piece.html, e.g.
+//   "p=MKI_WallTimber,MKI_WallDoorTimber&game=1&clay=1&cam=0,260,150&tgt=0,0,140"
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const [,, dir, out, q = '', w = 1400, h = 900] = process.argv;
+const args = process.argv.slice(2), opt = {};
+for (const k of ['--kit', '--tex']) { const i = args.indexOf(k); if (i >= 0) { opt[k] = args[i + 1]; args.splice(i, 2); } }
+const [out, q = '', w = 1400, h = 900] = args;
+const A = path.join(__dirname, '..', 'assets');
+const ROOTS = [['/kit/', opt['--kit'] || path.join(A, 'kit')], ['/tex/', opt['--tex'] || path.join(A, 'textures')],
+               ['/', path.join(A, 'viewer')]];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
                 '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const srv = http.createServer((req, res) => {
-  const f = path.join(dir, decodeURIComponent(req.url.split('?')[0]));
+  const u = decodeURIComponent(req.url.split('?')[0]), [pre, root] = ROOTS.find(([p]) => u.startsWith(p));
+  const f = path.join(root, u.slice(pre.length));
   fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(b); });
 }).listen(0, async () => {

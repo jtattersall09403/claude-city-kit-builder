@@ -1,17 +1,22 @@
-"""Write Skyrim SE NIF files (render mesh + static collision) for the kit pieces. Pure Python.
+r"""Write Skyrim SE NIF files (render mesh + static collision) for the kit pieces. Pure Python.
 
-    python3 make_nif.py [--kit ../assets/kit] [--only MKI_Wall,...] [--tex-prefix textures/mki/mki_]
+    python3 make_nif.py [--kit ../assets/kit] [--only MKI_Wall,...] [--tex-dir textures\\mki\\]
 
-Reads <kit>/<PIECE>.glb (already Z-up, Skyrim units) and <kit>/collision.json (convex point sets,
-Skyrim units) and writes <kit>/nif/<piece lower-case>.nif, plus <piece>__faded.nif and
-<piece>__ghost.nif for every piece that carries Paint or IntCarved (same mesh, faded texture sets):
+Reads each piece's game mesh <kit>/game/<PIECE>.glb (make_game.py: Z-up, Skyrim units, one
+material, MikkTSpace tangents) and <kit>/collision.json (convex point sets, Skyrim units) and
+writes <kit>/nif/<piece lower-case>.nif, plus <piece>__faded.nif and <piece>__ghost.nif for every
+piece whose bake made paint-fade albedos (same mesh, the faded albedo):
 
     BSFadeNode
       BSXFlags (130 = havok + articulated, the usual value for a static with collision)
       bhkCollisionObject -> bhkRigidBody (fixed, layer STATIC) -> bhkConvexVerticesShape,
                                              or bhkListShape of them when a piece has several hulls
-      BSTriShapes per material (split under 65536 vertices / triangles) -> BSLightingShaderProperty
-                                                                          -> BSShaderTextureSet
+      one BSTriShape -> BSLightingShaderProperty -> BSShaderTextureSet
+                        textures\mki\<piece>.dds (albedo), textures\mki\<piece>_n.dds (normal,
+                        specular mask in alpha), the names make_dds.py gives the game textures
+
+One shape per piece is one draw call per placed piece. The tangent basis written is the one the
+normal map was baked against (the GLB's TANGENT), so the baked detail lands exactly.
 
 File layout: Gamebryo 20.2.0.7, user version 12, stream 100 (Skyrim Special Edition).
 After writing, every file is read back by an independent parser in this module (`verify`) which
@@ -30,41 +35,15 @@ LAYER_STATIC = 1
 CONVEX_RADIUS = 0.02                  # Havok units (about 1.4 game units of shell)
 NONE = 0xFFFFFFFF
 
-# glTF material name (kitlib.MATNAMES) -> (texture set, glossiness, specular strength)
-MATERIALS = {
-    "Masonry": ("masonry", 30.0, 0.35), "Paving": ("paving", 45.0, 0.5), "Trim": ("trim", 35.0, 0.45),
-    "Accent": ("accent", 40.0, 0.5), "RoofCap": ("roofcap", 30.0, 0.35), "Wood": ("wood", 25.0, 0.3),
-    "Monolith": ("monolith", 35.0, 0.4), "Mortar": ("mortar", 15.0, 0.15), "Carved": ("carved", 35.0, 0.45),
-    "Rubble": ("rubble", 25.0, 0.3), "Plaster": ("plaster", 15.0, 0.2), "Paint": ("paint", 20.0, 0.25),
-    "IntCarved": ("icarved", 35.0, 0.45), "Scales": ("scales", 40.0, 0.5),
-}
-# paint fade variants: <piece>__<variant>.nif points these materials at their faded texture sets
-VARIANTS = {"faded": {"Paint": ("paint_faded", "paint_faded_n"), "IntCarved": ("icarved_faded", "icarved_n")},
-            "ghost": {"Paint": ("paint_ghost", "paint_ghost_n"), "IntCarved": ("icarved_ghost", "icarved_n")}}
+GLOSS, SPEC_STRENGTH = 30.0, 1.0       # the baked alpha mask carries each material's specular level
 PIECE_HAVOK_MAT = {"MKI_DoorPlank": MAT_WOOD}
-MAX_V = 60000                         # BSTriShape counts vertices and triangles in 16 bits
-
-
-def chunks(pos, nrm, uv, tri):
-    """Split one primitive into pieces of under 65536 vertices and triangles (Skyrim SE limit)."""
-    if len(pos) < MAX_V and len(tri) < MAX_V:
-        return [(pos, nrm, uv, tri)]
-    out, start = [], 0
-    while start < len(tri):
-        seen, end = set(), start
-        while end < len(tri) and end - start < MAX_V and len(seen) < MAX_V - 3:
-            seen.update(tri[end].tolist()); end += 1
-        t = tri[start:end]
-        keep = np.unique(t)
-        remap = np.full(len(pos), -1, np.int64); remap[keep] = np.arange(len(keep))
-        out.append((pos[keep], nrm[keep], uv[keep], remap[t]))
-        start = end
-    return out
+MAX_V = 65536                         # BSTriShape counts vertices and triangles in 16 bits
 
 
 # ---------------------------------------------------------------- glb in
-def read_glb(path):
-    """Return [(material name, positions Nx3, normals Nx3, uvs Nx2, triangles Mx3)], node transform applied."""
+def read_glb(path, tangents=False):
+    """Return [(material name, positions Nx3, normals Nx3, uvs Nx2, triangles Mx3)], node transform applied;
+    with tangents=True each entry also carries the TANGENT attribute (Nx4, xyz + handedness w)."""
     d = open(path, "rb").read()
     magic, _ver, _total = struct.unpack_from("<4sII", d, 0)
     assert magic == b"glTF", path
@@ -101,36 +80,20 @@ def read_glb(path):
             nrm = acc(at["NORMAL"]).astype(np.float64)
             uv = acc(at["TEXCOORD_0"]).astype(np.float64)
             tri = acc(p["indices"]).astype(np.int64).reshape(-1, 3)
-            out.append((g["materials"][p["material"]]["name"], pos, nrm, uv, tri))
+            row = (g["materials"][p["material"]]["name"], pos, nrm, uv, tri)
+            if tangents:
+                row += (acc(at["TANGENT"]).astype(np.float64),)
+            out.append(row)
     return out
 
 
-def tangent_space(pos, nrm, uv, tri):
-    """Per-vertex (t, b): t follows +v, b follows +u, both made orthogonal to the normal.
-    Skyrim stores the +v direction in the 'tangent' bytes and the +u direction in 'bitangent'."""
-    p0, p1, p2 = pos[tri[:, 0]], pos[tri[:, 1]], pos[tri[:, 2]]
-    w0, w1, w2 = uv[tri[:, 0]], uv[tri[:, 1]], uv[tri[:, 2]]
-    e1, e2 = p1 - p0, p2 - p0
-    s1, s2 = w1[:, 0] - w0[:, 0], w2[:, 0] - w0[:, 0]
-    t1, t2 = w1[:, 1] - w0[:, 1], w2[:, 1] - w0[:, 1]
-    det = s1 * t2 - s2 * t1
-    r = np.where(np.abs(det) > 1e-12, 1.0 / np.where(det == 0, 1, det), 0.0)[:, None]
-    sdir = (e1 * t2[:, None] - e2 * t1[:, None]) * r
-    tdir = (e2 * s1[:, None] - e1 * s2[:, None]) * r
-    S = np.zeros_like(pos); T = np.zeros_like(pos)
-    for k in range(3):
-        np.add.at(S, tri[:, k], sdir); np.add.at(T, tri[:, k], tdir)
-
-    def ortho(v):
-        v = v - nrm * np.sum(v * nrm, axis=1, keepdims=True)
-        ln = np.linalg.norm(v, axis=1, keepdims=True)
-        bad = ln[:, 0] < 1e-9
-        v = v / np.where(ln < 1e-9, 1, ln)
-        if bad.any():                       # degenerate uv: any direction perpendicular to the normal
-            a = np.where(np.abs(nrm[bad, 2:3]) < .9, [[0, 0, 1.0]], [[1.0, 0, 0]])
-            f = np.cross(nrm[bad], a); v[bad] = f / np.linalg.norm(f, axis=1, keepdims=True)
-        return v
-    return ortho(T), ortho(S)
+def mikk_space(nrm, tan):
+    """(t, b) in Skyrim's layout from glTF MikkTSpace tangents: b = +u is the tangent itself; t = +v
+    of the file's UVs (v down), i.e. minus the MikkTSpace bitangent w * (n x tangent)."""
+    b = tan[:, :3] - nrm * np.sum(tan[:, :3] * nrm, axis=1, keepdims=True)
+    b /= np.maximum(np.linalg.norm(b, axis=1, keepdims=True), 1e-12)
+    t = -tan[:, 3:4] * np.cross(nrm, b)
+    return t, b
 
 
 # ---------------------------------------------------------------- blocks
@@ -196,9 +159,9 @@ def snorm(v):
     return np.clip(np.round((v + 1.0) * 127.5), 0, 255).astype(np.uint8)
 
 
-def tri_shape(nif, name, pos, nrm, uv, tri, texpair, gloss, spec, tex_prefix):
+def tri_shape(nif, name, pos, nrm, uv, tri, tan, texpair, tex_dir):
     assert len(pos) < 65536 and len(tri) < 65536, name
-    t, b = tangent_space(pos, nrm, uv, tri)
+    t, b = mikk_space(nrm, tan)
     centre = (pos.min(0) + pos.max(0)) / 2
     radius = float(np.linalg.norm(pos - centre, axis=1).max())
     vd = np.zeros(len(pos), dtype=[("p", "<f4", 3), ("bx", "<f4"), ("uv", "<f2", 2),
@@ -209,7 +172,7 @@ def tri_shape(nif, name, pos, nrm, uv, tri, texpair, gloss, spec, tex_prefix):
     vbytes = vd.tobytes(); tbytes = tri.astype("<u2").tobytes()
 
     ts = bytearray(struct.pack("<I", 9))
-    for path in (tex_prefix + texpair[0] + ".dds", tex_prefix + texpair[1] + ".dds") + ("",) * 7:
+    for path in (tex_dir + texpair[0] + ".dds", tex_dir + texpair[1] + ".dds") + ("",) * 7:
         ts += struct.pack("<I", len(path)) + path.encode()
     ts_i = nif.add("BSShaderTextureSet", ts)
 
@@ -219,8 +182,8 @@ def tri_shape(nif, name, pos, nrm, uv, tri, texpair, gloss, spec, tex_prefix):
     sh += struct.pack("<4f", 0, 0, 1, 1)                         # uv offset, uv scale
     sh += struct.pack("<I", ts_i)
     sh += struct.pack("<3ff", 0, 0, 0, 1.0)                      # emissive colour, multiple
-    sh += struct.pack("<Ifff", 3, 1.0, 0.0, gloss)               # clamp mode (wrap), alpha, refraction, gloss
-    sh += struct.pack("<3ff", 1, 1, 1, spec)                     # specular colour, strength
+    sh += struct.pack("<Ifff", 3, 1.0, 0.0, GLOSS)               # clamp mode (wrap), alpha, refraction, gloss
+    sh += struct.pack("<3ff", 1, 1, 1, SPEC_STRENGTH)            # specular colour, strength
     sh += struct.pack("<ff", 0.3, 2.0)                           # soft lighting, rim power
     sh_i = nif.add("BSLightingShaderProperty", sh)
 
@@ -281,22 +244,20 @@ def collision(nif, root, hulls, material):
     return co
 
 
-def build(piece, kit, tex_prefix, variant=""):
+def build(piece, kit, tex_dir, variant=""):
     """Returns (nif bytes, shapes [(material, texture pair, pos, nrm, uv, tri)], hulls)."""
     hulls = json.load(open(os.path.join(kit, "collision.json")))[piece]
-    shapes = []
-    for mat, pos, nrm, uv, tri in read_glb(os.path.join(kit, piece + ".glb")):
-        texset, gloss, spec = MATERIALS[mat]
-        pair = VARIANTS[variant].get(mat, (texset, texset + "_n")) if variant else (texset, texset + "_n")
-        shapes += [(mat, pair, gloss, spec) + c for c in chunks(pos, nrm, uv, tri)]
+    (mat, pos, nrm, uv, tri, tan), = read_glb(os.path.join(kit, "game", piece + ".glb"), tangents=True)
+    tex = piece.lower()
+    pair = (tex + ("__" + variant if variant else ""), tex + "_n")
+    assert len(pos) < MAX_V and len(tri) < MAX_V, "%s: game mesh over the BSTriShape limit" % piece
     nif = Nif()
     root = nif.reserve()
     bsx = nif.add("BSXFlags", struct.pack("<II", nif.s("BSX"), 130))
     nif.s(piece)
     co = collision(nif, root, hulls, PIECE_HAVOK_MAT.get(piece, MAT_STONE))
-    kids = [tri_shape(nif, "%s:%s" % (piece, mat), pos, nrm, uv, tri, pair, gloss, spec, tex_prefix)
-            for mat, pair, gloss, spec, pos, nrm, uv, tri in shapes]
-    prims = [(mat, pair, pos, nrm, uv, tri) for mat, pair, gloss, spec, pos, nrm, uv, tri in shapes]
+    kids = [tri_shape(nif, piece, pos, nrm, uv, tri, tan, pair, tex_dir)]
+    prims = [(mat, pair, pos, nrm, uv, tri)]
     o = bytearray(struct.pack("<I", nif.s(piece)) + refs([bsx]) + struct.pack("<I", NONE))
     o += struct.pack("<I", 14) + struct.pack("<3f", 0, 0, 0) + struct.pack("<9f", *IDENT) + struct.pack("<f", 1)
     o += struct.pack("<I", co) + refs(kids) + refs([])
@@ -360,7 +321,7 @@ def verify(data, piece, prims, hulls):
         t, b = bl[k]
         assert t == "BSTriShape"
         r = R(b)
-        assert f["strings"][r.u("I")].endswith(mat)
+        assert f["strings"][r.u("I")] == piece
         assert r.u("I") == 0; r.raw(4 + 4 + 12 + 36 + 4 + 4)
         cx, cy, cz, rad = r.u("4f")
         _skin, sh, _alpha = r.u("III")
@@ -418,19 +379,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kit", default=os.path.join(here, "..", "assets", "kit"))
     ap.add_argument("--only", default="")
-    ap.add_argument("--tex-prefix", default="textures\\mki\\mki_")
+    ap.add_argument("--tex-dir", default="textures\\mki\\")
     a = ap.parse_args()
     col = json.load(open(os.path.join(a.kit, "collision.json")))
     names = [n for n in a.only.split(",") if n] or sorted(col)
     out = os.path.join(a.kit, "nif"); os.makedirs(out, exist_ok=True)
     report = {}
     jobs = [(p, "") for p in names]
-    for p in names:                       # fade variants for pieces carrying Paint / IntCarved
-        mats = {m for m, *_ in read_glb(os.path.join(a.kit, p + ".glb"))}
-        if mats & {"Paint", "IntCarved"}:
-            jobs += [(p, v) for v in VARIANTS]
+    stats = json.load(open(os.path.join(a.kit, "game", "game_stats.json")))
+    for p in names:                       # paint-fade variants: the bake made their albedos
+        jobs += [(p, v) for v in stats[p].get("variants", [])]
     for piece, variant in jobs:
-        data, prims, hulls = build(piece, a.kit, a.tex_prefix, variant)
+        data, prims, hulls = build(piece, a.kit, a.tex_dir, variant)
         info = verify(data, piece, prims, hulls)
         fn = piece.lower() + (f"__{variant}" if variant else "") + ".nif"
         open(os.path.join(out, fn), "wb").write(data)

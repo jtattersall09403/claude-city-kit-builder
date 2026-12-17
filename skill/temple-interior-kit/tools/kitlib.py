@@ -30,15 +30,16 @@ Pipeline per piece (finish):
   Exports: render mesh, _LOD (no weathering) and _COL (convex hulls).
 """
 import bpy, bmesh, math, os, json, random
+from bisect import bisect_right as _bisect
 from mathutils import Vector, Matrix
 
 C = 256.0
 H = C / 2
-MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, MORT, CARV, RUB, PLAS, PAINT, ICARV, SCAL = range(14)
+MAS, PAV, TRIM, ACC, ROOF, WOOD, MONO, MORT, CARV, RUB, PLAS, PAINT, ICARV, SCAL, WEND = range(15)
 MATNAMES = ["Masonry", "Paving", "Trim", "Accent", "RoofCap", "Wood", "Monolith", "Mortar", "Carved", "Rubble",
-            "Plaster", "Paint", "IntCarved", "Scales"]
+            "Plaster", "Paint", "IntCarved", "Scales", "WoodEnd"]
 TEXFILES = ["masonry", "paving", "trim", "accent", "roofcap", "wood", "monolith", "mortar", "carved", "rubble",
-            "plaster", "paint", "icarved", "scales"]
+            "plaster", "paint", "icarved", "scales", "woodend"]
 CARVED = (CARV, ICARV)    # relief materials fitted to an atlas rectangle
 ATLASES = {CARV: {}, ICARV: {}}   # material -> {region: (u0, v0, u1, v1)}; a panel name picks its atlas
 # Carved atlas regions (u0, v0, u1, v1): read from <tex>/carved_atlas.json and icarved_atlas.json
@@ -145,6 +146,8 @@ class Builder:
             mode = None
             if m == WOOD:
                 mode = _grain_uv((x0, x1, y0, y1, z0, z1), k)
+                if mode is None:                       # the end of the member: end grain
+                    m = WEND
             if k not in ("top", "bottom") and m in (TRIM, ACC, CARV, ICARV, PAINT):
                 along_x = k in ("-y", "+y")
                 sgn = 1 if k in ("-y", "+x") else -1
@@ -313,6 +316,198 @@ class Builder:
         face(list(reversed(ring[0])), cap(ring[0])); face(ring[-1], cap(ring[-1]))
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
 
+    def beam(self, x0, x1, y0, y1, z0, z1, finish="hewn", seed=None, sag=0.0, seam_ends=False, mat=None):
+        """A timber member filling the box, made the way it was worked, not as a box. Its long axis
+        is the box's longest side.
+          finish "hewn"   axe- and adze-dressed: each face a run of shallow scallops (6-13 u long,
+                          .25-.6 u deep) whose ridges cross the face on the slant of the swing, the
+                          face a little crowned or dished, the member bowed (to .9 u), twisted (to
+                          1.2 deg) and tapered; arrises either crisp and chewed or waney (the log's
+                          round left on, wandering in and out); one or two drying checks opening
+                          along the grain on its wide faces
+                 "planed" a board or rail: long plane strokes .05-.1 u deep, near-straight, crisp
+                          arrises with small chips
+          sag        extra bow downward at mid-length (a joist under load), u
+          seam_ends  both ends end on a seam plane: they come back to the same plain section
+                     (corners r 1.5) over 12 u, so the next piece's member meets it as a butt joint
+        UVs as `box` gives a wood face: V along the member (the grain), U round it; the ends are
+        WoodEnd (end grain), the heart near the tile's centre."""
+        mat = WOOD if mat is None else mat
+        self.new_part()
+        lo, hi = (x0, y0, z0), (x1, y1, z1)
+        ext = [hi[i] - lo[i] for i in range(3)]
+        L = max(range(3), key=lambda i: ext[i])
+        A, B = [i for i in range(3) if i != L]
+        self.wood_boxes.append((x0, x1, y0, y1, z0, z1))
+        h = math.sin(x0 * 12.9898 + y0 * 78.233 + z0 * 37.719 + x1 * 3.1 + z1 * 1.7) * 43758.5453
+        rng = random.Random(seed if seed is not None else int(abs(h) * 1000) % 100000)
+        ou, ov = h % 1, (h * 7.13) % 1
+        hewn = finish == "hewn"
+        l0, l1 = lo[L], hi[L]; Ln = l1 - l0
+        wa, wb = ext[A] / 2, ext[B] / 2
+        ca, cb = (lo[A] + hi[A]) / 2, (lo[B] + hi[B]) / 2
+
+        def wave(amp, wl_lo, wl_hi):                       # smooth 1D wander, a few sines
+            ks = [(rng.uniform(wl_lo, wl_hi), rng.uniform(0, 6.283), rng.uniform(.5, 1)) for _ in range(3)]
+            tot = sum(k[2] for k in ks)
+            return lambda s: amp * sum(a * math.sin(6.283 * s / wl + ph) for wl, ph, a in ks) / tot
+        bowA = rng.uniform(-1, 1) * (.9 if hewn else .2); bowB = rng.uniform(-1, 1) * (.9 if hewn else .2)
+        wA, wB = wave(.35 if hewn else .06, 50, 140), wave(.35 if hewn else .06, 50, 140)
+        twist = math.radians(rng.uniform(-1.2, 1.2) if hewn else rng.uniform(-.25, .25))
+        taper = rng.uniform(-.03, .03) if hewn else 0.0
+        sizeA, sizeB = wave(.25 if hewn else .04, 40, 120), wave(.25 if hewn else .04, 40, 120)
+        # arrises: four corners, (+A+B), (-A+B), (-A-B), (+A-B), counter-clockwise
+        thin = min(wa, wb)
+        corners = []
+        for j in range(4):
+            if hewn and rng.random() < .4:                   # waney: the log's round, coming and going
+                corners.append(("wane", rng.uniform(2.2, 4.8), wave(1, 25, 70), rng.uniform(0, 1)))
+            else:
+                corners.append(("crisp", rng.uniform(.45, 1.0) if hewn else rng.uniform(.3, .6), wave(1, 6, 18), 0))
+        # scallops per face: cut positions along the member, slant of the swing, depth per cut
+        faces = []
+        for k in range(4):
+            cuts = [l0 - 20.0]
+            while cuts[-1] < l1 + 20:
+                cuts.append(cuts[-1] + (rng.uniform(6, 13) if hewn else rng.uniform(22, 45)))
+            faces.append(dict(cuts=cuts, dep=[rng.uniform(.25, .6) if hewn else rng.uniform(.04, .1) for _ in cuts],
+                              slant=rng.uniform(.25, .6) * rng.choice((-1, 1)) if hewn else rng.uniform(-.08, .08),
+                              crown=rng.uniform(-.35, .35) if hewn else rng.uniform(-.05, .05)))
+        # drying checks on the wide faces (sides 0 and 2 run along A at +-B, sides 1 and 3 along B)
+        wide = (0, 2) if wa >= wb else (1, 3)
+        checks = {}
+        if hewn:
+            for k in wide:
+                if rng.random() < .7 and min(wa, wb) > 4:
+                    a0 = rng.uniform(.05, .45) * Ln; a1 = min(Ln, a0 + rng.uniform(.3, .6) * Ln)
+                    checks[k] = (l0 + a0, l0 + a1, rng.uniform(.32, .68), rng.uniform(1.2, min(2.6, .35 * thin * 2)),
+                                 rng.uniform(.45, .9), wave(.04, 30, 80))
+        dc = 1.5
+        n_side = [max(4, int(math.ceil((2 * (wa if k in (0, 2) else wb)) / dc))) for k in range(4)]
+        NARC = 4
+        ds = 1.4
+        ns = max(3, int(math.ceil(Ln / ds)) + 1)
+
+        def scallop(k, s, u, W):
+            f = faces[k]
+            s2 = s + f["slant"] * (u - .5) * W
+            cuts = f["cuts"]
+            j = max(0, min(len(cuts) - 2, int(_bisect(cuts, s2)) - 1))
+            tau = (s2 - cuts[j]) / (cuts[j + 1] - cuts[j])
+            d = f["dep"][j] * max(0.0, 1 - (2 * tau - 1) ** 2) ** .8
+            return d + f["crown"] * (1 - (2 * u - 1) ** 2) * (-1)      # crown > 0 bulges out
+
+        rings = []; ring_u = []
+        for i in range(ns):
+            s = l0 + Ln * i / (ns - 1)
+            t = (s - l0) / Ln
+            env = 1.0
+            if seam_ends:                                     # plain section at both ends
+                e = min(s - l0, l1 - s) / 12.0
+                env = 0.0 if e <= 0 else 1.0 if e >= 1 else e * e * (3 - 2 * e)
+            oa = env * (bowA * math.sin(math.pi * t) + wA(s))
+            ob = env * (bowB * math.sin(math.pi * t) + wB(s)) - (sag * math.sin(math.pi * t) if B == 2 else 0)
+            if A == 2:
+                oa -= sag * math.sin(math.pi * t)
+            th = env * twist * (t - .5)
+            ha = wa * (1 + env * (taper * (t - .5))) + env * sizeA(s)
+            hb = wb * (1 + env * (taper * (t - .5))) + env * sizeB(s)
+            rad = []
+            for j, (kind, r0, wv, ph) in enumerate(corners):
+                if kind == "wane":
+                    r = 1.2 + (r0 - 1.2) * max(0.0, min(1.0, .5 + wv(s) * 1.2 + (ph - .5)))
+                else:
+                    r = r0 * (1 + .6 * max(0.0, wv(s)))
+                r = env * r + (1 - env) * 1.5
+                rad.append(min(r, .42 * min(ha, hb) * 2))
+            # section, counter-clockwise from the +A+B corner, in (a, b) about the centre
+            P2 = []; U2 = []
+            cen = [(ha - rad[0], hb - rad[0]), (-ha + rad[1], hb - rad[1]), (-ha + rad[2], -hb + rad[2]), (ha - rad[3], -hb + rad[3])]
+            nrm = [(0, 1), (-1, 0), (0, -1), (1, 0)]          # outward normal of side k (side k: corner k -> k+1)
+            for k in range(4):
+                c0, c1 = cen[k], cen[(k + 1) % 4]
+                # arc of corner k from the previous side's normal to this side's normal
+                n_prev = nrm[(k - 1) % 4]; n_cur = nrm[k]
+                a_prev = math.atan2(n_prev[1], n_prev[0]); a_cur = math.atan2(n_cur[1], n_cur[0])
+                while a_cur < a_prev:
+                    a_cur += 2 * math.pi
+                for q in range(1, NARC):
+                    a = a_prev + (a_cur - a_prev) * q / NARC
+                    P2.append((c0[0] + rad[k] * math.cos(a), c0[1] + rad[k] * math.sin(a), k, None))
+                # side k from corner k to corner k+1 (tangent points), sampled, scalloped, maybe checked
+                pa = (c0[0] + rad[k] * n_cur[0], c0[1] + rad[k] * n_cur[1])
+                pb = (c1[0] + rad[(k + 1) % 4] * n_cur[0], c1[1] + rad[(k + 1) % 4] * n_cur[1])
+                W = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+                ck = checks.get(k)
+                qc = int(ck[2] * n_side[k]) if ck else -1          # the check sits in one fixed interval
+                for q in range(n_side[k] + 1):
+                    u = q / n_side[k]
+                    pts = [(u, 0.0)]
+                    if q == qc:
+                        du = 1 / n_side[k]
+                        g = 0.0
+                        if ck[0] < s < ck[1]:
+                            g = env * math.sin(math.pi * (s - ck[0]) / (ck[1] - ck[0])) ** .6
+                        w = min((.08 + ck[4] * g) / max(W, 1), .6 * du)
+                        uc = min(max(u + du / 2 + ck[5](s) * du * 4, u + w / 2 + .1 * du), u + du - w / 2 - .1 * du)
+                        pts += [(uc - w / 2, 0.0), (uc, ck[3] * g + .04), (uc + w / 2, 0.0)]
+                    for (uu, inward) in pts:
+                        d = env * scallop(k, s, uu, W) * min(1.0, 4 * uu, 4 * (1 - uu)) ** .5
+                        x = pa[0] + (pb[0] - pa[0]) * uu - n_cur[0] * (d + inward)
+                        y = pa[1] + (pb[1] - pa[1]) * uu - n_cur[1] * (d + inward)
+                        P2.append((x, y, k, uu))
+            # count must not change from station to station (checks always carry their 3 points)
+            co, si = math.cos(th), math.sin(th)
+            ring = []; per = [0.0]
+            for (a, b_, _, _) in P2:
+                ra_, rb_ = a * co - b_ * si, a * si + b_ * co
+                p = [0.0, 0.0, 0.0]; p[L] = s; p[A] = ca + oa + ra_; p[B] = cb + ob + rb_
+                ring.append(p)
+            for q in range(1, len(ring)):
+                per.append(per[-1] + math.dist(ring[q], ring[q - 1]))
+            rings.append(ring); ring_u.append(per)
+        nv = len(rings[0])
+        assert all(len(r) == nv for r in rings), "beam section changed size"
+        V = [[self.bm.verts.new(p) for p in r] for r in rings]
+
+        def face(vs, uvs, m=mat):
+            f = self.bm.faces.new(vs); f.material_index = m
+            for l, uv in zip(f.loops, uvs):
+                l[self.uv].uv = uv
+            return f
+        tot = [ring_u[i][-1] + math.dist(rings[i][-1], rings[i][0]) for i in range(ns)]
+        for i in range(ns - 1):
+            v0 = (l0 + Ln * i / (ns - 1)) / C + ov; v1 = (l0 + Ln * (i + 1) / (ns - 1)) / C + ov
+            for q in range(nv):
+                q1 = (q + 1) % nv
+                u0a = ring_u[i][q] / C + ou; u0b = (ring_u[i][q1] if q1 else tot[i]) / C + ou
+                u1a = ring_u[i + 1][q] / C + ou; u1b = (ring_u[i + 1][q1] if q1 else tot[i + 1]) / C + ou
+                try:
+                    face([V[i][q], V[i][q1], V[i + 1][q1], V[i + 1][q]],
+                         [(u0a, v0), (u0b, v0), (u1b, v1), (u1a, v1)])
+                except ValueError:
+                    pass
+        hj = (rng.uniform(-.15, .15) * wa, rng.uniform(-.15, .15) * wb)   # the heart, a little off centre
+        for end, ring in ((0, V[0]), (1, V[-1])):           # end grain: a fan round the heart
+            c = Vector((0, 0, 0))
+            for v in ring:
+                c += v.co
+            c /= len(ring)
+            cv = self.bm.verts.new(c)
+            cuv = lambda p, c=c: ((p[A] - c[A] - hj[0]) / C + .5, (p[B] - c[B] - hj[1]) / C + .5)
+            for q in range(nv):
+                a_, b_ = ring[q], ring[(q + 1) % nv]
+                vs = [cv, b_, a_] if end == 0 else [cv, a_, b_]
+                try:
+                    f = self.bm.faces.new(vs)
+                except ValueError:
+                    continue
+                f.material_index = WEND if mat == WOOD else mat; f.normal_update()
+                for l in f.loops:
+                    l[self.uv].uv = cuv(l.vert.co)
+        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=.01)
+        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+
     def mesh(self, verts, faces, mat, uvmode=None):
         """Closed free-form mesh (shared vertices), e.g. a boulder; box-projected UVs by default."""
         self.new_part()
@@ -460,7 +655,7 @@ def chip_cutters(base, w, mats, rng):
     for e in bm.edges:
         if len(e.link_faces) != 2 or not e.is_convex:
             continue
-        if any(f.material_index in (WOOD, ACC) for f in e.link_faces):
+        if any(f.material_index in (WOOD, WEND, ACC) for f in e.link_faces):
             continue
         # skip edges of thin plates: both faces must be at least ~2 chip radii deep
         if min(f.calc_area() for f in e.link_faces) < (rmax * 2.2) ** 2:
@@ -1060,7 +1255,7 @@ PILLOW_H = {}
 PILLOW_LUMP = {}
 
 
-def _retess_flat(bm, target, g=11.0):
+def _retess_flat(bm, target, g=11.0, shared=True):
     """Exact booleans leave flat faces as fans of slivers; displaced, slivers crease into streaks
     and smooth shading smears them into X / wedge facets. Re-triangulate every flat region (target
     faces, one plane, one material) from scratch: its boundary (edges split to <= g) plus an even
@@ -1096,6 +1291,8 @@ def _retess_flat(bm, target, g=11.0):
     long_ = {}
     for _, reg in regions():                     # split long boundary edges (neighbours share the split)
         for e in boundary(reg):
+            if not shared and not all(target(o) for o in e.link_faces):
+                continue                         # leave edges shared with other faces as they are
             n = int(e.calc_length() // g)
             if n:
                 long_.setdefault(min(n, 40), set()).add(e)
@@ -1103,13 +1300,14 @@ def _retess_flat(bm, target, g=11.0):
         bmesh.ops.subdivide_edges(bm, edges=list(es), cuts=n, use_grid_fill=False)
     done = 0
     for (k, pos, off, mi), reg in regions():
-        if len(reg) < 3:
+        if len(reg) < 3 and all(len(f.verts) <= 4 for f in reg):   # a big n-gon is a fan of slivers to be
             continue
         a0, a1 = [i for i in range(3) if i != k]
         bnd = boundary(reg)
         bv = list({v for e in bnd for v in e.verts}); idx = {v: i for i, v in enumerate(bv)}
         P = np.array([(v.co[a0], v.co[a1]) for v in bv])
         lo, hi = P.min(0), P.max(0)
+        dbg = os.environ.get("KDEBUG") and (len(reg) > 40 or any(len(f.verts) > 12 for f in reg))
         if (hi - lo).min() < 2 * g:
             continue                             # narrow strip: leave as is
         # interior points: offset-row grid, kept >= .55 g from every boundary segment
@@ -1129,9 +1327,9 @@ def _retess_flat(bm, target, g=11.0):
         try:
             V2, E2, F2, ov, oe, of = delaunay_2d_cdt(pts, cons, [], 0, 1e-6)
         except Exception:
-            continue
+            dbg and print("retess: CDT failed", MATNAMES[mi], len(reg)); continue
         if any(not ov[i] for f in F2 for i in f):
-            continue                             # CDT added a vertex (crossing constraints): skip
+            dbg and print("retess: CDT added vertices", MATNAMES[mi], len(reg)); continue
         # inside = odd parity of constrained edges crossed from the hull
         ekey = lambda a, b: (a, b) if a < b else (b, a)
         con = {ekey(*E2[i]) for i, o in enumerate(oe) if o}
@@ -1155,7 +1353,7 @@ def _retess_flat(bm, target, g=11.0):
                                  for j in range(len(f)))) / 2
         A0 = sum(f.calc_area() for f in reg)
         if not inside or abs(sum(area(f) for f in inside) - A0) > 1e-3 * A0 + .5:
-            continue
+            dbg and print("retess: area mismatch", MATNAMES[mi], len(reg), A0, sum(area(f) for f in inside) if inside else 0); continue
         # UVs: affine in the plane over the whole region (box projection) or skip
         X, U = [], []
         for f in reg:
@@ -1164,7 +1362,8 @@ def _retess_flat(bm, target, g=11.0):
         X, U = np.array(X), np.array(U)
         M, *_ = np.linalg.lstsq(X, U, rcond=None)
         if np.abs(X @ M - U).max() > 2e-3:
-            continue
+            dbg and print("retess: UV not affine", MATNAMES[mi], len(reg)); continue
+        dbg and print("retess: ok", MATNAMES[mi], len(reg))
         smooth = reg[0].smooth
         old_e = {e for f in reg for e in f.edges}; old_v = {v for f in reg for v in f.verts}
         bmesh.ops.delete(bm, geom=reg, context="FACES_ONLY")
@@ -1602,11 +1801,17 @@ def finish(b, name, mats, bevel=0, weather=None, seed=0, lod=False, joints=None)
         d.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier="D")
         base.data.validate(clean_customdata=False)
-        if tri_count(base) < .8 * want:       # the collapse ran away: keep the full mesh
-            print(f"WARNING {name}: decimate gave {tri_count(base)} of {int(want)} tris; kept the full mesh")
-            old = base.data; base.data = keep; bpy.data.meshes.remove(old)
-        else:
-            bpy.data.meshes.remove(keep)
+        for k_ in range(3):                   # the collapse ran away: retry from the full mesh, asking more
+            got = tri_count(base)
+            if got >= .8 * want:
+                break
+            print(f"WARNING {name}: decimate gave {got} of {int(want)} tris; retrying", flush=True)
+            old = base.data; base.data = keep.copy(); bpy.data.meshes.remove(old)
+            d = base.modifiers.new("D", "DECIMATE"); d.decimate_type = "COLLAPSE"
+            d.ratio = min(1.0, dec * (want / max(got, 1)) ** (k_ + 1) * 1.1); d.use_collapse_triangulate = True
+            bpy.ops.object.modifier_apply(modifier="D")
+            base.data.validate(clean_customdata=False)
+        bpy.data.meshes.remove(keep)
     # smooth shading with sharp edges above 35 deg: displaced stone faces shade softly (no
     # triangle facets) while arrises, chips and cracks stay crisp; exported as split normals
     for p in base.data.polygons:
@@ -1644,15 +1849,16 @@ SCULPT = {
     CARV: dict(STONE_F, fillet=(1.0, 2.2), bite=.12, oct=((64, .8), (16, .45), (8, .32), (4, .22)), fine=(1.6, 3.4)),
     PLAS: dict(fillet=(3.5, 7.0), bite=.15,                      # trowelled lime: soft, round arrises
                oct=((128, 5.0), (64, 3.2), (32, 1.6), (16, .8), (8, .45), (4, .3)), fine=(1.8, 4.4)),
-    WOOD: dict(fillet=(1.6, 4.0), bite=.22,                        # adzed hardwood: grain-stretched noise
-               oct=((128, 1.0), (64, .9), (32, .7), (16, .5), (8, .3), (4, .16)), fine=(1.5, 3.8), grain=6.0,
-               adze=(9.0, .45)),
+    WOOD: dict(fillet=(.4, 1.0), bite=.12,                         # timber: shape, scallops, checks and
+               oct=((16, .22), (8, .16), (4, .1)), fine=(1.2, 3.0), grain=6.0,   # wane are built by
+               adze=(9.0, 0.0)),                                   # Builder.beam; only grain-stretched fuzz here
 }
-TRI_BUDGET = 100000   # render triangles per piece (weather["budget"] overrides); see finish()
+TRI_BUDGET = 400000   # triangles of the sculpted source mesh (weather["budget"] overrides); see finish()
 DETAIL = 1.6      # sculpt sampling (see sculpt(): edge lengths x DETAIL); KDETAIL / weather["detail"] override
 SCULPT[MORT] = dict(fillet=(0, 0), bite=.1, oct=((16, .6), (4, .4)), fine=(1.4, 3.0))
 SCULPT[PAINT] = SCULPT[PLAS]
 SCULPT[ICARV] = SCULPT[CARV]
+SCULPT[WEND] = SCULPT[WOOD]
 SCULPT[SCAL] = dict(SCULPT[CARV], fillet=(1.2, 2.6), oct=((64, 1.0), (16, .5), (8, .35), (4, .22)))
 
 
@@ -1792,6 +1998,13 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         return
     joints = joints or {}
     bm = bmesh.new(); bm.from_mesh(ob.data)
+    bm.normal_update()
+    # flat faces cut by the union come as fans of slivers; refined and displaced, slivers shade as
+    # flat shards. Re-mesh every flat axis-aligned region (not carvings) evenly first.
+    # (stone is left alone: its joint and fillet fields drive its own refinement)
+    _retess_flat(bm, lambda f: (f.material_index in (PLAS, PAINT, WOOD, WEND)
+                                and max(abs(f.normal[0]), abs(f.normal[1]), abs(f.normal[2])) > .9999), g=6.0,
+                shared=False)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bm.normal_update()
 
@@ -1886,6 +2099,8 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         fs = e.link_faces
         if len(fs) != 2 or fs[0][hid] or fs[1][hid] or not e.is_convex:
             continue
+        if fs[0].material_index in (WOOD, WEND) or fs[1].material_index in (WOOD, WEND):
+            continue                               # timber is built with its own arrises (Builder.beam)
         if fs[0].normal.angle(fs[1].normal, 0) < math.radians(22):
             continue
         ra, rb = R[fs[0][reg]], R[fs[1][reg]]
@@ -1924,6 +2139,8 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         fs = e.link_faces
         if len(fs) != 2 or fs[0][hid] or fs[1][hid] or e.is_convex:
             continue
+        if fs[0].material_index in (WOOD, WEND) and fs[1].material_index in (WOOD, WEND):
+            continue                               # checks and scallop valleys within a member
         if fs[0].normal.angle(fs[1].normal, 0) < math.radians(30):
             continue
         a, b = e.verts[0].co, e.verts[1].co
@@ -1978,6 +2195,7 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         # short; along it, it hardly bends, and edges may stay long (ALONG)
         Dn = (B - A) / _np.maximum(L, 1e-9)[:, None]
         tgt = FINE1[Mi].copy()
+        WD = (Mi == WOOD) | (Mi == WEND)             # timber comes at its finished resolution
 
         def aniso(cos_, across, along=ALONG):
             return 1.0 / _np.sqrt(cos_ ** 2 / along ** 2 + (1 - cos_ ** 2) / across ** 2)
@@ -2006,8 +2224,13 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         dj, jdir = jdist(Mid, Rg)
         cs = _np.abs((Dn * jdir).sum(1))
         tgt = _np.where(dj < JZ, _np.minimum(tgt, aniso(cs, JFINE, 2.6)), tgt)    # joints: never coarser
+        tgt = _np.where(WD, _np.maximum(tgt, 2.2), tgt)
         sel = L > 1.5 * tgt
         split = [cand[i][0] for i in _np.where(sel)[0]]
+        if os.environ.get("KDEBUG"):
+            from collections import Counter
+            print("  refine", it, len(bm.faces), "split", len(split),
+                  Counter(MATNAMES[Mi[i]] for i in _np.where(sel)[0]).most_common(4), flush=True)
         if not split:
             break
         bmesh.ops.subdivide_edges(bm, edges=split, cuts=1, use_grid_fill=False)
@@ -2162,7 +2385,7 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         if not m.any():
             continue
         Pm = P[m].copy()
-        if mi == WOOD and wood_boxes:
+        if mi in (WOOD, WEND) and wood_boxes:
             # grain along each member's long axis: the member whose box holds the point most deeply
             ax = _np.zeros(m.sum(), int); best = _np.full(m.sum(), -1e9)
             for bx in wood_boxes:

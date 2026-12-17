@@ -1,5 +1,7 @@
 """Write assets/kit/kit.json: one machine-readable description of the interior kit (pieces, sizes,
-snap rules, anchors, collision boxes, materials and texture files) for importers and for agents.
+snap rules, anchors, collision boxes, the game files and the sculpt's materials) for importers and
+for agents. Run it after make_game.py and make_nif.py: each piece's game entry comes from
+<kit>/game/game_stats.json.
 
   python3 make_manifest.py <kit dir>
 """
@@ -8,6 +10,7 @@ import json, os, sys
 kit = sys.argv[1]
 stats = json.load(open(os.path.join(kit, "kit_stats.json")))
 col = json.load(open(os.path.join(kit, "collision.json")))
+game = json.load(open(os.path.join(kit, "game", "game_stats.json")))
 WALL = "origin on the midpoint of a cell edge (x or y a multiple of 256, the other 128 + n*256), z = level*304; rot 0/90/180/270 so the face looks into the room (S side of a cell 0, E 90, N 180, W 270 = -90)"
 SNAP = [
  ("MKI_WallDoor", "as MKI_Wall; the room side of the exterior MK_WallDoor with the same frame suffix (_Carved, _Corbel, none = plain)"),
@@ -31,7 +34,7 @@ MATS = [("Masonry", "masonry", "ashlar courses, piers, steps"),
         ("Trim", "trim", "door stops and small trims"),
         ("Accent", "accent", "fitted accent panels"),
         ("RoofCap", "roofcap", "(exterior set; unused inside)"),
-        ("Wood", "wood", "joists, wainscot, plates, door planks; grain along each member"),
+        ("Wood", "wood", "long grain of joists, posts, plates, wainscot, door planks; along each member"),
         ("Monolith", "monolith", "single dressed stones: jambs, lintels, capitals, girders, shafts"),
         ("Mortar", "mortar", "joint packing inside the carved joints"),
         ("Carved", "carved", "the exterior carved atlas (door, jamb, lintel, boss, tympanum, warden pier)"),
@@ -39,7 +42,8 @@ MATS = [("Masonry", "masonry", "ashlar courses, piers, steps"),
         ("Plaster", "plaster", "lime plaster and limewash"),
         ("Paint", "paint", "painted bands; fade variants paint_faded, paint_ghost"),
         ("IntCarved", "icarved", "the interior carved atlas (glyphs, roots, eggs, scales, Hist roundel, stele); fade variants icarved_faded, icarved_ghost"),
-        ("Scales", "scales", "serpent skin on the serpent statues")]
+        ("Scales", "scales", "serpent skin on the serpent statues"),
+        ("WoodEnd", "woodend", "end grain: the sawn or axed ends of timber members (heart at the tile centre)")]
 pieces = {}
 for name, st in stats.items():
     boxes = []
@@ -49,12 +53,20 @@ for name, st in stats.items():
             (x in (min(xs), max(xs)) and y in (min(ys), max(ys)) and z in (min(zs), max(zs))) for x, y, z in h)
         boxes.append({"type": "box", "min": [min(xs), min(ys), min(zs)], "max": [max(xs), max(ys), max(zs)]} if box
                      else {"type": "convex", "points": h})
+    g, low = game[name], name.lower()
     pieces[name] = {
-        "desc": st["desc"], "dims_units": st["dims_units"], "tris": st["tris"], "tris_lod": st["tris_lod"],
-        "files": {"render": [f"{name}.glb", f"{name}.fbx", f"{name}.obj"], "lod": f"lod/{name}_LOD.glb",
-                  "collision_mesh": f"col/{name}_COL.glb"},
-        "nif": f"meshes/mki/{name.lower()}.nif",
-        "nif_file": f"nif/{name.lower()}.nif" if os.path.exists(os.path.join(kit, "nif", name.lower() + ".nif")) else None, "snap": next((t for b, t in SNAP if name.startswith(b)), ""), "anchors": st.get("anchors", []), "materials": st.get("materials", []),
+        "desc": st["desc"], "dims_units": st["dims_units"],
+        "game": {"nif": f"meshes/mki/{low}.nif", "tris": g["tris"], "draw_calls": 1,
+                 "textures": [f"textures/mki/{low}.dds", f"textures/mki/{low}_n.dds"],
+                 "texture_px": g["tex"], "texels_per_unit": g["texels_per_u"],
+                 "variants": {v: {"nif": f"meshes/mki/{low}__{v}.nif", "albedo": f"textures/mki/{low}__{v}.dds"}
+                              for v in g.get("variants", [])}},
+        "files": {"nif": f"nif/{low}.nif", "game_mesh": f"game/{name}.glb",
+                  "game_textures": [f"game/tex/{name}.png", f"game/tex/{name}_n.png"],
+                  "sculpt": [f"{name}.glb", f"{name}.fbx", f"{name}.obj"], "sculpt_tris": st["tris"],
+                  "blockout": f"lod/{name}_LOD.glb", "collision_mesh": f"col/{name}_COL.glb"},
+        "snap": next((t for b, t in SNAP if name.startswith(b)), ""), "anchors": st.get("anchors", []),
+        "materials": st.get("materials", []),
         "collision": boxes,
     }
 out = {
@@ -66,9 +78,10 @@ out = {
  "rotation": "degrees about Z, counter-clockwise seen from above (CSV also gives Skyrim's clockwise value)",
  "anchor_facing": "degrees CCW from the piece's local +Y; null = no direction",
  "exterior_match": "a room of w x d cells is the inside of an exterior building of w x d cells: interior wall faces sit 32u inside the grid line, exactly where the exterior MK_Wall's back is, so the clear floor is (256w - 64) x (256d - 64)",
- "paint_variants": "pieces whose materials include Paint or IntCarved also ship as <piece>__faded and <piece>__ghost NIFs",
- "materials": [{"slot": i, "name": n, "png": f"{f}.png", "png_normal": f"{f}_n.png", "dds": f"textures/mki/mki_{f}.dds",
-                "dds_normal": f"textures/mki/mki_{f}_n.dds", "use": u} for i, (n, f, u) in enumerate(MATS)],
+ "game_mesh": "each piece is one shape (one draw call) of a few thousand triangles with its own albedo and normal map (specular in the normal's alpha), baked from the detailed sculpt",
+ "paint_variants": "pieces whose sculpt includes Paint or IntCarved also ship as <piece>__faded and <piece>__ghost NIFs: the same mesh on a faded albedo",
+ "sculpt_materials": [{"slot": i, "name": n, "png": f"{f}.png", "png_normal": f"{f}_n.png", "use": u}
+                      for i, (n, f, u) in enumerate(MATS)],
  "pieces": pieces,
 }
 json.dump(out, open(os.path.join(kit, "kit.json"), "w"), indent=1)

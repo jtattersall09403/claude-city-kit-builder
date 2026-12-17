@@ -154,57 +154,94 @@ def paint():
 
 
 # ------------------------------------------------------------------ wood
+WOOD_BASE = np.array([74, 58, 44], float)       # smoke-aged marsh hardwood: warm brown, not red
+WOOD_GREY = np.array([98, 90, 80], float)       # dry, rubbed, silvered
+WOOD_DARK = np.array([44, 35, 28], float)
+
+
 def wood():
-    """Smoke-darkened marsh hardwood at native 2048 px, grain along V (kitlib lays V along each
-    member's long axis). Irregular growth rings bent round knots and arched (flat-sawn cathedral
-    figure), open pores in dashes, drying checks, raised latewood where the soft wood has worn,
-    adze scallops across the grain, greyed and polished patches. Replaces the stone set's 512 px wood."""
+    """Long grain of hewn marsh hardwood at native 2048 px (8 px per u), grain along V (kitlib lays
+    V along each member). What makes a hewn beam read as one, at the texture's scale (the member's
+    bow, twist, scallops, wane and checks are geometry, Builder.beam): fine dense growth lines
+    (200-300 a tile, uneven, low contrast) with the interlocked ribbon of a tropical hardwood
+    (light and dark bands 1-3 cm wide that drift); the fibre torn out where the axe ran against
+    the grain (short dark pits along the grain); weathered raised grain; long mineral streaks;
+    greyed and soot-darkened patches. Matte: the normal map is gentle, so it never glitters."""
     n = HI
     yy, xx = np.mgrid[0:n, 0:n].astype(float)
     X, Y = xx / n, yy / n
-    # ring coordinate: across the grain, bent by low-frequency warp, knots and cathedral arches
-    warp = gn(n, 220, 801) * .008 + gn(n, 60, 802) * .0009
+    warp = gn(n, 260, 801) * .006 + gn(n, 70, 802) * .0012
     t = X + warp
-    for k in range(4):                                              # cathedral figure, periodic in V
-        r = np.random.default_rng(810 + k)
-        cx, amp, per = r.random(), .03 + .05 * r.random(), 1
-        dx = (X - cx + .5) % 1 - .5
-        t += amp * np.exp(-(dx / (.05 + .06 * r.random())) ** 2) * np.cos(2 * np.pi * (per * Y + r.random()))
-    knots = np.zeros((n, n))
-    for k in range(6):
-        r = np.random.default_rng(830 + k)
-        cx, cy, rad = r.random(), r.random(), (.006 + .012 * r.random())
-        dx = (X - cx + .5) % 1 - .5; dy = ((Y - cy + .5) % 1 - .5) / 2.6
-        d = np.hypot(dx, dy)
-        t += rad * 1.6 * np.sign(dx) * np.exp(-(d / (rad * 3.5)) ** 2)   # rings flow round the knot
-        knots = np.maximum(knots, np.clip(1 - d / rad, 0, 1))
-    rings = 64                                                       # rings per tile (periodic)
-    ph = t * rings
-    ph = ph + .35 * np.sin(ph * .37 + 1.3) + .25 * np.sin(ph * .113 + 4.0)   # uneven spacing
+    ph = t * 240
+    ph = ph + 1.6 * np.sin(ph * .11 + 1.3) + .9 * np.sin(ph * .37 + 4.0) + gn(n, 30, 803) * .4   # uneven spacing
     f = ph % 1
-    late = np.clip((f - .72) / .28, 0, 1) ** 1.5 * np.clip((1 - f) / .06, 0, 1)   # sharp latewood band
-    late *= .65 + .35 * np.clip(gn(n, 30, 840) * .5 + .5, 0, 1)
-    pores = ndimage.gaussian_filter(np.random.default_rng(841).standard_normal((n, n)), (7, .7), mode="wrap")
-    pores = np.clip((pores / pores.std() - 1.9) * 1.2, 0, 1) * (1 - late * .6)
-    checks = ndimage.gaussian_filter(np.random.default_rng(842).standard_normal((n, n)), (60, .6), mode="wrap")
-    checks = np.clip((np.abs(checks / checks.std()) - 2.7) * 3, 0, 1) * np.clip(gn(n, 50, 843) - .3, 0, 1)
-    adze = (1 - np.abs(np.cos(np.pi * (Y * 28 + gn(n, 60, 844) * .25)))) ** 2    # scallops across grain
-    adze *= np.clip(gn(n, 90, 845) * .5 + .6, 0, 1)
-    fine = gn(n, 1.2, 846)
-    h = .5 + late * .10 - pores * .07 - checks * .35 - adze * .06 + fine * .012 + gn(n, 120, 847) * .05 - knots * .05
-    # colour: dark red-brown, smoke-browned, greyed where dry, polished where hands pass
-    base = np.array([92, 62, 42], float)
-    lum = .88 + gn(n, 200, 850) * .07 + gn(n, 18, 851) * .035 - late * .30 - pores * .25 - checks * .45 \
-        - knots * .35 + fine * .025 + adze * .05
-    col = base[None, None] * lum[..., None]
-    strip = gn(n, 80, 852)                                           # streaks along the grain
-    strip = ndimage.gaussian_filter(strip, (40, 2), mode="wrap"); strip /= strip.std()
-    col *= (1 + strip * .06)[..., None]
-    grey = np.clip(gn(n, 140, 853) * .6 - .35, 0, 1) * .45
-    col = col * (1 - grey[..., None]) + np.array([104, 96, 86], float) * grey[..., None] * lum[..., None]
-    soot = np.clip(gn(n, 100, 854) * .5 - .2, 0, 1) * .3
+    late = np.clip((f - .7) / .3, 0, 1) ** 2 * np.clip((1 - f) / .08, 0, 1)
+    late *= .55 + .45 * np.clip(gn(n, 25, 804) * .5 + .5, 0, 1)
+    # interlocked grain: ribbon bands across, drifting along the member
+    rib = np.sin(2 * np.pi * (X * 14 + gn(n, 300, 805) * .5 + Y * .9))
+    rib = np.tanh(rib * 1.8) * np.clip(gn(n, 220, 806) * .5 + .6, 0, 1)
+    # torn-out fibre: short dark pits stretched along the grain
+    tear = ndimage.gaussian_filter(np.random.default_rng(807).standard_normal((n, n)), (9, .9), mode="wrap")
+    tear = np.clip((tear / tear.std() - 2.1) * 1.4, 0, 1) * np.clip(gn(n, 60, 808) * .6 + .4, 0, 1)
+    # open pores: fine dashes
+    pores = ndimage.gaussian_filter(np.random.default_rng(809).standard_normal((n, n)), (3, .5), mode="wrap")
+    pores = np.clip((pores / pores.std() - 2.3), 0, 1)
+    # hairline checks along the grain (the deep ones are geometry)
+    checks = ndimage.gaussian_filter(np.random.default_rng(810).standard_normal((n, n)), (70, .6), mode="wrap")
+    checks = np.clip((np.abs(checks / checks.std()) - 2.9) * 3, 0, 1) * np.clip(gn(n, 50, 811) - .4, 0, 1)
+    fine = gn(n, 1.0, 812)
+    raised = ndimage.gaussian_filter(np.random.default_rng(813).standard_normal((n, n)), (6, .8), mode="wrap")
+    raised /= raised.std()
+    h = .5 + late * .05 + raised * .008 - tear * .09 - pores * .03 - checks * .25 + fine * .004 + gn(n, 140, 814) * .03
+    # colour
+    streak = ndimage.gaussian_filter(np.random.default_rng(815).standard_normal((n, n)), (120, 4), mode="wrap")
+    streak /= streak.std()
+    lum = 1 + gn(n, 220, 816) * .07 + rib * .07 + streak * .06 - late * .16 - pores * .2 - tear * .35 - checks * .4 + fine * .015
+    col = WOOD_BASE[None, None] * lum[..., None]
+    dark = np.clip(streak * .5 - .55, 0, 1) * .6                     # mineral streaks
+    col = col * (1 - dark[..., None]) + WOOD_DARK * dark[..., None]
+    grey = np.clip(gn(n, 160, 817) * .55 - .3, 0, 1) * .5             # dry, silvered
+    col = col * (1 - grey[..., None]) + WOOD_GREY * grey[..., None] * lum[..., None]
+    soot = np.clip(gn(n, 110, 818) * .5 - .25, 0, 1) * .3
     col = col * (1 - soot[..., None]) + np.array(SOOT, float) * soot[..., None]
-    write("wood", col, h, strength=26.0)
+    write("wood", col, h, strength=14.0)
+
+
+def woodend():
+    """End grain of the same hardwood (Builder.beam lays the heart at the tile's centre, 8 px per u):
+    uneven growth rings (.45-.9 u apart) round a slightly eccentric heart, fine medullary rays,
+    two to four radial drying checks opening outward from the heart, the end dressed with axe facets
+    (broad planes meeting at soft ridges) and darker than the long grain, as end grain drinks soot."""
+    n = HI
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    U, V = (xx - n / 2) / 8.0, (yy - n / 2) / 8.0                     # units from the heart
+    r = np.hypot(U, V); th = np.arctan2(V, U)
+    rw = r * (1 + .07 * np.sin(th * 2 + 1) + .04 * np.sin(th * 3 + 2) + .02 * np.sin(th * 7 + 3)) \
+        + gn(n, 140, 820) * 1.6 + gn(n, 30, 828) * .35 + gn(n, 6, 829) * .06
+    rng = np.random.default_rng(821)
+    widths = rng.uniform(.45, .9, 400); edges = np.concatenate([[0], np.cumsum(widths)])
+    k = np.searchsorted(edges, rw) - 1
+    k = np.clip(k, 0, len(widths) - 1)
+    f = (rw - edges[k]) / widths[k]
+    late = np.clip((f - .72) / .28, 0, 1) ** 1.5 * (.5 + .5 * np.clip(gn(n, 18, 830) * .5 + .5, 0, 1))
+    rays = np.clip(np.abs(np.sin(th * 260 + gn(n, 20, 822) * .6)) - .97, 0, 1) * 25 * np.clip(r / 3, 0, 1)
+    checks = np.zeros((n, n))
+    for j in range(rng.integers(2, 5)):
+        a0 = rng.uniform(-np.pi, np.pi); ln = rng.uniform(4, 9)
+        da = np.angle(np.exp(1j * (th - a0 - .02 * np.sin(r * .9))))
+        wdt = .006 + .06 * np.clip(r / ln, 0, 1)
+        checks = np.maximum(checks, np.clip(1 - np.abs(da) / wdt, 0, 1) * (r > .6) * (r < ln))
+    # axe facets: three broad planes (heights linear in U, V) joined by their max
+    facets = np.maximum.reduce([(U * np.cos(a) + V * np.sin(a)) * s_ for a, s_ in
+                                ((.3, .05), (2.4, .04), (4.3, .06))])
+    pores = np.clip(gn(n, .7, 823) - 2.2, 0, 1)
+    h = -facets * .05 + late * .02 - checks * .6 - pores * .04 + gn(n, 1.2, 824) * .006
+    lum = .9 + gn(n, 150, 825) * .05 - late * .22 + rays * .05 - checks * .7 - pores * .3 + gn(n, 6, 826) * .03
+    lum *= .82 - .1 * np.exp(-(r / 1.5) ** 2)                         # end grain darker; the heart darkest
+    col = WOOD_BASE[None, None] * lum[..., None]
+    soot = np.clip(gn(n, 90, 827) * .5 - .1, 0, 1) * .35
+    col = col * (1 - soot[..., None]) + np.array(SOOT, float) * soot[..., None]
+    write("woodend", col, h, strength=10.0, wrap=False)
 
 
 # ------------------------------------------------------------------ serpent skin
@@ -521,7 +558,7 @@ def icarved():
     print("icarved_n, icarved_h ok")
 
 
-ALL = {"wood": wood, "plaster": plaster, "paint": paint, "scales": scales, "icarved": icarved}
+ALL = {"wood": wood, "woodend": woodend, "plaster": plaster, "paint": paint, "scales": scales, "icarved": icarved}
 
 if __name__ == "__main__":
     for nm in (sys.argv[2:] or ALL):
