@@ -8,7 +8,8 @@ pieces_*.py (new pieces for this place). Steps (default: all, in order):
   layout     python3 layout.py -> viewer/layout.json (+ terrain_report.json, and the terrain/water
              meshes via terrain_export.py when the layout called use_terrain)
   kit        build_kit.py --skip-existing --layout (builds new pieces + any missing cull variants
-             into the shared assets/kit; textures are generated first if assets/textures is empty)
+             into the shared assets/kit; textures are generated first if assets/textures is empty),
+             then make_game.py (the game meshes of new or changed pieces, assets/kit/game)
   weather    weathering.py -> viewer/weather
   plants     plants.py     -> viewer/plants
   collision  collision.py  -> viewer/collision (+ collision_report.json)
@@ -55,6 +56,7 @@ if "kit" in steps:
     for f in sorted(glob.glob(os.path.join(P, "pieces_*.py"))):
         extra += ["--pieces", f]
     run(py, os.path.join(T, "build_kit.py"), "--out", KIT, "--tex", TEX, "--skip-existing", "--layout", LAY, *extra)
+    run(py, os.path.join(T, "make_game.py"), KIT)
     run(py, os.path.join(T, "catalog.py"))
 if "weather" in steps and os.path.exists(os.path.join(P, "weather_spec.json")):
     run(py, os.path.join(T, "weathering.py"), "--kit", KIT, "--tex", TEX, "--layout", LAY,

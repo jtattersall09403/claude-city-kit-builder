@@ -53,6 +53,9 @@ All tooling is free:
   3. edges, mouldings, trim and carving;
   4. masonry, chips and cracks;
   5. the layers.
+- **Sculpt to review, game mesh to ship.** Each piece is sculpted in full geometry for review;
+  the game gets a few-thousand-triangle mesh made from it (A9), as Skyrim's own architecture
+  is made.
 - **Budgets** follow comparable Skyrim SE pieces (§B5). The target is a T4-class GPU running a
   heavy mod list with Community Shaders. Draw calls (materials × refs) and alpha overdraw matter
   more than raw triangles. Plants are always instanced.
@@ -173,7 +176,7 @@ python3 tools/build.py <place> [--steps layout,kit,weather,plants,collision,view
 | Step | Writes into `<place>/viewer/` |
 |---|---|
 | layout | `layout.json` and `lights.json`; `terrain_report.json` and the terrain mesh when on terrain |
-| kit | Any new pieces and missing cull variants, into the shared `assets/kit`. Textures are generated first if `assets/textures` is empty. |
+| kit | Any new pieces and missing cull variants, into the shared `assets/kit`, and their game meshes (A9). Textures are generated first if `assets/textures` is empty. |
 | weather | `weather/` |
 | plants | `plants/` |
 | collision | `collision/` and `collision_report.json` |
@@ -354,14 +357,26 @@ problem: fix the piece for every place, never patch it in one.
 
 ## A9. Export to Skyrim
 
-See `references/skyrim_export.md`. It covers:
-- DDS conversion (`tools/make_dds.py`);
-- FBX → NIF (Blender + PyNifly, or Outfit Studio) with BSLightingShader texture sets;
-- collision hulls → bhkConvexVerticesShape;
+The sculpts are what you review. The game ships lighter meshes made from them, the way Skyrim's
+own architecture is made: a few thousand triangles per piece, finer detail in the shared tiling
+textures, contact shadow in vertex colours.
+
+```bash
+python3 tools/make_dds.py assets/textures <Data>/textures/<mod> --prefix <mod>_
+python3 tools/make_game.py assets/kit        # game meshes (build.py's kit step already runs it)
+python3 tools/make_nif.py --kit assets/kit --prefix <mod>_ --tex-dir "textures\\<mod>\\"
+```
+
+`references/skyrim_export.md` covers:
+- the DDS formats;
+- how the game mesh is made from the block-out and the sculpt;
+- the NIF layout: one shape per material, vertex colours, collision hulls as
+  bhkConvexVerticesShape;
 - `_LOD` meshes for DynDOLOD;
 - doors as separate DOOR or STAT records;
 - weathering and moss clusters as unique statics;
-- library plants and ivy as shared STATs.
+- library plants and ivy as shared STATs;
+- the measured performance of a whole city.
 
 Finally:
 
@@ -449,6 +464,7 @@ Model each piece on the nearest existing one in `tools/pieces_core.py`. Write
 ```bash
 python3 tools/build_kit.py --out assets/kit --tex assets/textures \
     --pieces <place>/pieces_<place>.py --only MK_New1,MK_New2 --layout <place>/viewer/layout.json
+python3 tools/make_game.py assets/kit --only MK_New1,MK_New2
 ```
 
 If the piece needs a new stone look, carving motif or material, add it to the texture
@@ -467,22 +483,25 @@ generators first (§B6).
 
 ## B5. Build, budget, review, catalogue
 
-1. **Build** the piece and check its triangle count against the budget for its role:
+1. **Build** the piece and check its triangle counts against the budget for its role. The
+   sculpt is the review mesh; the game mesh (`make_game.py`, A9) is what ships. Give a new
+   piece its game budget in `GAME_TRIS` (`tools/make_game.py`).
 
-   | Piece | Tris |
-   |---|---|
-   | wall bay | ~20k |
-   | doorway frame | 22–33k |
-   | stair flight | ~43k |
-   | culled platform variants | 11–35k |
-   | ring tier | ~18k |
-   | carved door leaf | ~14k |
-   | parapet, post, roof rim, riprap strip | 3–10k |
-   | town gate | ~50k |
-   | plants | 0.02–0.6k per instance |
-   | ivy library pieces | 0.2–6k per instance (sprig and strand cards) |
+   | Piece | Sculpt tris | Game tris |
+   |---|---|---|
+   | wall bay | ~20k | 3k |
+   | doorway frame | 22–33k | 4.5–5.5k |
+   | stair flight | ~43k | 5k |
+   | platform and its culled variants | 11–42k | 2.8–4k |
+   | ring tier | ~18k | 3.5k |
+   | carved door leaf, stone door | 14–19k | 2.5–3.5k |
+   | parapet, post, roof rim, riprap strip | 3–10k | 0.8–2.5k |
+   | town gate | ~50k | 9k |
+   | plants | | 0.02–0.6k per instance |
+   | ivy library pieces | | 0.2–6k per instance (sprig and strand cards) |
 
-   Distant LOD uses the `_LOD` meshes (plain unions).
+   Each material a piece uses is one draw call per placed ref: keep it to five or fewer. Distant
+   LOD uses the `_LOD` meshes (plain unions).
 2. **Review** it as in `references/piece_authoring.md` §8:
    - textured at arm's length and at 10 m;
    - `clay=1`;
@@ -501,7 +520,9 @@ python3 tools/textures_stone.py assets/textures [names...]   # masonry, paving, 
 python3 tools/textures_carved.py assets/textures     # carved relief atlas (doors, jambs, lintels, piers, tympana) + carved_atlas.json
 python3 tools/textures_weather.py assets/textures    # weather_atlas, moss, moss_fringe
 python3 tools/textures_plants.py assets/textures     # plants_atlas, bark
-python3 tools/build_kit.py --out assets/kit --tex assets/textures --layout <layout.json>   # ~40 min for the whole kit
+python3 tools/build_kit.py --out assets/kit --tex assets/textures --layout <layout.json>   # ~10 min for the whole kit
+python3 tools/make_game.py assets/kit                # game meshes, ~2 min (unchanged pieces are skipped)
+python3 tools/catalog.py
 ```
 
 For each piece, build_kit writes:
@@ -509,7 +530,8 @@ For each piece, build_kit writes:
 - `lod/<P>_LOD.*`;
 - `col/<P>_COL.fbx`.
 
-It also writes the kit metadata:
+make_game writes `game/<P>.glb` and `game/game_stats.json`. build_kit also writes the kit
+metadata:
 - `kit_stats.json`;
 - `collision.json`;
 - `sockets.json` (light sockets carry their `light` kind);
@@ -524,7 +546,7 @@ that size, not upsampled:
 - moss: frond fibres and sunlit tips;
 - leaves: tissue, minor veins, spots and nibbled holes.
 
-Stone colours stay in a grey family. Height maps (`_h`) drive real geometry:
+Stone colours stay in a grey family. Height maps (`_h`) drive the sculpt's geometry:
 - joints and fret are cut;
 - emblems and carved panels are displaced;
 - every stone is worn: it rolls off toward its joints in a ragged quarter-round and undulates
@@ -551,6 +573,8 @@ Stone colours stay in a grey family. Height maps (`_h`) drive real geometry:
 | `tools/shots.js`, `tools/shoot.js`, `tools/compare.py` | review renders |
 | `tools/timelapse.js` | build-up timelapse frames |
 | `tools/publish_copy.py` | slim, shareable copy of a place viewer |
+| `tools/make_game.py` | game meshes: the block-out laid onto the sculpt at the game budget, vertex-colour occlusion |
+| `tools/make_nif.py` | Skyrim SE NIFs (one shape per material, collision hulls), verified on write |
 | `tools/assemble.py`, `tools/make_dds.py`, `tools/catalog.py` | Blender scene + world placements (incl. lights), DDS, catalogue |
 | `lights_map.example.json` | template mapping light kinds to the project's fixtures and LIGH records |
 | `viewer/index.html` | three.js viewer template |

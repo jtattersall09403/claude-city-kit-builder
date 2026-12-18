@@ -1,8 +1,9 @@
 # Export to Skyrim SE
 
-Everything is made in Skyrim units, Z up, so nothing is rescaled on the way in. Free tools:
-- Blender with **PyNifly** (NIF import and export, SSE);
-- Outfit Studio as an alternative mesh route;
+Everything is made in Skyrim units, Z up, so nothing is rescaled on the way in. The kit's own
+tools write the textures (`make_dds.py`), the game meshes (`make_game.py`) and the NIFs with their
+collision (`make_nif.py`). Free tools for the rest:
+- **NifSkope** to open a NIF once and check it;
 - **xEdit** for records;
 - **DynDOLOD** for distant LOD;
 - the **Creation Kit**.
@@ -19,8 +20,8 @@ python3 tools/make_dds.py assets/textures <Data>/textures/<modname> --prefix <mo
 - Stone maps are 2048 px per cell; the carved, weathering and plant atlases 4096. Keep them at
   that size: each is shared by every piece that uses it, so a few large maps cost less than
   many small ones.
-- Height maps (`_h`) are build inputs only and are not shipped. The carving and wear they
-  drive are already in the geometry.
+- Height maps (`_h`) are build inputs only and are not shipped. In the game mesh the wear they
+  drive is in the outline and the vertex colours, and the carving is in the normal maps.
 - Moss above the authored amount: give the kit's STAT records a directional material (MATO)
   using the moss maps (`<mod>_moss.dds`), so moss is projected on upward faces; its amount
   plays the part of the viewer's directional moss. Ship the `MXo_` moss clusters with it
@@ -28,24 +29,48 @@ python3 tools/make_dds.py assets/textures <Data>/textures/<modname> --prefix <mo
 
 ## 2. Kit pieces → NIF
 
-For each `assets/kit/<P>.fbx` (or `.obj`):
+The sculpts in `assets/kit/<P>.glb` (every stone, joint, chip and carving in geometry,
+3–50k triangles) are the review and source meshes. They are not shipped. Skyrim's own
+architecture carries that surface on a few thousand triangles: the silhouette is geometry, finer
+detail is the shared tiling texture set, and contact shadow is in vertex colours. The kit ships
+the same way:
 
-1. Import into Blender. Each piece has one mesh with up to 8 material slots, which PyNifly
-   exports as one BSTriShape per material.
-2. Give each slot a BSLightingShaderProperty texture set: diffuse `<mod>_<mat>.dds`, normal
-   `<mod>_<mat>_n.dds`.
-3. Set the shader flags:
-   - Model_Space_Normals off;
-   - vertex colours off on kit pieces;
-   - the custom split normals are exported as authored;
-   - ROOF and PAV can take Specular at low strength.
-4. Add collision from `col/<P>_COL.fbx`. Each island is one convex hull →
-   bhkConvexVerticesShape, all in a bhkListShape (or bhkCompressedMeshShape) on a bhkRigidBody,
-   layer STATIC, material Stone.
-5. Export as `meshes/<mod>/<P>.nif`.
+```bash
+python3 tools/make_game.py assets/kit          # game meshes -> assets/kit/game/<P>.glb (+ game_stats.json)
+python3 tools/make_nif.py --kit assets/kit --prefix <mod>_ --tex-dir "textures\\<mod>\\"
+```
+
+**`make_game.py`** starts from the piece's block-out (`lod/<P>_LOD.glb`: the same parts as a
+plain union, carved facings flat with their atlas UVs). For each piece it:
+1. welds the block-out and merges flat runs;
+2. brings it to the piece's budget (`GAME_TRIS`): collapses it if over, splits long edges if
+   under;
+3. lays each vertex onto the sculpt. The vertex moves along its normal onto sculpt faces of its
+   own material (or mortar), so the outline takes the worn, pillowed stones and broken arrises at
+   the scale of its triangles. Concave corners, carved faces and the 128-unit seam planes stay put,
+   so neighbouring pieces still meet exactly;
+4. keeps each face's kit material and UVs, smooth-shaded, hard over 60°;
+5. writes ambient occlusion cast against the sculpt (joints, chips, carving) into vertex colour
+   `COLOR_0`.
+
+It takes about 2 minutes for the whole kit. A piece whose sculpt, block-out and script are
+unchanged is skipped (`--force` rebuilds it).
+
+**`make_nif.py`** writes `assets/kit/nif/<p>.nif` for each game mesh. The file is Gamebryo
+20.2.0.7, user version 12, stream 100 (SSE):
+- one BSTriShape per material, which is one draw call per material per placed piece:
+  - 32-byte vertices: position, UV, normal, tangent and colour;
+  - a BSLightingShaderProperty with vertex colours on;
+  - the texture set `<tex-dir><prefix><material>.dds` / `_n.dds`, as `make_dds.py` names them;
+- collision from `collision.json`: each hull is a bhkConvexVerticesShape (several go in a
+  bhkListShape) on a fixed bhkRigidBody, layer STATIC, material Stone (Wood for `MK_Door`);
+- BSXFlags 130.
+
+Every file is read back by an independent parser and checked against its source
+(`nif/nif_report.json`). Open one in NifSkope and the CK once before shipping a batch.
 
 `_LOD` meshes (`lod/`) become `<P>_lod_0.nif`/`_lod_1.nif` for DynDOLOD object LOD. They are the
-plain unions, so they cost almost nothing.
+plain unions (16–330 triangles), so they cost almost nothing.
 
 Sockets (`sockets.json`, also `SOCKET_*` empties in `kit.blend`) are layout-time helpers and are
 not exported. Light sockets reach the game only as rows in `placements.csv`.
@@ -95,10 +120,31 @@ Keep the place in its own plugin. The terrain (LAND) is never touched.
 
 ## 6. Performance (target: SSE with community shaders on a T4-class GPU, dense plant mods)
 
-- Kit pieces are 10–55k tris each but shared. Draw calls (materials × visible refs) and alpha
-  overdraw cost more than triangles. Keep 8 materials or fewer per piece and reuse the same
-  texture sets.
-- Plants are instanced library refs. Ivy curtains are alpha-tested, so budget overdraw
-  where the camera usually is.
-- The weathering layer is unique but thin, roughly 1–2 M tris for a whole city, split by cluster.
-- Use precombines/previs only when the place is final.
+Measured on `examples/jungle_city` (1,421 kit refs):
+
+| | Sculpts (review) | Game meshes (shipped) |
+|---|---|---|
+| kit triangles, whole city | 23.8 M | 3.7 M |
+| each of the two busiest 4096-unit cells (~540 refs) | 8.9–9.5 M | 1.45 M |
+| per piece | 3–49k | 0.8–9k |
+
+- **Triangles.** Game pieces sit where Skyrim's own architecture does: a wall bay 3k, a doorway
+  4.5–5.5k, a stair flight 5k, a platform 2.8–4k, a town gate 9k.
+- **Draw calls** cost more than triangles. A piece draws once per material: 1–5 per piece,
+  3,467 for the whole city and about 1,300 in the busiest cell. Skyrim SE has no precombined
+  meshes (that is Fallout 4), so draws only come down by:
+  - keeping materials per piece few;
+  - placing larger pieces where a mass repeats (a merged terrace is one ref, not twenty);
+  - occlusion planes behind big masses.
+
+  Watch the busiest cells in game.
+- **Textures** are shared: every piece using a material uses the same two maps.
+  - The kit's ten materials come to about 104 MB of DDS (stone 2K, carved atlas 4K).
+  - The layers (weathering atlas 4K, moss) add about 59 MB, and the plant atlas and bark about 45 MB.
+  - Nothing is per piece, so adding pieces costs no texture memory.
+- **Plants** are instanced library refs. Ivy curtains are alpha-tested, so budget overdraw where
+  the camera usually is. The 100% overgrowth (~10 M triangles) is for screenshots and strong
+  GPUs; ship at the authored amount or close to it.
+- **Weathering decals** are unique but thin: roughly 1–2 M triangles for a whole city, split by
+  cluster. Alpha-blended decals are the main overdraw cost after ivy.
+- **Distant LOD** is the `_LOD` block-outs through DynDOLOD.
