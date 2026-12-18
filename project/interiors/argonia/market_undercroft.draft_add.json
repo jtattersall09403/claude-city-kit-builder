@@ -530,7 +530,7 @@
    "space": "MKIMarketUndercroft",
    "fixture": "sconce",
    "pos": [
-    296,
+    298,
     512,
     150
    ],
@@ -542,7 +542,7 @@
    "fixture": "sconce",
    "pos": [
     512,
-    296,
+    298,
     150
    ],
    "rot_z": 0.0,
@@ -553,7 +553,7 @@
    "fixture": "sconce",
    "pos": [
     512,
-    552,
+    554,
     150
    ],
    "rot_z": 0.0,
@@ -564,7 +564,7 @@
    "fixture": "sconce",
    "pos": [
     512,
-    472,
+    470,
     150
    ],
    "rot_z": 3.1416,
@@ -574,7 +574,7 @@
    "space": "MKIMarketUndercroft",
    "fixture": "sconce",
    "pos": [
-    552,
+    554,
     512,
     150
    ],
@@ -585,7 +585,7 @@
    "space": "MKIMarketUndercroft",
    "fixture": "sconce",
    "pos": [
-    472,
+    470,
     512,
     150
    ],
@@ -597,7 +597,7 @@
    "fixture": "sconce",
    "pos": [
     512,
-    728,
+    726,
     150
    ],
    "rot_z": 3.1416,
@@ -608,7 +608,7 @@
    "fixture": "sconce",
    "pos": [
     768,
-    296,
+    298,
     150
    ],
    "rot_z": 0.0,
@@ -619,7 +619,7 @@
    "fixture": "sconce",
    "pos": [
     768,
-    552,
+    554,
     150
    ],
    "rot_z": 0.0,
@@ -630,7 +630,7 @@
    "fixture": "sconce",
    "pos": [
     768,
-    472,
+    470,
     150
    ],
    "rot_z": 3.1416,
@@ -640,7 +640,7 @@
    "space": "MKIMarketUndercroft",
    "fixture": "sconce",
    "pos": [
-    808,
+    810,
     512,
     150
    ],
@@ -651,7 +651,7 @@
    "space": "MKIMarketUndercroft",
    "fixture": "sconce",
    "pos": [
-    728,
+    726,
     512,
     150
    ],
@@ -663,7 +663,7 @@
    "fixture": "sconce",
    "pos": [
     768,
-    728,
+    726,
     150
    ],
    "rot_z": 3.1416,
@@ -673,7 +673,7 @@
    "space": "MKIMarketUndercroft",
    "fixture": "sconce",
    "pos": [
-    984,
+    982,
     512,
     150
    ],

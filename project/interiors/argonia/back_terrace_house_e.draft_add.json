@@ -765,7 +765,7 @@
    "fixture": "sconce",
    "pos": [
     256,
-    296,
+    298,
     -154
    ],
    "rot_z": 0.0,
@@ -776,7 +776,7 @@
    "fixture": "sconce",
    "pos": [
     512,
-    296,
+    298,
     -154
    ],
    "rot_z": 0.0,
@@ -786,7 +786,7 @@
    "space": "MKIBackTerraceHouseE",
    "fixture": "sconce",
    "pos": [
-    728,
+    726,
     512,
     -154
    ],
@@ -798,7 +798,7 @@
    "fixture": "sconce",
    "pos": [
     512,
-    296,
+    298,
     150
    ],
    "rot_z": 0.0,
@@ -808,7 +808,7 @@
    "space": "MKIBackTerraceHouseE",
    "fixture": "sconce",
    "pos": [
-    728,
+    726,
     512,
     150
    ],
