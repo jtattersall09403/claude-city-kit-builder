@@ -106,7 +106,7 @@ shutil.copytree(P("lib"), os.path.join(O, "lib"))
 h = open(P("index.html")).read()
 if a.glb:
   h = h.replace("async function loadGLTF(url){",
-              "async function loadGLTF(url){\n  if (url.endsWith('.glb')) return loader.parseAsync(await (await fetch(url)).arrayBuffer(), '');")
+              "async function loadGLTF(url){\n  if (url.endsWith('.glb')) return loader.parseAsync(await getFile(url, 'arrayBuffer'), '');")
   h = re.sub(r"(['`/])((?:kit|plants/lib|terrain|collision)/[^'`]*?)\.gltf\.json", r"\1\2.glb", h)
 open(os.path.join(O, "index.html"), "w").write(h)
 tot = 0
