@@ -177,9 +177,23 @@ def _frame(b, frame):
     b.box(-DW, DW, 0, FACE + 8, ZB, 16, **O_)                        # threshold slab
 
 
+def _body(b, x0, x1, z0, z1, plaster):
+    """A run of the skin's body. A plastered one keeps its plaster between the piers' sides only:
+    behind a pier it is bare stone, which the sculpt moves far less (plaster swells up to 5 units,
+    enough to show through a pier's face)."""
+    if not plaster:
+        b.box(x0, x1, 0, FACE, z0, z1); return
+    a0, a1 = max(x0, -H + PIER_S), min(x1, H - PIER_S)
+    if x0 < a0:
+        b.box(x0, a0 + 1, 0, FACE, z0, z1)
+    b.box(a0, a1, 0, FACE, z0, z1, sides={"+y": PLAS})
+    if a1 < x1:
+        b.box(a1 - 1, x1, 0, FACE, z0, z1)
+
+
 def _wall(style):
     def fn(b):
-        b.box(-H, H, 0, FACE, ZB, ZT, sides={"+y": PLAS} if style in ("stucco", "timber") else None)
+        _body(b, -H, H, ZB, ZT, style in ("stucco", "timber"))
         _treat(b, style, True)
         b.col_box(-H, H, 0, FACE, 0, ZT)
     return fn
@@ -187,10 +201,10 @@ def _wall(style):
 
 def _wall_door(style, frame):
     def fn(b):
-        pl = {"+y": PLAS} if style in ("stucco", "timber") else None
-        b.box(-H, -DW, 0, FACE, ZB, ZT, sides=pl)
-        b.box(DW, H, 0, FACE, ZB, ZT, sides=pl)
-        b.box(-DW - 1, DW + 1, 0, FACE, DH, ZT, sides=pl)          # overlaps the sides: no touching-only faces
+        pl = style in ("stucco", "timber")
+        _body(b, -H, -DW, ZB, ZT, pl)
+        _body(b, DW, H, ZB, ZT, pl)
+        _body(b, -DW - 1, DW + 1, DH, ZT, pl)                      # overlaps the sides: no touching-only faces
         _treat(b, style, False)
         _frame(b, frame)
         b.col_box(-H, -DW, 0, FACE, 0, ZT)

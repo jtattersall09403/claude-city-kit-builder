@@ -12,7 +12,7 @@ scene in the same repository. Each piece is sculpted to about 1 cm (worn arrises
 joints, hewn timber, carving displaced into the mesh) and that sculpt is baked, as Skyrim's own art
 is, onto a game mesh of a few thousand triangles: one shape per NIF, so one draw call per placed
 piece, with its own albedo (occlusion, grime and worn edges painted in) and normal map (specular
-in the alpha), shipped at 1K to 2K by size (baked at up to 4K).
+in the alpha), 1K to 2K by size.
 
 | Piece | What | Collision |
 |---|---|---|
@@ -45,7 +45,7 @@ is the machine-readable description (snap rules, anchors, collision, materials).
 ## Files to take
 
 The meshes and textures are generated, not committed. Make them once, from
-`skill/temple-interior-kit`, with Blender's Python module (`bpy`) available (about 35 minutes for the sculpts and 100 for the bake on 4 cores, one job at
+`skill/temple-interior-kit`, with Blender's Python module (`bpy`) available (about 35 minutes for the sculpts and 35 for the bake on 4 cores, one job at
 a time: each holds a whole sculpt in memory):
 
 ```bash
@@ -54,7 +54,7 @@ python3 tools/textures_carved.py assets/textures
 python3 tools/textures_interior.py assets/textures
 python3 tools/build_kit.py --out assets/kit --tex assets/textures
 python3 tools/make_game.py assets/kit assets/textures
-python3 tools/make_dds.py assets/kit/game/tex assets/kit/game/dds --max 2048
+python3 tools/make_dds.py assets/kit/game/tex assets/kit/game/dds
 python3 tools/make_nif.py
 python3 tools/make_manifest.py assets/kit
 ```
@@ -110,8 +110,8 @@ bays equal to the exterior's), and every NIF is read back by the writer against 
    one to profile. Add room bounds and portals from the `room_bound` and `portal`
    markers; that is the larger saving in a cell of many rooms. Texture memory is the other cost:
    the maps are not streamed, so a cell holds every pair it uses (BC1 albedo plus BC3 normal: about 8 MB per 2K pair; a house holds 34–90 MB,
-   the Xanmeer 130 MB). The DDS are capped at 2K; 4K (about 30 MB a pair: 130–330 MB a house,
-   390 MB the Xanmeer) differs only at arm's length. For 4K, run `make_dds.py` without `--max`.
+   the Xanmeer 130 MB). Maps are capped at 2K; 4K (about 30 MB a pair: 130–330 MB a house,
+   390 MB the Xanmeer) differs only at arm's length. For 4K, bake with `make_game.py --max 4096`.
 4. **Register the bases, then run `draft add` and the plugin build.** Not run: it needs your
    source bundles. No STAT, DOOR, CELL or navmesh was written here; your build makes them.
 5. **Header cell.** A room made new copies a source cell's header (`room.cut {"empty": true}`).

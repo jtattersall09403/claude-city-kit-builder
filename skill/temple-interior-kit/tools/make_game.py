@@ -1,6 +1,6 @@
 """Game meshes: each sculpted piece baked down to what Skyrim draws (runs in Blender's Python module).
 
-    python3 make_game.py <kit dir> <texture dir> [--only A,B] [--density 4.5] [--samples 6] [--max 4096]
+    python3 make_game.py <kit dir> <texture dir> [--only A,B] [--density 4.5] [--samples 6] [--max 2048]
     python3 make_game.py <kit dir> <texture dir> --recolour [--only A,B]
 
 This is how Skyrim's own art carries surface detail at a playable cost (see SKILL.md, "The game
@@ -59,7 +59,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--density", type=float, default=4.5, help="texels per unit (1 u = 1.43 cm)")
     ap.add_argument("--samples", type=int, default=6)
-    ap.add_argument("--max", type=int, default=4096)
+    ap.add_argument("--max", type=int, default=2048)
     ap.add_argument("--one", default="")
     ap.add_argument("--recolour", action="store_true", help="redo the textures from the kept passes only")
     a = ap.parse_args()

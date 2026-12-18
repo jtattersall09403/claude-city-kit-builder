@@ -327,7 +327,7 @@ and specular lives in the normal map's alpha. What costs frame time, roughly in 
 `tools/make_game.py` makes the game mesh for each piece:
 
 ```
-python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.5] [--max 4096] [--recolour]
+python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.5] [--max 2048] [--recolour]
 ```
 
 - **Mesh:** the piece's block-out (`<kit>/lod/<P>_LOD.glb`: the same parts, unsculpted) welded and
@@ -339,7 +339,7 @@ python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.
   gives a decimator nothing to keep. One material, so one draw call per placed piece.
 - **Maps:** one UV set (each face projected along its main axis, runs packed), and the smallest
   square map from 512 to `--max` that reaches `--density` texels per unit (4.5 = about 3 per cm;
-  walls come out at 4K, small pieces at 1 or 2K). Baked from the sculpt and its material textures:
+  walls and big pieces come out at 2K, small ones at 1K). Baked from the sculpt and its material textures:
   albedo with ambient occlusion, cavity grime and broken edge highlights painted in; a tangent-space
   normal map from the sculpt, the material normal maps and a fine grain; specular per material in
   its alpha, brighter on worn edges. Paint-carrying pieces also get `__faded` and `__ghost`
@@ -353,11 +353,10 @@ python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.
 
 A wall comes out at about 4 000 triangles and one draw call where its sculpt is 100 000 triangles
 in five materials. A house of 11 to 76 pieces is 40 000 to 285 000 triangles; the Xanmeer, 480
-pieces, is 1.8 million triangles in 480 draws. The bake keeps its 4K maps, and the DDS step ships
-them at most 2K (`make_dds.py --max 2048`): a house then holds 34 to 90 MB of maps and the Xanmeer
-130 MB, against 130 to 330 MB and 390 MB at 4K. Rendered side by side in the walk, 2K differs
-from 4K only at arm's length, in the finest stone grain; joints, arrises and carving are as crisp.
-Leave out `--max` for 4K.
+pieces, is 1.8 million triangles in 480 draws. Maps stop at 2K: a house holds 34 to 90 MB of them
+and the Xanmeer 130 MB, against 130 to 330 MB and 390 MB at 4K. Rendered side by side in the walk,
+2K differs from 4K only at arm's length, in the finest stone grain; joints, arrises and carving are
+as crisp. A 2K bake also takes a quarter of the rays. For 4K, bake with `--max 4096`.
 
 ## Checking a piece
 
@@ -423,12 +422,12 @@ python3 tools/textures_carved.py assets/textures
 python3 tools/textures_interior.py assets/textures
 python3 tools/build_kit.py --out assets/kit --tex assets/textures [--only MKI_Wall,...]
 python3 tools/make_game.py assets/kit assets/textures [--only MKI_Wall,...]
-python3 tools/make_dds.py assets/kit/game/tex assets/kit/game/dds --max 2048
+python3 tools/make_dds.py assets/kit/game/tex assets/kit/game/dds
 python3 tools/make_nif.py
 python3 tools/make_manifest.py assets/kit
 ```
 
-A full build of the sculpts takes about 35 minutes and the bake about 100 on 4 cores; `--only`
+A full build of the sculpts takes about 35 minutes and the bake (at 2K) about 35 on 4 cores; `--only`
 redoes a few. Both load a whole sculpt into memory: run one at a time. The meshes, NIFs, texture
 PNGs and DDS are not in git (`.gitignore`): a fresh checkout runs these steps before
 `make_viewer.py` or the copy into Skyrim. The kit's JSON descriptions are tracked. `make_nif.py`
