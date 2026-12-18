@@ -96,7 +96,8 @@ def _grain_uv(bx, face):
 
 
 class Builder:
-    def __init__(self):
+    def __init__(self, blockout=False):
+        self.blockout = blockout  # the LOD / game-mesh source: members keep their shape, not their tooling
         self.parts = []
         self.panels = []         # carved facing slabs: joined after all cutting (relief stays intact)
         self.panel_boxes = []
@@ -382,6 +383,10 @@ class Builder:
                     a0 = rng.uniform(.05, .45) * Ln; a1 = min(Ln, a0 + rng.uniform(.3, .6) * Ln)
                     checks[k] = (l0 + a0, l0 + a1, rng.uniform(.32, .68), rng.uniform(1.2, min(2.6, .35 * thin * 2)),
                                  rng.uniform(.45, .9), wave(.04, 30, 80))
+        if self.blockout:            # (drawn all the same, so the shape that follows matches the sculpt's)
+            checks = {}              # checks and scallops are normal-map scale: a groove in the game mesh
+            for f in faces:          # would be baked from whatever surface its rays reach
+                f["dep"] = [0.0] * len(f["dep"])
         dc = 1.5
         n_side = [max(4, int(math.ceil((2 * (wa if k in (0, 2) else wb)) / dc))) for k in range(4)]
         NARC = 4
@@ -2487,9 +2492,16 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
             if not f[hid]:
                 n += f.normal * f.calc_area()
         NS[i] = (n.normalized() if n.length > 1e-12 else Vector(N[i]).normalized())[:]
-    disp = _np.nan_to_num((JD + SN * amp)[:, None] * NS)
+    sd = _np.nan_to_num(JD + SN * amp)             # along the normal, positive inwards
     if kc is not None:
         dc = kc.query(P)[0]
+        # near a concave junction a member may sink but not swell: a plaster soffit bulging 5 u
+        # down a joist's side (or a joist swelling over the plaster) is a lap no game mesh can
+        # carry, and the bake paints it onto the other member as a sliver of the wrong colour
+        w2 = _np.clip(dc / (2 * JUNC), 0, 1); w2 = w2 * w2 * (3 - 2 * w2)
+        sd = sd - _np.minimum(sd, 0) * (1 - w2)
+    disp = sd[:, None] * NS
+    if kc is not None:
         tp = _np.clip(dc / JUNC, 0, 1); tp = (tp * tp * (3 - 2 * tp))[:, None]
         VW = _np.stack([.45 * gnoise3(P, 9.0, seed + 60 + a_) + .25 * gnoise3(P, 4.0, seed + 63 + a_) for a_ in range(3)], 1)
         disp = tp * disp + (1 - tp) * VW

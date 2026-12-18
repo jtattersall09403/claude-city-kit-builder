@@ -198,13 +198,23 @@ def bake_one(a):
             break
         bmesh.ops.subdivide_edges(bm, edges=long, cuts=1, use_grid_fill=False)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    # vertices in a concave corner (a joist into the ceiling, a plinth against the wall) stay where
+    # they are: projected along their diagonal normal they land units out along one of the two faces,
+    # tilting the strip beside them, and the bake then paints that strip with the other member
+    bm.normal_update()
+    corner = {v.index for e in bm.edges if len(e.link_faces) == 2 and not e.is_convex
+              and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0) > math.radians(30) for v in e.verts}
     bm.to_mesh(L.data); bm.free()
     on_seam = [(v.index, int(ax), val) for v in L.data.vertices for ax, val in seams
                if abs(v.co[int(ax)] - val) < .05]
+    vg = L.vertex_groups.new(name="corner")
+    if corner:
+        vg.add(sorted(corner), 1.0, "REPLACE")
     # along each vertex's own normal, both ways, a few units at most: the nearest point would pull a
     # vertex in a concave corner (a niche, a jamb) onto the wrong face
     sw = L.modifiers.new("S", "SHRINKWRAP"); sw.target = H; sw.wrap_method = "PROJECT"
     sw.use_negative_direction = True; sw.use_positive_direction = True; sw.project_limit = 6.0
+    sw.vertex_group = "corner"; sw.invert_vertex_group = True
     bpy.context.view_layer.objects.active = L
     bpy.ops.object.modifier_apply(modifier="S")
     for i, ax, val in on_seam:

@@ -63,7 +63,7 @@ for idx, (name, spec, hidden) in enumerate(JOBS):
     ob = kitlib.finish(b, name, mats, weather=spec["weather"], seed=idx, joints=JOINTS)
     kitlib.export(ob, os.path.join(out, name))
     # LOD (plain union, no bevel/weathering)
-    b2 = kitlib.Builder(); spec["fn"](b2)
+    b2 = kitlib.Builder(blockout=True); spec["fn"](b2)
     lod = kitlib.finish(b2, name + "_LOD", mats, lod=True)
     kitlib.export(lod, os.path.join(out, "lod", name + "_LOD"), gltf_json=False)
     # collision hulls

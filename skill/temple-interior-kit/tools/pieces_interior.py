@@ -37,6 +37,8 @@ PITCH = 304
 FACE = 32                  # room face of a wall skin
 DW, DH, JW = 52, 172, 22   # doorway half-width, lintel soffit, jamb width (the exterior MK_WallDoor's)
 LOW_GAP, UP_GAP = 78, 96   # wall treatments stop clear of the door frame: below / above the lintel
+PIER_S = 37                # a pier stands on every wall end: its shaft (z 22..196) is 36 either side of the
+                           # node, only 4 proud of the face, so anything prouder stops at its side
 ANCHORS = {}               # piece -> [{type, pos, facing(deg CCW from +Y) | None}]
 SEAM_W = [(0, -H), (0, H), (1, 0), (2, ZB), (2, ZT), (2, 256)]    # wall skins: ends, back, foot, head
 W_ = dict(top=WOOD, side=WOOD, bottom=WOOD)
@@ -48,8 +50,11 @@ def _cornice(b, x0, x1, y=FACE):
     b.prism_x(x0, x1, [(0, 236), (y + 4, 236), (y + 8, 242), (y + 11, 250), (y + 12, 256), (0, 256)], [MAS] * 6)
 
 
-def _ranges(full, gap):
-    return [(-H, H)] if full else [(-H, -gap), (gap, H)]
+def _ranges(full, gap, pier=False):
+    r = [(-H, H)] if full else [(-H, -gap), (gap, H)]
+    if pier:                   # stop at the piers' sides (a member run into the shaft pokes through it)
+        r = [(max(a, -H + PIER_S), min(b, H - PIER_S)) for a, b in r]
+    return r
 
 
 # ---------------------------------------------------------------- wall styles
@@ -73,14 +78,16 @@ FRAMES = {"": "plain (monolithic jambs, one dressed lintel stone)",
 def _treat(b, style, full):
     """Style treatment of a wall skin's face (the body is laid by the caller)."""
     lo, up = _ranges(full, LOW_GAP), _ranges(full, UP_GAP)
-    for x0, x1 in lo:                                          # plinth (every style)
+    lp = _ranges(full, LOW_GAP, pier=True)                     # members proud of the pier shaft
+    for x0, x1 in lp:                                          # plinth (every style)
         b.box(x0, x1, 0, FACE + 5, ZB, 24 if style != "timber" else 20)
     if style == "plain":
-        for x0, x1 in lo:
+        for x0, x1 in lp:
             b.box(x0, x1, 0, FACE + 4, 118, 128)               # string course
     elif style == "carved":
         for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 2, 24, 100, **O_)          # dado course of monoliths
+        for x0, x1 in lp:
             b.box(x0, x1, 0, FACE + 5, 100, 110, **O_)         # dado rail
         b.relief("+y", FACE + 2, -H, H, 52, 72, "roots")
         for x0, x1 in up:
@@ -89,20 +96,21 @@ def _treat(b, style, full):
     elif style == "stucco":
         for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 2, 24, 92, sides={"+y": PAINT})      # painted dado
+        for x0, x1 in lp:
             b.box(x0, x1, 0, FACE + 4, 92, 100, sides={"+y": PLAS}, top=PLAS)
         for x0, x1 in up:
             b.box(x0, x1, 0, FACE + 2, 186, 222, sides={"+y": PAINT})    # painted frieze
     elif style == "timber":
-        for x0, x1 in lo:
+        for x0, x1 in lp:
             _wainscot(b, x0, x1)
         posts = (-64, 64) if full else ()
         for xc in posts:
             b.beam(xc - 8, xc + 8, 0, FACE + 7, 24, 226)                # hewn post, from the skirting into the plate
     elif style == "niche":
-        for x0, x1 in lo:
+        for x0, x1 in lp:
             b.box(x0, x1, 0, FACE + 8, 88, 98)                 # deep sill course
         if full:
-            for xc in (-80, 0, 80):
+            for xc in (-68, 0, 68):                             # clear of the piers at the ends
                 _niche(b, xc)
         for x0, x1 in up:
             b.box(x0, x1, 0, FACE + 3, 198, 222, **O_)          # egg-clutch frieze
@@ -114,7 +122,8 @@ def _treat(b, style, full):
 
 def _wainscot(b, x0, x1):
     """Planed plank wainscot 20..124: boards 30-34 wide, each a little proud or back and with its own
-    top, in a skirting and under a rail; 1.6u grooves between boards onto a dark backing board."""
+    top, in a skirting and under a rail; 1.6u grooves between boards onto a dark backing board. The
+    run stops against the piers' sides (x0, x1 from _ranges(..., pier=True))."""
     b.box(x0, x1, 0, FACE + 2, 30, 118, **W_)                  # backing: the grooves show wood, not plaster
     x = x0; i = 0
     while x < x1 - .5:
@@ -124,8 +133,8 @@ def _wainscot(b, x0, x1):
         d = (1.0, 0.0, 1.6, 0.6)[i % 4]
         b.beam(x + .8, x + w - .8, 0, FACE + 3 + d, 30, 118 - (i % 3) * 1.2, finish="planed")
         x += w; i += 1
-    b.beam(x0, x1, 0, FACE + 9, 20, 32, finish="planed", seam_ends=True)   # skirting: posts die into it
-    b.beam(x0, x1, 0, FACE + 5.5, 116, 128, finish="planed", seam_ends=True)  # rail: runs behind the posts
+    b.beam(x0, x1, 0, FACE + 9, 20, 32, finish="planed")       # skirting: posts die into it
+    b.beam(x0, x1, 0, FACE + 5.5, 116, 128, finish="planed")   # rail: runs behind the posts
 
 
 def _niche(b, xc):
