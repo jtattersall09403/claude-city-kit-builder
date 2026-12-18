@@ -1,6 +1,7 @@
 """Game meshes: each sculpted piece baked down to what Skyrim draws (runs in Blender's Python module).
 
     python3 make_game.py <kit dir> <texture dir> [--only A,B] [--density 4.5] [--samples 6] [--max 4096]
+    python3 make_game.py <kit dir> <texture dir> --recolour [--only A,B]
 
 This is how Skyrim's own art carries surface detail at a playable cost (see SKILL.md, "The game
 mesh"): the shape a player sees in silhouette is a light mesh, a few thousand triangles; everything
@@ -23,6 +24,8 @@ For each <kit>/<P>.glb (the sculpt, up to kitlib.TRI_BUDGET triangles) it writes
   <kit>/game/tex/<P>__faded.png and __ghost.png   the albedo with the paint faded (pieces whose
                                 sculpt has Paint or IntCarved faces)
   <kit>/game/game_stats.json    triangles, texture size and texel density per piece
+  <kit>/game/pass/              the raw bake passes (normal, colour, edge/cavity/specular masks, AO):
+                                --recolour redoes the textures from them in a minute, without Blender
 The map is the smallest square (512 .. --max) that reaches --density texels per unit after packing.
 Each piece runs in its own process (the bake holds the full sculpt in memory).
 """
@@ -58,10 +61,18 @@ def main():
     ap.add_argument("--samples", type=int, default=6)
     ap.add_argument("--max", type=int, default=4096)
     ap.add_argument("--one", default="")
+    ap.add_argument("--recolour", action="store_true", help="redo the textures from the kept passes only")
     a = ap.parse_args()
     if a.one:
         return bake_one(a)
     only = {x for x in a.only.split(",") if x}
+    if a.recolour:
+        stats = json.load(open(os.path.join(a.kit, "game", "game_stats.json")))
+        for name, st in sorted(stats.items()):
+            if not only or name in only:
+                compose(os.path.join(a.kit, "game"), name, st.get("variants", []))
+                print(name, "recoloured", flush=True)
+        return
     os.makedirs(os.path.join(a.kit, "game", "tex"), exist_ok=True)
     sp = os.path.join(a.kit, "game", "game_stats.json")
     stats = json.load(open(sp)) if os.path.exists(sp) else {}
@@ -80,6 +91,37 @@ def main():
         stats[name] = json.loads(line[-1][5:])
         print(name, stats[name], f"{time.time() - t0:.0f}s", flush=True)
         json.dump(stats, open(sp, "w"), indent=1)
+
+
+# ------------------------------------------------------------------ colouring (no Blender)
+def compose(out, name, variants):
+    """The game textures from a piece's raw bake passes (game/pass/): albedo = material colour x
+    ambient occlusion x cavity grime, lifted a little on worn edges; normal map with the specular
+    mask in its alpha. Tuning here needs only `make_game.py <kit> <tex> --recolour`."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    opass, otex = os.path.join(out, "pass"), os.path.join(out, "tex")
+    rd = lambda nm_: np.asarray(Image.open(os.path.join(opass, nm_ + ".png")), np.float32) / 255
+    nrm, msk = rd(name + "_nrm"), Image.open(os.path.join(opass, name + "_k.png"))
+    res = msk.size[0]
+    # the worn-edge mask is soft-edged (a hard one reads as torn white paper on every joint lip)
+    edge = np.asarray(msk.getchannel(0).filter(ImageFilter.GaussianBlur(max(1, res / 2048))), np.float32) / 255
+    msk = np.asarray(msk, np.float32) / 255
+    cav, spm = msk[..., 1], msk[..., 2]
+    ao = np.asarray(Image.open(os.path.join(opass, name + "_ao.png")).resize((res, res), Image.BILINEAR), np.float32) / 255
+
+    def albedo(col):
+        c = col * (1 - .55 * (1 - ao[..., None])) * (1 - .22 * cav[..., None])
+        lum = c.mean(2, keepdims=True)
+        worn = np.clip((c * .8 + lum * .2) * 1.22 + .02, 0, 1)        # worn: a little paler and greyer
+        return np.clip(c + (worn - c) * (edge[..., None] * .45), 0, 1)
+    spec = np.clip(spm * (.75 + .9 * edge) * (.55 + .45 * ao), 0, 1)
+    save = lambda arr, nm_, mode="RGB": Image.fromarray((arr * 255 + .5).clip(0, 255).astype(np.uint8), mode).save(
+        os.path.join(otex, nm_ + ".png"))
+    save(albedo(rd(name + "_col")), name)
+    save(np.concatenate([nrm, spec[..., None]], 2), name + "_n", "RGBA")
+    for vn in variants:
+        save(albedo(rd(name + "__" + vn + "_col")), name + "__" + vn)
 
 
 # ------------------------------------------------------------------ one piece (inside Blender)
@@ -352,21 +394,12 @@ def bake_one(a):
     bake("AO", o_node)
     sc.cycles.samples = a.samples
 
-    nrm = pixels(n_im); col = pixels(c_im); msk = pixels(k_im)
-    ao = np.array(Image.fromarray((pixels(o_im)[..., 0] * 255).clip(0, 255).astype(np.uint8)).resize((res, res), Image.BILINEAR), np.float32) / 255
-
-    def finish_albedo(col):
-        edge, cav, spec = msk[..., 0], msk[..., 1], msk[..., 2]
-        c = col * (1 - .55 * (1 - ao[..., None])) * (1 - .22 * cav[..., None])
-        lum = c.mean(2, keepdims=True)
-        worn = np.clip((c * .75 + lum * .25) * 1.45 + .03, 0, 1)       # worn: paler and a little greyer
-        c = c + (worn - c) * (edge[..., None] * .6)
-        return np.clip(c, 0, 1)
-    spec = np.clip(msk[..., 2] * (.75 + .9 * msk[..., 0]) * (.55 + .45 * ao), 0, 1)
-    save = lambda arr, nm_, mode="RGB": Image.fromarray((arr * 255 + .5).clip(0, 255).astype(np.uint8), mode).save(
-        os.path.join(otex, nm_ + ".png"))
-    save(finish_albedo(col), name)
-    save(np.concatenate([nrm, spec[..., None]], 2), name + "_n", "RGBA")
+    # the raw passes are kept (game/pass/), so the colouring can be redone without baking
+    opass = os.path.join(out, "pass"); os.makedirs(opass, exist_ok=True)
+    keep = lambda arr, nm_: Image.fromarray((arr * 255 + .5).clip(0, 255).astype(np.uint8)).save(
+        os.path.join(opass, nm_ + ".png"))
+    keep(pixels(n_im), name + "_nrm"); keep(pixels(c_im), name + "_col"); keep(pixels(k_im), name + "_k")
+    keep(pixels(o_im)[..., 0], name + "_ao")
     variants = []
     if any(m in used for m in ("Paint", "IntCarved")):
         for vn, swap in VARIANTS.items():
@@ -375,11 +408,13 @@ def bake_one(a):
                     rigs[mname][4].image = img(f)
             v_im, v_node = target(name + "__" + vn, res, True)
             bake("DIFFUSE", v_node, pass_filter={"COLOR"})
-            save(finish_albedo(pixels(v_im)), name + "__" + vn)
+            keep(pixels(v_im), name + "__" + vn + "_col")
             variants.append(vn)
             for mname in swap:
                 if mname in rigs:
                     rigs[mname][4].image = img(matdef[mname])
+
+    compose(out, name, variants)
 
     # ---- export the game mesh (Z-up, as the kit's other files)
     bpy.data.objects.remove(H, do_unlink=True)
