@@ -204,7 +204,7 @@ for _i, (_st, _suf) in enumerate(STYLES.items()):
     register("MKI_Wall" + _suf, _wall(_st),
              f"Inner wall skin 256 x 32, style '{_st}': {STYLE_DESC[_st]}. Face looks +Y; same position "
              "and rotation as the exterior wall it backs.", weather=dict(seed=31 + 10 * _i, seams=SEAM_W))
-    ANCHORS["MKI_Wall" + _suf] = ([dict(type="niche", pos=[x, 14, 98], facing=0) for x in (-80, 0, 80)]
+    ANCHORS["MKI_Wall" + _suf] = ([dict(type="niche", pos=[x, 14, 98], facing=0) for x in (-68, 0, 68)]
                                   if _st == "niche" else [dict(type="wall_hang", pos=[0, FACE + 2, 150], facing=0)])
     for _j, (_fr, _fd) in enumerate(FRAMES.items()):
         register("MKI_WallDoor" + _suf + _fr, _wall_door(_st, _fr),

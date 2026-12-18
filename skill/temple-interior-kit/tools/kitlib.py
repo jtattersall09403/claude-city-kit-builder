@@ -1189,7 +1189,8 @@ def _merge_flat(ob, mat_ids, angle=2.0):
 
 def _fix_cut_faces(ob, ref):
     """Faces created by weathering cutters inherit the material of the surface they were cut
-    into, and its box UVs, so texture scale, colour and projection match the stone around them."""
+    into, and box UVs that match the stone around them: the projection of the surface they were cut
+    into where they lean with it, their own where they stand square to it."""
     tree, mats = ref
     bm = bmesh.new(); bm.from_mesh(ob.data)
     uv = bm.loops.layers.uv.active
@@ -1212,11 +1213,13 @@ def _fix_cut_faces(ob, ref):
         elif m == PAINT:
             m = PLAS                      # a cut through a painted band shows bare plaster
         f.material_index = m
-        # projected like the face it was cut into, not by its own tilt: chips and setbacks lean
-        # across an arris, and choosing by their own normals flips the stone's projection
-        # from tooth to tooth along it (a sawtooth seam the bake then copies)
+        # a chip or setback leaning across an arris (within 60 degrees of the face it was cut into)
+        # is projected like that face, or the projection flips from tooth to tooth along the arris
+        # (a sawtooth seam the bake copies); a deep cut's own walls (a niche's sides, back and
+        # floor) stand square to it and take their own, or the texture streaks across them
+        pn = nrm if f.normal.angle(nrm, 0) < math.radians(60) else f.normal
         for l in f.loops:
-            l[uv].uv = box_uv(l.vert.co, nrm)
+            l[uv].uv = box_uv(l.vert.co, pn)
     bm.to_mesh(ob.data); bm.free()
 
 
