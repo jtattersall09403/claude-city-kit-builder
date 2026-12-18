@@ -58,7 +58,8 @@ unchanged is skipped (`--force` rebuilds it).
 
 **`make_nif.py`** writes `assets/kit/nif/<p>.nif` for each game mesh. The file is Gamebryo
 20.2.0.7, user version 12, stream 100 (SSE):
-- one BSTriShape per material, which is one draw call per material per placed piece:
+- one BSTriShape per material, which is one draw call per material per placed piece (the merge
+  in §5 combines a whole area's pieces into one NIF, so a place costs far fewer):
   - 32-byte vertices: position, UV, normal, tangent and colour;
   - a BSLightingShaderProperty with vertex colours on;
   - the texture set `<tex-dir><prefix><material>.dds` / `_n.dds`, as `make_dds.py` names them;
@@ -96,15 +97,31 @@ clear, so the leaf's own collision decides passage.
 The layers are cut into spatial clusters (6 × 6 cells) so they cull and stream per area.
 Split them further, by exterior cell, if a cluster crosses a cell boundary in the world.
 
-## 5. Placement
+## 5. Merge and place
 
 ```bash
+python3 tools/merge_place.py assets/kit <place>/viewer/layout.json <place>/export --prefix <mod>_ --tex-dir "textures\\<mod>\\"
 python3 tools/assemble.py assets/kit <place>/viewer/layout.json <place>/export
 ```
 
-This writes `place.blend` (the whole place from linked duplicates, for a final look) and
-`placements.csv`:
-- one row per reference: kit pieces, plants and ivy refs, and the unique layer clusters;
+**Merge.** Skyrim draws every shape of every reference separately, and SSE has no precombined
+meshes. `merge_place.py` does the combining. Every kit ref in the same 1024 × 1024 square
+(`--cluster`; a quarter of an exterior cell's side) goes into one NIF, `meshes/MKC_<i>_<j>.nif`:
+- one shape per material (split only past the 65,536-vertex limit), so the cluster costs one
+  draw per material whatever number of pieces it holds;
+- the same game meshes, vertex colours and UVs, so it looks exactly as the separate pieces do;
+- every ref's collision hulls, in one list;
+- a block-out twin, `MKC_<i>_<j>_lod.nif`, for DynDOLOD object LOD.
+
+Doors (`MK_Door`, `MK_DoorStone`) stay separate refs (§3). `merged.json` records which refs
+each cluster holds. Every file is read back and checked. Smaller clusters cull more finely and
+cost more draws; larger ones the reverse. Re-run the merge whenever the layout or a piece
+changes.
+
+**Place.** `assemble.py` writes `place.blend` (the whole place from linked duplicates, for a
+final look) and `placements.csv`:
+- one row per merged cluster (at its origin) and per ref left separate (doors, plants and ivy
+  refs, the unique layer clusters); without `merged.json`, one row per kit piece;
 - two rows per light point (fixture model and LIGH record) from `lights.json`, mapped through
   the project's `lights_map.json` (`references/lighting.md`); unmapped kinds come out as
   `LIGHT_<kind>`;
@@ -122,22 +139,22 @@ Keep the place in its own plugin. The terrain (LAND) is never touched.
 
 Measured on `examples/jungle_city` (1,421 kit refs):
 
-| | Sculpts (review) | Game meshes (shipped) |
+| | Sculpts (review) | Game meshes, merged (shipped) |
 |---|---|---|
 | kit triangles, whole city | 23.8 M | 3.7 M |
 | each of the two busiest 4096-unit cells (~540 refs) | 8.9–9.5 M | 1.45 M |
 | per piece | 3–49k | 0.8–9k |
+| kit draw calls, whole city | (3,435 as separate pieces) | 208 in 37 clusters |
+| kit draw calls, busiest cell | (about 1,300 as separate pieces) | 63 |
 
 - **Triangles.** Game pieces sit where Skyrim's own architecture does: a wall bay 3k, a doorway
   4.5–5.5k, a stair flight 5k, a platform 2.8–4k, a town gate 9k.
-- **Draw calls** cost more than triangles. A piece draws once per material: 1–5 per piece,
-  3,467 for the whole city and about 1,300 in the busiest cell. Skyrim SE has no precombined
-  meshes (that is Fallout 4), so draws only come down by:
-  - keeping materials per piece few;
-  - placing larger pieces where a mass repeats (a merged terrace is one ref, not twenty);
-  - occlusion planes behind big masses.
-
-  Watch the busiest cells in game.
+- **Draw calls** cost more than triangles, and the merge (§5) takes care of them. As separate
+  refs, each piece draws once per material (1–5 draws), which came to about 1,300 in the busiest
+  cell. Merged, a cluster draws once per material it uses (3–8). The cost is memory: merged
+  geometry is unique rather than shared, about 100 MB of NIFs for the whole city with their LOD
+  twins, against 4 MB for the separate pieces. Keep materials per piece few all the same: each one
+  is a draw in every cluster that uses it.
 - **Textures** are shared: every piece using a material uses the same two maps.
   - The kit's ten materials come to about 104 MB of DDS (stone 2K, carved atlas 4K).
   - The layers (weathering atlas 4K, moss) add about 59 MB, and the plant atlas and bark about 45 MB.

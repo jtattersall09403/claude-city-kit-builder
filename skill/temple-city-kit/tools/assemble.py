@@ -7,6 +7,10 @@ placements.csv for the Creation Kit.
 amounts recorded in plants.json / weathering.json). Plant refs with rank k >= plants are left
 out; the extra moss clusters (MXo_) are shipped only when moss is above the authored amount.
 
+With <out_dir>/merged.json (merge_place.py, run first into the same out_dir), the kit refs it merged
+are written as one row per cluster (model <cluster>.nif at the cluster origin) instead of one per
+piece; the refs it kept separate (doors) stay as they are.
+
 placements.csv: one row per reference, in Skyrim WORLD units:
     ref, model, pos_x, pos_y, pos_z, rot_z_deg_ccw, ck_rot_z (clockwise, as the CK wants), scale
 Kit pieces come from layout.json. Plant refs come from <layout dir>/plants/plants_layout.json and
@@ -51,7 +55,12 @@ def world(r):
             round(datum + r["z"], 2), round((r["r"] + rot) % 360, 2))
 
 
-rows = [(r["p"], r) for r in layout]
+mj = os.path.join(out, "merged.json")
+merged = json.load(open(mj))["clusters"] if os.path.exists(mj) else {}
+gone = {i for c in merged.values() for i in c["refs"]}
+rows = [(r["p"], r) for i, r in enumerate(layout) if i not in gone]
+rows += [(n + ".nif", {"x": c["origin"][0], "y": c["origin"][1], "z": c["origin"][2], "r": 0, "s": 1})
+         for n, c in sorted(merged.items())]
 pl = os.path.join(here, "plants", "plants_layout.json")
 def _authored(path, key, dflt):
     try:
@@ -93,4 +102,5 @@ with open(os.path.join(out, "placements.csv"), "w", newline="") as f:
         x, y, z, rr = world(r)
         model = p if (p.endswith(".nif") or p.startswith("LIGHT_") or not p.startswith(("MK_", "PL_", "WX_", "MX_", "IV_"))) else p + ".nif"
         w.writerow([i, model, x, y, z, rr, round((360 - rr) % 360, 2), r.get("s", 1)])
-print("placed", len(layout), "kit refs;", len(rows), "rows in placements.csv")
+print("placed", len(layout), "kit refs" + (f" ({len(gone)} of them in {len(merged)} merged clusters)" if merged else "")
+      + ";", len(rows), "rows in placements.csv")

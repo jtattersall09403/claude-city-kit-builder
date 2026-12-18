@@ -57,8 +57,9 @@ All tooling is free:
   the game gets a few-thousand-triangle mesh made from it (A9), as Skyrim's own architecture
   is made.
 - **Budgets** follow comparable Skyrim SE pieces (§B5). The target is a T4-class GPU running a
-  heavy mod list with Community Shaders. Draw calls (materials × refs) and alpha overdraw matter
-  more than raw triangles. Plants are always instanced.
+  heavy mod list with Community Shaders. Draw calls and alpha overdraw matter more than raw
+  triangles: export merges each area's pieces into one NIF (A9), and plants are always
+  instanced.
 
 ## 1. Set up
 
@@ -284,14 +285,17 @@ Query flags:
 | `lit=0` | hide light points |
 | `wear=60&moss=40&plants=80` | amount sliders, in percent |
 | `clay=1` | grey, no maps: judge the geometry alone |
+| `sculpt=1` | the full-detail review sculpts in place of the game meshes |
 | `col=1` | collision overlay |
 | `kit=1` | kit catalogue |
 | `walk=1` | first-person walk on the collision mesh |
 | `grid=1`, `man=1` | grid and a 128 u figure for scale |
 | `hideui=1` | clean shots |
 
-The viewer shows the city as soon as the kit has loaded. It then adds weathering, plants,
-collision and lights behind it, with progress and any error in place of the loading text.
+The viewer shows what the game will: each piece as its game mesh with its vertex-colour shading,
+and the layers built on those meshes. `sculpt=1` swaps in the review sculpts. The city appears
+as soon as the kit has loaded; weathering, plants, collision and lights follow behind it, with
+progress and any error in place of the loading text.
 Software GL is slow with 2K maps (about 1.5 min per shot), so batch shots rather than poll.
 
 Open every image:
@@ -335,7 +339,8 @@ problem: fix the piece for every place, never patch it in one.
   python3 tools/publish_copy.py <place>/viewer <out>
   ```
   It keeps only:
-  - the pieces the layout uses, plus the plant library;
+  - the pieces the layout uses, as their game meshes (`--sculpts` adds the sculpts, for
+    `sculpt=1`), plus the plant library;
   - maps at 2048 px JPEG (PNG where there is alpha), the 4K atlases halved;
   - meshes as `.gltf.json` (`--glb` converts them, where `.glb` can be served);
   - `lights.json`.
@@ -365,27 +370,33 @@ textures, contact shadow in vertex colours.
 python3 tools/make_dds.py assets/textures <Data>/textures/<mod> --prefix <mod>_
 python3 tools/make_game.py assets/kit        # game meshes (build.py's kit step already runs it)
 python3 tools/make_nif.py --kit assets/kit --prefix <mod>_ --tex-dir "textures\\<mod>\\"
+python3 tools/merge_place.py assets/kit <place>/viewer/layout.json <place>/export --prefix <mod>_ --tex-dir "textures\\<mod>\\"
 ```
+
+`make_nif.py` writes one NIF per piece. `merge_place.py` combines each 1024 × 1024 area of the
+place into one NIF with one shape per material: Skyrim draws every shape of every ref
+separately, and this takes the jungle city from 3,435 kit draw calls to 208.
 
 `references/skyrim_export.md` covers:
 - the DDS formats;
 - how the game mesh is made from the block-out and the sculpt;
 - the NIF layout: one shape per material, vertex colours, collision hulls as
   bhkConvexVerticesShape;
+- the merge into area clusters, with their LOD twins;
 - `_LOD` meshes for DynDOLOD;
 - doors as separate DOOR or STAT records;
 - weathering and moss clusters as unique statics;
 - library plants and ivy as shared STATs;
 - the measured performance of a whole city.
 
-Finally:
+Finally, place it (after the merge, into the same folder):
 
 ```bash
 python3 tools/assemble.py assets/kit <place>/viewer/layout.json <place>/export [--plants=0.3] [--moss=0.35]
 ```
 
 This writes `placements.csv` at the chosen amounts (default: the authored ones):
-- kit, plant, cluster and light rows;
+- merged kit clusters, doors, plant, layer-cluster and light rows;
 - world units;
 - the CK rotation.
 
@@ -500,8 +511,8 @@ generators first (§B6).
    | plants | | 0.02–0.6k per instance |
    | ivy library pieces | | 0.2–6k per instance (sprig and strand cards) |
 
-   Each material a piece uses is one draw call per placed ref: keep it to five or fewer. Distant
-   LOD uses the `_LOD` meshes (plain unions).
+   Each material a piece uses is a draw call in every merged cluster it lands in (A9): keep it
+   to five or fewer. Distant LOD uses the `_LOD` meshes (plain unions).
 2. **Review** it as in `references/piece_authoring.md` §8:
    - textured at arm's length and at 10 m;
    - `clay=1`;
@@ -575,6 +586,7 @@ Stone colours stay in a grey family. Height maps (`_h`) drive the sculpt's geome
 | `tools/publish_copy.py` | slim, shareable copy of a place viewer |
 | `tools/make_game.py` | game meshes: the block-out laid onto the sculpt at the game budget, vertex-colour occlusion |
 | `tools/make_nif.py` | Skyrim SE NIFs (one shape per material, collision hulls), verified on write |
+| `tools/merge_place.py` | a place's kit refs merged into area-cluster NIFs (one draw per material per cluster) |
 | `tools/assemble.py`, `tools/make_dds.py`, `tools/catalog.py` | Blender scene + world placements (incl. lights), DDS, catalogue |
 | `lights_map.example.json` | template mapping light kinds to the project's fixtures and LIGH records |
 | `viewer/index.html` | three.js viewer template |

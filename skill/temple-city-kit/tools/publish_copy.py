@@ -1,9 +1,11 @@
 """Lean, self-contained copy of a place's viewer for publishing (artifact / web host).
 
-    python3 publish_copy.py <place>/viewer <out_dir> [--tex 2048] [--decals] [--glb] [--max-mb 120]
+    python3 publish_copy.py <place>/viewer <out_dir> [--tex 2048] [--decals] [--sculpts] [--glb] [--max-mb 120]
 
 - meshes: every .gltf.json used (kit pieces the layout references + the catalogue's base pieces,
-  plant/ivy library, moss, collision, terrain); kept as .gltf.json (the artifact host serves JSON,
+  plant/ivy library, moss, collision, terrain). Kit pieces are their game meshes (kit/game/, what
+  ships); the sculpts only where a piece has no game mesh, or all of them with --sculpts (for
+  sculpt=1); kept as .gltf.json (the artifact host serves JSON,
   not .glb), or with --glb converted to binary .glb for other hosts (~25% smaller)
 - textures: albedo + normal maps resized to --tex; JPEG, except maps whose alpha matters (PNG)
 - weathering decals (WX_) are large and left out unless --decals; moss (MX_) is kept
@@ -17,6 +19,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("viewer"); ap.add_argument("out")
 ap.add_argument("--tex", type=int, default=2048); ap.add_argument("--decals", action="store_true")
 ap.add_argument("--max-mb", type=float, default=120); ap.add_argument("--glb", action="store_true")
+ap.add_argument("--sculpts", action="store_true")
 a = ap.parse_args()
 V, O = os.path.abspath(a.viewer), os.path.abspath(a.out)
 if os.path.exists(O):
@@ -55,9 +58,14 @@ lay = json.load(open(P("layout.json")))
 stats = json.load(open(P("kit", "kit_stats.json")))
 pieces = {r["p"] for r in lay} | {k for k, v in stats.items() if not v.get("variant_of")}   # + catalogue
 for p in sorted(pieces):
-    if os.path.exists(P("kit", p + ".gltf.json")):
+    game = os.path.exists(P("kit", "game", p + ".gltf.json"))
+    if game:
+        glb(P("kit", "game", p + ".gltf.json"), os.path.join(O, "kit", "game", p + ".glb"))
+    if (a.sculpts or not game) and os.path.exists(P("kit", p + ".gltf.json")):
         glb(P("kit", p + ".gltf.json"), os.path.join(O, "kit", p + ".glb"))
 shutil.copy(P("kit", "kit_stats.json"), os.path.join(O, "kit"))
+if os.path.exists(P("kit", "game", "game_stats.json")):
+    shutil.copy(P("kit", "game", "game_stats.json"), os.path.join(O, "kit", "game"))
 for f in ("layout.json", "lights.json", "terrain_site.json", "terrain_report.json"):
     if os.path.exists(P(f)):
         shutil.copy(P(f), O)

@@ -17,6 +17,7 @@ This writes that game mesh for each piece (see SKILL.md, A9):
                         Concave corners and carved faces stay put. Every face keeps its kit material
                         and UVs; smooth-shaded, hard over 60 degrees; vertex colour COLOR_0 = ambient
                         occlusion cast against the sculpt (joints, chips, carving).
+  <kit>/game/<P>.gltf.json  the same mesh with its buffer embedded, for the place viewer.
   <kit>/game/game_stats.json   triangles (per material), shapes (one per material: one draw call
                         each) and the hash of the inputs: a piece whose sculpt, block-out and this
                         script are unchanged is skipped (--force rebuilds it).
@@ -43,6 +44,17 @@ def tris_for(name):
         if name.startswith(k):
             return GAME_TRIS[k]
     return 3000
+
+
+def glb_to_json(glb):
+    """<P>.glb -> <P>.gltf.json (the same glTF, buffer embedded): the form the place viewer loads."""
+    import base64, struct
+    b = open(glb, "rb").read()
+    n = struct.unpack_from("<I", b, 12)[0]
+    j = json.loads(b[20:20 + n])
+    m = struct.unpack_from("<I", b, 20 + n)[0]
+    j["buffers"][0]["uri"] = "data:application/octet-stream;base64," + base64.b64encode(b[28 + n:28 + n + m]).decode()
+    json.dump(j, open(glb[:-4] + ".gltf.json", "w"), separators=(",", ":"))
 
 
 def src_hash(kit, name):
@@ -75,6 +87,11 @@ def main():
         stats[name] = dict(game_one(kit, name), src=hs)
         print(name, json.dumps({k: v for k, v in stats[name].items() if k != "src"}), f"{time.time() - t0:.1f}s", flush=True)
         json.dump(stats, open(sp, "w"), indent=1)
+    for name in names:
+        g = os.path.join(out, name + ".glb")
+        if os.path.exists(g) and (not os.path.exists(g[:-4] + ".gltf.json")
+                                  or os.path.getmtime(g[:-4] + ".gltf.json") < os.path.getmtime(g)):
+            glb_to_json(g)
     for k in [k for k in stats if k not in names]:
         stats.pop(k)
     json.dump(stats, open(sp, "w"), indent=1)

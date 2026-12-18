@@ -164,31 +164,34 @@ those variants: no buried faces, no chips or cracks on buried edges.
 
 ```bash
 python3 tools/build_kit.py --out assets/kit --tex assets/textures --pieces <place>/pieces_<place>.py --only MK_New
+python3 tools/make_game.py assets/kit --only MK_New
 python3 tools/catalog.py
 ```
 
-Budgets (full detail; Skyrim SE equivalent pieces on a mid GPU with community shaders):
+The sculpt is the review mesh; the game mesh (`make_game.py`) is what ships. Give a new piece
+its game budget in `GAME_TRIS` (`tools/make_game.py`), next to the piece it most resembles.
 
-| Piece | Tris |
-|---|---|
-| wall bay | ~20k |
-| doorway frame | 22–33k |
-| stair flight | ~43k |
-| platform variants | 11–35k (by exposed sides) |
-| ring tier | ~18k |
-| carved door leaf | ~14k |
-| parapet, post, roof rim, riprap strip | 3–10k |
-| town gate | ~50k |
+| Piece | Sculpt tris | Game tris |
+|---|---|---|
+| wall bay | ~20k | 3k |
+| doorway frame | 22–33k | 4.5–5.5k |
+| stair flight | ~43k | 5k |
+| platform variants (by exposed sides) | 11–42k | 2.8–4k |
+| ring tier | ~18k | 3.5k |
+| carved door leaf, stone door | 14–19k | 2.5–3.5k |
+| parapet, post, roof rim, riprap strip | 3–10k | 0.8–2.5k |
+| town gate | ~50k | 9k |
 
-A whole place: about 18k per ref on average (the jungle city: ~1,400 refs, ~25M tris before
-plants). Skyrim draws only what is in view, and most refs are platform blocks with one or two
-sides showing.
+A whole place: the jungle city's ~1,400 refs are ~24M sculpt triangles and 3.7M as game meshes,
+before plants. Merged for export (`merge_place.py`), its kit costs 208 draw calls.
 
-LODs are the plain unions (`_LOD`, tens to hundreds of tris). If a piece is far over, lower
+LODs are the plain unions (`_LOD`, tens to hundreds of tris). If a sculpt is far over, lower
 carved density or simplify its blockout before touching the stone finish.
 
 Review every new piece:
-1. Textured renders at arm's length and at 10 m (`shots.js`).
+1. Textured renders at arm's length and at 10 m (`shots.js`): the viewer shows the game mesh;
+   compare it with `sculpt=1` at the same camera. The game mesh should keep the silhouette,
+   the worn arrises and the carving's read.
 2. A `clay=1` render to judge the geometry alone. Look for clean shading, no X or wedge facets,
    no streaks, and carving that reads.
 3. The `col=1` overlay.

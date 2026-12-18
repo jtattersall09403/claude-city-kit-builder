@@ -182,6 +182,11 @@ const MATS = {
   Mortar: new THREE.MeshStandardMaterial({map: TEX.mortar, normalMap: NRM.mortar, normalScale: new THREE.Vector2(1.2,1.2), roughness: 1}),
   Carved: new THREE.MeshStandardMaterial({map: TEX.carved, normalMap: NRM.carved, normalScale: new THREE.Vector2(1.0,1.0), roughness: .85}),
 };
+// Kit pieces are shown as the game draws them: the game meshes (kit/game/, make_game.py) with
+// their vertex colours (contact shadow), which multiply the material colour as in Skyrim.
+// sculpt=1 shows the full-detail review sculpts instead.
+const SCULPT = Q.get('sculpt') === '1', KITMATS = Object.keys(MATS);
+for (const k of KITMATS) MATS[k].vertexColors = true;
 // weathering layer (separate from the kit): decals blend over the stone, moss is real geometry
 if (Q.get('clay') === '1') for (const k in MATS) { MATS[k].map = null; MATS[k].normalMap = null; MATS[k].color.set(0xb0b0b0); MATS[k].needsUpdate = true; }   // geometry-only check
 // Moss coverage on the stone itself (the Skyrim directional-material equivalent): one uniform
@@ -274,10 +279,13 @@ async function loadGLTF(url){
   return loader.parseAsync(ab, '');
 }
 async function loadPiece(p){
-  const g = await loadGLTF(`kit/${p}.gltf.json`);
+  let g = null;
+  if (!SCULPT) try { g = await loadGLTF(`kit/game/${p}.gltf.json`); } catch(e){ if (!/404/.test(e.message)) throw e; }
+  if (!g) g = await loadGLTF(`kit/${p}.gltf.json`);         // no game mesh yet: the sculpt
   const parts = [];
   g.scene.traverse(o=>{ if(o.isMesh){ o.updateWorldMatrix(true,false);
     const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+    if (!geo.attributes.color) geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3));
     parts.push({geometry: geo, material: MATS[o.material.name] || MATS.Masonry}); }});
   geoms[p] = parts;
 }
@@ -603,6 +611,7 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
 
 (async ()=>{ try {
   const stats = await getFile('kit/kit_stats.json').catch(()=>({}));
+  const gstats = SCULPT ? {} : await getFile('kit/game/game_stats.json').catch(()=>({}));
   for (const [k, v] of Object.entries(stats)) if (!v.variant_of) { PIECES.push(k); INFO[k] = (v.desc||'').split('. ')[0]; }
   const layout = await getFile('layout.json');
   // cull variants (MK_Platform_TNE etc.) are separate meshes of a base piece: load whatever the layout uses
@@ -630,8 +639,8 @@ addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.
   if (Q.get('walk') === '1') fly(true);
   buildKitView();
   const total = Object.values(counts).reduce((a,b)=>a+b,0);
-  document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${Object.keys(counts).filter(k=>k===p||k.startsWith(p+'_')).reduce((a,k)=>a+counts[k],0)}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
-  document.getElementById('sum').textContent = `Every stone surface here is one of ${PIECES.length} modular kit pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references, plus weathering, moss and instanced plants (no collision on plants).`;
+  document.getElementById('kit').innerHTML = `<table><tr><td>Piece</td><td>Used</td><td>Tris</td><td>Size (m)</td></tr>${PIECES.map(p=>`<tr title="${INFO[p]}"><td>${p.replace('MK_','')}</td><td>${Object.keys(counts).filter(k=>k===p||k.startsWith(p+'_')).reduce((a,k)=>a+counts[k],0)}</td><td>${(gstats[p]||stats[p]||{}).tris??''}</td><td>${(stats[p]?.dims_m||[]).join(' × ')}</td></tr>`).join('')}<tr><td>Total refs</td><td>${total}</td><td></td><td></td></tr></table><p style="margin-top:6px">${PIECES.map(p=>`<b>${p.replace('MK_','')}</b>: ${INFO[p]}`).join('<br>')}</p>`;
+  document.getElementById('sum').textContent = `Every stone surface here is one of ${PIECES.length} modular kit pieces on a 256-unit (3.66 m) Skyrim grid: ${total} placed references, plus weathering, moss and instanced plants (no collision on plants). ${SCULPT ? 'Showing the full-detail review sculpts.' : 'Shown as the game meshes that ship.'}`;
   if(Q.get('kit')) showKit(true);
   if(Q.get('grid')) bGrid.click();
   if(Q.get('man')) bMan.click();

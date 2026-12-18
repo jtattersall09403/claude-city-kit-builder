@@ -260,29 +260,40 @@ def textures(mat, variant, matfile, texsrc):
     return alb, nrm
 
 
-def build(piece, kit, tex_dir, texsrc, variant="", prefix=""):
-    """Returns (nif bytes, shapes [(material, texture pair, pos, nrm, uv, tri)], hulls)."""
-    hulls = json.load(open(os.path.join(kit, "collision.json")))[piece]
-    rows = read_glb(os.path.join(kit, "game", piece + ".glb"), tangents=True)
-    mp = os.path.join(kit, "materials.json")             # kit material -> texture name (kitlib TEXFILES)
-    matfile = {m: f for m, f, _ in json.load(open(mp))} if os.path.exists(mp) else {}
-    matfile = {m: matfile.get(m, m.lower()) for m in {r[0] for r in rows}}
+def material_files(kit):
+    """kit material -> texture name (materials.json where the kit has one, else the name in lower case)."""
+    mp = os.path.join(kit, "materials.json")
+    m = {m: f for m, f, _ in json.load(open(mp))} if os.path.exists(mp) else {}
+    return lambda mat: m.get(mat, mat.lower())
+
+
+def build_rows(name, rows, hulls, havok_mat, tex_dir, matfile, texsrc="", variant="", prefix=""):
+    """One NIF from game-mesh rows [(material, pos, nrm, uv, tri, tan, col)]: one BSTriShape per row
+    (one draw call each), collision from convex point sets. Returns (nif bytes, shapes, hulls)."""
     nif = Nif()
     root = nif.reserve()
-    bsx = nif.add("BSXFlags", struct.pack("<II", nif.s("BSX"), 130))
-    nif.s(piece)
-    co = collision(nif, root, hulls, PIECE_HAVOK_MAT.get(piece, MAT_STONE))
+    bsx = nif.add("BSXFlags", struct.pack("<II", nif.s("BSX"), 130 if hulls else 0))
+    nif.s(name)
+    co = collision(nif, root, hulls, havok_mat) if hulls else NONE      # LOD meshes: none
     kids, prims = [], []
-    for mat, pos, nrm, uv, tri, tan, col in rows:           # one shape per material: one draw call each
-        assert len(pos) < MAX_V and len(tri) < MAX_V, "%s: game mesh over the BSTriShape limit" % piece
-        pair = tuple(prefix + t for t in textures(mat, variant, matfile, texsrc))
-        kids.append(tri_shape(nif, f"{piece}:{mat}", pos, nrm, uv, tri, tan, col, pair, tex_dir))
+    for mat, pos, nrm, uv, tri, tan, col in rows:
+        assert len(pos) < MAX_V and len(tri) < MAX_V, "%s: shape over the BSTriShape limit" % name
+        pair = tuple(prefix + t for t in textures(mat, variant, {mat: matfile(mat)}, texsrc))
+        kids.append(tri_shape(nif, f"{name}:{mat}", pos, nrm, uv, tri, tan, col, pair, tex_dir))
         prims.append((mat, pair, pos, nrm, uv, tri))
-    o = bytearray(struct.pack("<I", nif.s(piece)) + refs([bsx]) + struct.pack("<I", NONE))
+    o = bytearray(struct.pack("<I", nif.s(name)) + refs([bsx]) + struct.pack("<I", NONE))
     o += struct.pack("<I", 14) + struct.pack("<3f", 0, 0, 0) + struct.pack("<9f", *IDENT) + struct.pack("<f", 1)
     o += struct.pack("<I", co) + refs(kids) + refs([])
     nif.put(root, "BSFadeNode", o)
     return nif.tobytes(), prims, hulls
+
+
+def build(piece, kit, tex_dir, texsrc, variant="", prefix=""):
+    """A kit piece's NIF: its game mesh (one shape per material) and its collision hulls."""
+    hulls = json.load(open(os.path.join(kit, "collision.json")))[piece]
+    rows = read_glb(os.path.join(kit, "game", piece + ".glb"), tangents=True)
+    return build_rows(piece, rows, hulls, PIECE_HAVOK_MAT.get(piece, MAT_STONE), tex_dir, material_files(kit),
+                      texsrc, variant, prefix)
 
 
 # ---------------------------------------------------------------- read back
@@ -366,6 +377,10 @@ def verify(data, piece, prims, hulls):
         assert tt == "BSShaderTextureSet"
         r2 = R(tb); tex = [r2.raw(r2.u("I")).decode() for _ in range(r2.u("I"))]
         assert len(tex) == 9 and tex[0].endswith(pair[0] + ".dds") and tex[1].endswith(pair[1] + ".dds") and r2.p == len(tb)
+    if co == NONE:
+        assert not hulls
+        return {"blocks": len(bl), "shapes": len(kids), "tris": int(ntri), "hulls": 0,
+                "bounds": [np.round(lo, 2).tolist(), np.round(hi, 2).tolist()], "bytes": len(data)}
     t, b = bl[co]
     assert t == "bhkCollisionObject" and len(b) == 10
     target, _flags, body = struct.unpack("<IHI", b)

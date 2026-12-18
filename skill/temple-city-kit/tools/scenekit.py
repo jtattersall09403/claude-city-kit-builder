@@ -1,6 +1,7 @@
 """Shared scene utilities for the layers that sit on top of the kit (weathering, plants, collision).
 
-- load_scene(kit_dir, layout): every placed ref's LOD mesh in world space + a ray-cast BVH
+- load_scene(kit_dir, layout): every placed ref's LOD mesh in world space + a ray-cast BVH;
+  layers conform to each piece's game mesh (what ships)
 - Scene.ray / conform / exposed: surface queries
 - Buf + write_gltf: compact glTF (.gltf.json, embedded buffer, KHR_mesh_quantization)
 Requires bpy (for mathutils) and trimesh.
@@ -23,7 +24,13 @@ def xform(r):
 
 
 def load_lod(kit_dir, piece, detail=False):
-    path = os.path.join(kit_dir, piece + ".glb") if detail else os.path.join(kit_dir, "lod", piece + "_LOD.glb")
+    """detail=False: the block-out (lod/). detail=True: the surface that ships, i.e. the game mesh
+    (game/, make_game.py), or the sculpt where a piece has none yet."""
+    path = os.path.join(kit_dir, "lod", piece + "_LOD.glb")
+    if detail:
+        path = os.path.join(kit_dir, "game", piece + ".glb")
+        if not os.path.exists(path):
+            path = os.path.join(kit_dir, piece + ".glb")
     sc = trimesh.load(path)
     vs, fs, ms = [], [], []
     off = 0
@@ -73,7 +80,7 @@ class Scene:
         return (loc, nrm, idx, dd) if loc is not None else (None, None, None, None)
 
     def detail_bvh(self, piece):
-        """Full-detail render mesh of a piece (joints, chips, displaced faces) as a local BVH."""
+        """The piece's shipped surface (game mesh, else sculpt) as a local BVH."""
         if piece not in self._detail:
             try:
                 v, f, _ = load_lod(self.kit_dir, piece, detail=True)
@@ -85,7 +92,7 @@ class Scene:
     def conform(self, q, n, lift=.3, maxd=10, mindot=.85, detail=True):
         """Project q onto the surface along -n. Returns (point, normal) or (None, None).
         The LOD hit finds which ref is underneath; the ray is then repeated against that piece's
-        full-detail mesh (in its local frame) so layers follow joints, chips and pillowed faces."""
+        game mesh (in its local frame) so layers lie on the surface the game draws."""
         h = self.ray(q + n * 4, -n, maxd + 4)
         if h[0] is None:
             return None, None
