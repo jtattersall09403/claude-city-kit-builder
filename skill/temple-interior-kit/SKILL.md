@@ -327,7 +327,7 @@ and specular lives in the normal map's alpha. What costs frame time, roughly in 
 `tools/make_game.py` makes the game mesh for each piece:
 
 ```
-python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.5] [--max 4096]
+python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.5] [--max 4096] [--recolour]
 ```
 
 - **Mesh:** the piece's block-out (`<kit>/lod/<P>_LOD.glb`: the same parts, unsculpted) welded and
@@ -346,16 +346,18 @@ python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.
   albedos.
 - **Out:** `<kit>/game/<P>.glb`, `<kit>/game/tex/<P>.png`, `<P>_n.png`, and
   `<kit>/game/game_stats.json` (triangles, map size, texels per unit). The raw bake passes
-  (normal, colour, edge/cavity/spec masks, AO) stay in `<kit>/game/pass/`, so
-  `make_game.py ... --recolour [--only A,B]` redoes the albedo and specular composite in seconds,
-  without baking again. `make_dds.py` and
+  (normal, colour, edge/cavity/spec masks, AO) stay in `<kit>/game/pass/`, so `--recolour` redoes
+  the albedo and specular composite in seconds without baking again. `make_dds.py` and
   `make_nif.py` take it from there; the NIF writes the GLB's own tangents, the basis the map was
   baked against.
 
 A wall comes out at about 4 000 triangles and one draw call where its sculpt is 100 000 triangles
-in five materials. A house of 11 to 76 pieces is 40 000 to 285 000 triangles and holds 130 to
-330 MB of maps; the Xanmeer, 480 pieces, is 1.8 million triangles in 480 draws and about 400 MB.
-If the maps prove too much, `--max 2048` quarters them.
+in five materials. A house of 11 to 76 pieces is 40 000 to 285 000 triangles; the Xanmeer, 480
+pieces, is 1.8 million triangles in 480 draws. The bake keeps its 4K maps, and the DDS step ships
+them at most 2K (`make_dds.py --max 2048`): a house then holds 34 to 90 MB of maps and the Xanmeer
+130 MB, against 130 to 330 MB and 390 MB at 4K. Rendered side by side in the walk, 2K differs
+from 4K only at arm's length, in the finest stone grain; joints, arrises and carving are as crisp.
+Leave out `--max` for 4K.
 
 ## Checking a piece
 
@@ -394,8 +396,8 @@ writes the failures for the review page to draw (`marks=marks.json`). Look at th
   "planed", sag=, seam_ends=)`, a member along its longest side with bow, twist, wane or crisp
   arrises, tool scallops, drying checks and end grain (bury its ends a few units in what carries
   it; the block-out draws the same member without checks or scallops, so the game mesh is laid
-  onto the timber's surface, not into its grooves); collision as `col_box` / `col_hull`; anchors; `seams` for the
-  planes a neighbour covers. Wall heads stop at 278 and pier heads at 268, inside the slab above:
+  onto the timber's surface, not into its grooves); collision as `col_box` / `col_hull`;
+  anchors; `seams` for the planes a neighbour covers. Wall heads stop at 278 and pier heads at 268, inside the slab above:
   keep a new piece below that line. Teach `interior.py` where to place it, and give it a line in
   `WHAT` (`tools/to_argonia.py`) and `SNAP` (`tools/make_manifest.py`), and a triangle target in
   `GAME_TRIS` (`tools/make_game.py`) if the default (4 200) does not suit its silhouette. The
@@ -421,16 +423,16 @@ python3 tools/textures_carved.py assets/textures
 python3 tools/textures_interior.py assets/textures
 python3 tools/build_kit.py --out assets/kit --tex assets/textures [--only MKI_Wall,...]
 python3 tools/make_game.py assets/kit assets/textures [--only MKI_Wall,...]
-python3 tools/make_dds.py assets/kit/game/tex assets/kit/game/dds
+python3 tools/make_dds.py assets/kit/game/tex assets/kit/game/dds --max 2048
 python3 tools/make_nif.py
 python3 tools/make_manifest.py assets/kit
 ```
 
-A full build of the sculpts takes about 35 minutes and the bake about 100 on 4 cores; `--only` redoes
-a few. Both load a whole sculpt into memory: run one at a time. The meshes, NIFs,
-texture PNGs and DDS are not in git (`.gitignore`): a fresh checkout runs these steps before
-`make_viewer.py` or the copy into Skyrim. The kit's JSON descriptions are tracked. `make_nif.py` writes
-the NIFs without a NIF library and reads each one back to check it against the format
+A full build of the sculpts takes about 35 minutes and the bake about 100 on 4 cores; `--only`
+redoes a few. Both load a whole sculpt into memory: run one at a time. The meshes, NIFs, texture
+PNGs and DDS are not in git (`.gitignore`): a fresh checkout runs these steps before
+`make_viewer.py` or the copy into Skyrim. The kit's JSON descriptions are tracked. `make_nif.py`
+writes the NIFs without a NIF library and reads each one back to check it against the format
 (`assets/kit/nif/nif_report.json`). Then recompile a settlement, run its sealed-room test and
 walk it: a wall piece whose mesh lost a part shows up there as a leak. After changing a piece,
 open its NIF in NifSkope once; if the game disagrees with a file, look first at its shader flags

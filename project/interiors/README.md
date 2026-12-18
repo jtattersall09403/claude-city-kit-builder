@@ -102,7 +102,7 @@ Follow [HANDOFF_ARGONIA.md](HANDOFF_ARGONIA.md). In short:
    `assets/kit/nif/*.nif` to `Data/meshes/mki/`, `assets/kit/game/dds/*.dds` to
    `Data/textures/mki/`. Skyrim SE NIFs, done the way Skyrim's own are: each piece is one
    BSTriShape (one draw call) of 1,800 to 12,000 triangles, with its own albedo and normal map
-   (2K or 4K) baked from a sculpt of up to 400k triangles; the sculpt's chisel marks, mortar,
+   (shipped at up to 2K, baked at up to 4K) from a sculpt of up to 400k triangles; the sculpt's chisel marks, mortar,
    grain and broken edges live in the normal map, its ambient occlusion and grime in the albedo,
    specular in the normal map's alpha. Pieces with paint or painted carving have `__faded` and
    `__ghost` NIFs that use the same mesh with a different albedo.
@@ -126,12 +126,12 @@ Follow [HANDOFF_ARGONIA.md](HANDOFF_ARGONIA.md). In short:
   `argonia/bases.json` has a NIF. Its sealed-room test was passed by the previous kit and has
   not been rerun on this one.
 - **Surface:** every game mesh is laid onto its sculpt (silhouettes follow the broken edges and
-  sagging courses) and every bake was looked at in the walk. Known flaw: the stone band along the
-  top of the timber wall, mostly above the ceiling, has a pale wedge and streaks.
+  sagging courses) and every bake was looked at in the walk.
 - **Cost per cell:** a house is 11 to 76 pieces (40k to 285k triangles, as many draw calls); the
   pyramid is 480 pieces and 1.8M triangles. Texture memory, which is not streamed, is the larger
-  cost: about 30 MB per 4K pair, 130 to 330 MB per house and about 400 MB for the pyramid.
-  `make_game.py --max 2048` quarters it if that proves too much.
+  cost: the DDS are capped at 2K (about 8 MB a pair), so a house holds 34 to 90 MB and the
+  pyramid 130 MB. At 4K (`make_dds.py` without `--max`) it is 130 to 330 MB and 390 MB, for a
+  difference that shows only at arm's length.
 - **Not done here:** nothing was opened in NifSkope, the Creation Kit or the game; no plugin
   records or navmesh (that project's build makes them); the sun-beam effect and bright pane of the
   light wells are left to the furnishing agent.
