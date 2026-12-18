@@ -8,10 +8,11 @@
 // Close-up review of kit pieces (tools/piece_shot.js serves and drives it). Served beside kit/ (the
 // kit folder) and tex/ (the material textures):
 //   piece.html?p=MKI_Wall,MKI_Pier@0:-16:0&cam=x,y,z&tgt=x,y,z&fov=50&light=flat|raking&ld=x,y,z
-//   game=1   the game meshes (kit/game/<piece>.glb) with their baked maps (kit/game/tex); without it
-//            the sculpts (kit/<piece>.glb) with the material textures named by kit/materials.json
-//   clay=1   grey; with game=1 the baked normal map stays on (the game mesh is judged with it)
-//   variant= faded|ghost (game=1: the paint-fade albedo) or {"Paint":"_faded"} (sculpt: per material)
+//   game=1   the game meshes (kit/game/<piece>.glb) and their vertex colours (ambient occlusion);
+//            without it the sculpts (kit/<piece>.glb). Both wear the material textures named by
+//            kit/materials.json
+//   clay=1   grey; with game=1 the normal maps stay on (the game mesh is judged with them)
+//   variant= faded|ghost (the paint-fade textures of Paint and IntCarved) or {"Paint":"_faded"} (per material)
 //   wire=1 (triangle edges), marks=<mesh_audit --marks json> (red creases, yellow straight runs,
 //   cyan facets, blue flat patches)
 // p: pieces, each optionally @x:y:z[:rotdeg]; default: in a row 320 apart. Units are the kit's (Z up).
@@ -45,39 +46,28 @@ async function texture(f, srgb){
   return t;
 }
 async function materials(){
-  if (CLAY || GAME) return;
+  if (CLAY && !GAME) return;
   const defs = await (await fetch('kit/materials.json')).json();
-  const sfx = Q.get('variant') ? JSON.parse(Q.get('variant')) : {};     // {"IntPaint":"_faded"}
+  const v = Q.get('variant') || '';
+  const sfx = v.startsWith('{') ? JSON.parse(v) : v ? {Paint:'_' + v, IntCarved:'_' + v} : {};
   await Promise.all(defs.map(async ([m, f, o]) => {
-    const v = sfx[m] || '';
-    try { const [a, n] = await Promise.all([texture(f + v, true), texture(f + '_n', false)]);
-      MATS[m] = new THREE.MeshStandardMaterial({map:a, normalMap:n, ...(o||{})});
+    const vs = sfx[m] || '';
+    try { const [a, n] = await Promise.all([texture(f + vs, true), texture(f + '_n', false)]);
+      MATS[m] = CLAY ? new THREE.MeshStandardMaterial({color:0x9a9a96, roughness:.85, normalMap:n, vertexColors:true})
+                     : new THREE.MeshStandardMaterial({map:a, normalMap:n, vertexColors:GAME, ...(o||{})});
     } catch (e) { MATS[m] = new THREE.MeshStandardMaterial({color:0x888888}); }
   }));
 }
 const loader = new GLTFLoader();
-async function gameMat(p){                   // the piece's own baked maps
-  const v = Q.get('variant'), [a, n] = await Promise.all([texture(`kit/game/tex/${p}${v ? '__' + v : ''}`, true),
-                                                         texture(`kit/game/tex/${p}_n`, false)]);
-  for (const t of [a, n]) t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-  return CLAY ? new THREE.MeshStandardMaterial({color:0x9a9a96, roughness:.85, normalMap:n})
-              : new THREE.MeshStandardMaterial({map:a, normalMap:n, roughness:.82});
-}
 async function load(p){
   let g;
-  if (GAME) {
-    const [gl, mat] = await Promise.all([loader.loadAsync(`kit/game/${p}.glb`), gameMat(p)]);
-    const grp = new THREE.Group();
-    gl.scene.traverse(o => { if (o.isMesh) { o.updateWorldMatrix(true, false);
-      grp.add(new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), mat)); }});
-    return grp;
-  }
-  try { g = await loader.loadAsync(`kit/${p}.glb`); }
+  if (GAME) g = await loader.loadAsync(`kit/game/${p}.glb`);
+  else try { g = await loader.loadAsync(`kit/${p}.glb`); }
   catch (e) { const j = await (await fetch(`kit/${p}.gltf.json`)).json(); g = await loader.parseAsync(JSON.stringify(j), ''); }
   const grp = new THREE.Group();
   g.scene.traverse(o => { if (o.isMesh) {
     o.updateWorldMatrix(true, false);
-    const m = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), CLAY ? clayMat : (MATS[o.material.name] || clayMat));
+    const m = new THREE.Mesh(o.geometry.clone().applyMatrix4(o.matrixWorld), (CLAY && !GAME) ? clayMat : (MATS[o.material.name.replace(/\.\d+$/, '')] || clayMat));
     grp.add(m);
     if (Q.get('wire') === '1') {                  // wire=1: triangle edges over the surface
       const w = new THREE.LineSegments(new THREE.WireframeGeometry(m.geometry), new THREE.LineBasicMaterial({color: 0x202020, transparent: true, opacity: .35}));

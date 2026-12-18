@@ -384,13 +384,15 @@ class Builder:
                     checks[k] = (l0 + a0, l0 + a1, rng.uniform(.32, .68), rng.uniform(1.2, min(2.6, .35 * thin * 2)),
                                  rng.uniform(.45, .9), wave(.04, 30, 80))
         if self.blockout:            # (drawn all the same, so the shape that follows matches the sculpt's)
-            checks = {}              # checks and scallops are normal-map scale: a groove in the game mesh
-            for f in faces:          # would be baked from whatever surface its rays reach
+            checks = {}              # checks and scallops are normal-map scale: the game mesh is laid
+            for f in faces:          # onto the timber's surface, not into its grooves
                 f["dep"] = [0.0] * len(f["dep"])
         dc = 1.5
-        n_side = [max(4, int(math.ceil((2 * (wa if k in (0, 2) else wb)) / dc))) for k in range(4)]
         NARC = 4
         ds = 1.4
+        if self.blockout:            # the game mesh's source: the member's bow and wander, at a game mesh's
+            dc, NARC, ds = 8.0, 2, 12.0    # spacing (the sculpt's 1.4 u rings are for its tooling)
+        n_side = [max(2 if self.blockout else 4, int(math.ceil((2 * (wa if k in (0, 2) else wb)) / dc))) for k in range(4)]
         ns = max(3, int(math.ceil(Ln / ds)) + 1)
 
         def scallop(k, s, u, W):
@@ -1215,7 +1217,7 @@ def _fix_cut_faces(ob, ref):
         f.material_index = m
         # a chip or setback leaning across an arris (within 60 degrees of the face it was cut into)
         # is projected like that face, or the projection flips from tooth to tooth along the arris
-        # (a sawtooth seam the bake copies); a deep cut's own walls (a niche's sides, back and
+        # (a sawtooth seam in the texture); a deep cut's own walls (a niche's sides, back and
         # floor) stand square to it and take their own, or the texture streaks across them
         pn = nrm if f.normal.angle(nrm, 0) < math.radians(60) else f.normal
         for l in f.loops:
@@ -1739,7 +1741,12 @@ def finish(b, name, mats, bevel=0, weather=None, seed=0, lod=False, joints=None)
     SEAMS[:] = [tuple(s_) for s_ in (weather or {}).get("seams", ())]
     if lod and b.cutters:                     # the block-out keeps the cuts that shape the piece (niches),
         apply_boolean(base, [hull_object(pts, "cutter", mats, mat) for pts, mat in b.cutters], "DIFFERENCE")
-        cleanup(base)                         # so the game mesh baked from it has them too
+        cleanup(base)                         # so the game mesh made from it has them too
+    if lod and b.reliefs:                     # and its carvings, flat: outline, atlas material and UVs
+        bm = bmesh.new(); bm.from_mesh(base.data); bm.normal_update()
+        relf, _ = cut_reliefs(bm, b.reliefs)
+        bm.faces.layers.int.remove(relf)
+        bm.to_mesh(base.data); bm.free()
     if not lod:
         w = weather or {}
         rng = random.Random(w.get("seed", seed))
@@ -1989,6 +1996,48 @@ def joint_field(U, V, J, orient=False):
     return D, H, LU, LV
 
 
+def cut_reliefs(bm, reliefs):
+    """Carvings (Builder.relief): cut each rectangle's outline into its face, then give the faces
+    inside it the atlas material and the atlas UVs (a linear map, exact through any refinement).
+    Returns the "relief" face layer (carving index + 1) and the carvings with their maps. The
+    sculpt displaces them by the atlas height map; the block-out (and so the game mesh) keeps
+    them flat, its normal map carrying the carving."""
+    relf = bm.faces.layers.int.new("relief")
+    uvl = bm.loops.layers.uv.active
+    RL = []
+    for ri, rl in enumerate(reliefs):
+        ax = 1 if rl["face"][1] == "y" else 0
+        sg = 1 if rl["face"][0] == "+" else -1
+        oth = 1 - ax                                   # the along-face axis (x for a y face)
+        fs = [f for f in bm.faces if abs(f.normal[ax] - sg) < 1e-3 and all(abs(v.co[ax] - rl["plane"]) < .3 for v in f.verts)]
+        for co, no in ((rl["a"][0], oth), (rl["a"][1], oth), (rl["z"][0], 2), (rl["z"][1], 2)):
+            if not fs:
+                break
+            geom = list(set(fs) | {e for f in fs for e in f.edges} | {v for f in fs for v in f.verts})
+            pc = Vector((0, 0, 0)); pc[no] = co; pn = Vector((0, 0, 0)); pn[no] = 1
+            bmesh.ops.bisect_plane(bm, geom=geom, dist=.001, plane_co=pc, plane_no=pn)
+            fs = [f for f in bm.faces if abs(f.normal[ax] - sg) < 1e-3 and all(abs(v.co[ax] - rl["plane"]) < .3 for v in f.verts)]
+        (a0, a1), (z0, z1) = rl["a"], rl["z"]
+        r = rl["rect"]
+        # u runs along the face as seen from outside (box_uv's sense), mirrored by flip
+        su = (1 if (ax == 1 and sg < 0) or (ax == 0 and sg > 0) else -1) * (-1 if rl["flip"] else 1)
+
+        def amap(p, a0=a0, a1=a1, z0=z0, z1=z1, r=r, su=su, oth=oth):
+            t = (p[oth] - a0) / (a1 - a0)
+            t = t if su > 0 else 1 - t
+            return (r[0] + (r[2] - r[0]) * t, r[1] + (r[3] - r[1]) * (p[2] - z0) / (z1 - z0))
+        for f in fs:
+            c = f.calc_center_median()
+            if a0 - 1e-3 <= c[oth] <= a1 + 1e-3 and z0 - 1e-3 <= c[2] <= z1 + 1e-3:
+                f.material_index = rl["mat"]; f[relf] = ri + 1
+                for l in f.loops:
+                    l[uvl].uv = amap(l.vert.co)
+        hm = RELIEF.get(rl["mat"])
+        RL.append(dict(rl, ax=ax, sg=sg, oth=oth, amap=amap, hm=hm[0] if hm else None,
+                       depth=rl["depth"] or (hm[1] if hm else 4.0)))
+    return relf, RL
+
+
 def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
     """Make every visible surface read as worked material, not a machined solid: no straight
     line, flat patch, hard crease or even curve longer than a few centimetres (measured by
@@ -2048,41 +2097,7 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
             if abs(n[ax]) > .99 and all(abs(v.co[ax] - val) < .3 for v in f.verts):
                 return True
         return False
-    # --- carvings (Builder.relief): cut each rectangle's outline into its face, then give the faces
-    # inside it the atlas material and the atlas UVs (a linear map, kept exact through refinement)
-    relf = bm.faces.layers.int.new("relief")
-    uvl = bm.loops.layers.uv.active
-    RL = []
-    for ri, rl in enumerate(reliefs):
-        ax = 1 if rl["face"][1] == "y" else 0
-        sg = 1 if rl["face"][0] == "+" else -1
-        oth = 1 - ax                                   # the along-face axis (x for a y face)
-        fs = [f for f in bm.faces if abs(f.normal[ax] - sg) < 1e-3 and all(abs(v.co[ax] - rl["plane"]) < .3 for v in f.verts)]
-        for co, no in ((rl["a"][0], oth), (rl["a"][1], oth), (rl["z"][0], 2), (rl["z"][1], 2)):
-            if not fs:
-                break
-            geom = list(set(fs) | {e for f in fs for e in f.edges} | {v for f in fs for v in f.verts})
-            pc = Vector((0, 0, 0)); pc[no] = co; pn = Vector((0, 0, 0)); pn[no] = 1
-            bmesh.ops.bisect_plane(bm, geom=geom, dist=.001, plane_co=pc, plane_no=pn)
-            fs = [f for f in bm.faces if abs(f.normal[ax] - sg) < 1e-3 and all(abs(v.co[ax] - rl["plane"]) < .3 for v in f.verts)]
-        (a0, a1), (z0, z1) = rl["a"], rl["z"]
-        r = rl["rect"]
-        # u runs along the face as seen from outside (box_uv's sense), mirrored by flip
-        su = (1 if (ax == 1 and sg < 0) or (ax == 0 and sg > 0) else -1) * (-1 if rl["flip"] else 1)
-
-        def amap(p, a0=a0, a1=a1, z0=z0, z1=z1, r=r, su=su, oth=oth):
-            t = (p[oth] - a0) / (a1 - a0)
-            t = t if su > 0 else 1 - t
-            return (r[0] + (r[2] - r[0]) * t, r[1] + (r[3] - r[1]) * (p[2] - z0) / (z1 - z0))
-        for f in fs:
-            c = f.calc_center_median()
-            if a0 - 1e-3 <= c[oth] <= a1 + 1e-3 and z0 - 1e-3 <= c[2] <= z1 + 1e-3:
-                f.material_index = rl["mat"]; f[relf] = ri + 1
-                for l in f.loops:
-                    l[uvl].uv = amap(l.vert.co)
-        hm = RELIEF.get(rl["mat"])
-        RL.append(dict(rl, ax=ax, sg=sg, oth=oth, amap=amap, hm=hm[0] if hm else None,
-                       depth=rl["depth"] or (hm[1] if hm else 4.0)))
+    relf, RL = cut_reliefs(bm, reliefs)
     for rl in RL:                                      # gradient of each height map: where the carving needs triangles
         if rl["hm"] is not None:
             gy, gx = _np.gradient(rl["hm"])
@@ -2500,7 +2515,7 @@ def sculpt(ob, w=None, wood_boxes=(), seed=0, joints=None, reliefs=()):
         dc = kc.query(P)[0]
         # near a concave junction a member may sink but not swell: a plaster soffit bulging 5 u
         # down a joist's side (or a joist swelling over the plaster) is a lap no game mesh can
-        # carry, and the bake paints it onto the other member as a sliver of the wrong colour
+        # carry, and the game mesh laid onto it would take the other member's surface
         w2 = _np.clip(dc / (2 * JUNC), 0, 1); w2 = w2 * w2 * (3 - 2 * w2)
         sd = sd - _np.minimum(sd, 0) * (1 - w2)
     disp = sd[:, None] * NS

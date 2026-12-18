@@ -3,20 +3,20 @@ r"""Write Skyrim SE NIF files (render mesh + static collision) for the kit piece
     python3 make_nif.py [--kit ../assets/kit] [--only MKI_Wall,...] [--tex-dir textures\\mki\\]
 
 Reads each piece's game mesh <kit>/game/<PIECE>.glb (make_game.py: Z-up, Skyrim units, one
-material, MikkTSpace tangents) and <kit>/collision.json (convex point sets, Skyrim units) and
-writes <kit>/nif/<piece lower-case>.nif, plus <piece>__faded.nif and <piece>__ghost.nif for every
-piece whose bake made paint-fade albedos (same mesh, the faded albedo):
+primitive per kit material, MikkTSpace tangents, occlusion in COLOR_0) and <kit>/collision.json
+(convex point sets, Skyrim units) and writes <kit>/nif/<piece lower-case>.nif, plus
+<piece>__faded.nif and <piece>__ghost.nif for every piece with Paint or IntCarved faces (same mesh,
+the faded paint textures):
 
     BSFadeNode
       BSXFlags (130 = havok + articulated, the usual value for a static with collision)
       bhkCollisionObject -> bhkRigidBody (fixed, layer STATIC) -> bhkConvexVerticesShape,
                                              or bhkListShape of them when a piece has several hulls
-      one BSTriShape -> BSLightingShaderProperty -> BSShaderTextureSet
-                        textures\mki\<piece>.dds (albedo), textures\mki\<piece>_n.dds (normal,
-                        specular mask in alpha), the names make_dds.py gives the game textures
+      one BSTriShape per material (32-byte vertices with colour) -> BSLightingShaderProperty
+        (vertex colours on) -> BSShaderTextureSet: the material's shared textures,
+        textures\mki\<material>.dds and <material>_n.dds (specular in alpha), as make_dds.py names them
 
-One shape per piece is one draw call per placed piece. The tangent basis written is the one the
-normal map was baked against (the GLB's TANGENT), so the baked detail lands exactly.
+One shape per material is one draw call per material per placed piece.
 
 File layout: Gamebryo 20.2.0.7, user version 12, stream 100 (Skyrim Special Edition).
 After writing, every file is read back by an independent parser in this module (`verify`) which
@@ -35,8 +35,10 @@ LAYER_STATIC = 1
 CONVEX_RADIUS = 0.02                  # Havok units (about 1.4 game units of shell)
 NONE = 0xFFFFFFFF
 
-GLOSS, SPEC_STRENGTH = 30.0, 1.0       # the baked alpha mask carries each material's specular level
+GLOSS, SPEC_STRENGTH = 30.0, 1.0       # each material's normal-map alpha carries its specular level
 PIECE_HAVOK_MAT = {"MKI_DoorPlank": MAT_WOOD}
+VARIANTS = {"faded": {"Paint": "paint_faded", "IntCarved": "icarved_faded"},     # as make_game.py; --tex holds <name>_n.png where a variant has its own normal map
+            "ghost": {"Paint": "paint_ghost", "IntCarved": "icarved_ghost"}}
 MAX_V = 65536                         # BSTriShape counts vertices and triangles in 16 bits
 
 
@@ -82,7 +84,11 @@ def read_glb(path, tangents=False):
             tri = acc(p["indices"]).astype(np.int64).reshape(-1, 3)
             row = (g["materials"][p["material"]]["name"], pos, nrm, uv, tri)
             if tangents:
-                row += (acc(at["TANGENT"]).astype(np.float64),)
+                col = acc(at["COLOR_0"]) if "COLOR_0" in at else None
+                if col is not None and col.dtype != np.float32:
+                    col = col.astype(np.float64) / np.iinfo(col.dtype).max
+                row += (None if col is None else np.asarray(col, np.float64),)
+                row = row[:5] + (acc(at["TANGENT"]).astype(np.float64),) + row[5:]
             out.append(row)
     return out
 
@@ -159,16 +165,21 @@ def snorm(v):
     return np.clip(np.round((v + 1.0) * 127.5), 0, 255).astype(np.uint8)
 
 
-def tri_shape(nif, name, pos, nrm, uv, tri, tan, texpair, tex_dir):
+VDT = [("p", "<f4", 3), ("bx", "<f4"), ("uv", "<f2", 2), ("n", "u1", 3), ("by", "u1"), ("t", "u1", 3), ("bz", "u1"),
+       ("c", "u1", 4)]                                         # 32 bytes: + vertex colour (RGBA)
+
+
+def tri_shape(nif, name, pos, nrm, uv, tri, tan, col, texpair, tex_dir):
     assert len(pos) < 65536 and len(tri) < 65536, name
     t, b = mikk_space(nrm, tan)
     centre = (pos.min(0) + pos.max(0)) / 2
     radius = float(np.linalg.norm(pos - centre, axis=1).max())
-    vd = np.zeros(len(pos), dtype=[("p", "<f4", 3), ("bx", "<f4"), ("uv", "<f2", 2),
-                                   ("n", "u1", 3), ("by", "u1"), ("t", "u1", 3), ("bz", "u1")])
-    assert vd.dtype.itemsize == 28
+    vd = np.zeros(len(pos), dtype=VDT)
+    assert vd.dtype.itemsize == 32
     vd["p"] = pos; vd["bx"] = b[:, 0]; vd["uv"] = uv
     vd["n"] = snorm(nrm); vd["by"] = snorm(b[:, 1]); vd["t"] = snorm(t); vd["bz"] = snorm(b[:, 2])
+    c = np.ones((len(pos), 4)) if col is None else np.c_[col[:, :3], np.ones(len(pos))]
+    vd["c"] = np.clip(np.round(c * 255), 0, 255).astype(np.uint8)
     vbytes = vd.tobytes(); tbytes = tri.astype("<u2").tobytes()
 
     ts = bytearray(struct.pack("<I", 9))
@@ -178,7 +189,7 @@ def tri_shape(nif, name, pos, nrm, uv, tri, tan, texpair, tex_dir):
 
     sh = bytearray(struct.pack("<I", 0))                         # shader type: default
     sh += struct.pack("<I", NONE) + refs([]) + struct.pack("<I", NONE)   # name, extra data, controller
-    sh += struct.pack("<II", 0x82400301, 0x00008001)             # flags 1, flags 2
+    sh += struct.pack("<II", 0x82400301, 0x00008021)             # flags 1, flags 2 (+ vertex colours)
     sh += struct.pack("<4f", 0, 0, 1, 1)                         # uv offset, uv scale
     sh += struct.pack("<I", ts_i)
     sh += struct.pack("<3ff", 0, 0, 0, 1.0)                      # emissive colour, multiple
@@ -192,7 +203,7 @@ def tri_shape(nif, name, pos, nrm, uv, tri, tan, texpair, tex_dir):
     o += struct.pack("<I", NONE)                                 # collision
     o += struct.pack("<4f", *centre, radius)
     o += struct.pack("<III", NONE, sh_i, NONE)                   # skin, shader, alpha
-    o += struct.pack("<Q", 0x0001B00000650407)                   # position, uv, normal, tangent; 28 bytes
+    o += struct.pack("<Q", 0x0003B00007650408)                   # position, uv, normal, tangent, colour; 32 bytes
     o += struct.pack("<HHI", len(tri), len(pos), len(vbytes) + len(tbytes))
     o += vbytes + tbytes
     o += struct.pack("<I", 0)                                    # particle data size
@@ -244,20 +255,30 @@ def collision(nif, root, hulls, material):
     return co
 
 
-def build(piece, kit, tex_dir, variant=""):
+def textures(mat, variant, matfile, texsrc):
+    """(albedo, normal) texture names of a kit material, for a paint variant if it has one."""
+    base = matfile[mat]
+    alb = VARIANTS.get(variant, {}).get(mat, base)
+    nrm = alb + "_n" if os.path.exists(os.path.join(texsrc, alb + "_n.png")) else base + "_n"
+    return alb, nrm
+
+
+def build(piece, kit, tex_dir, texsrc, variant=""):
     """Returns (nif bytes, shapes [(material, texture pair, pos, nrm, uv, tri)], hulls)."""
     hulls = json.load(open(os.path.join(kit, "collision.json")))[piece]
-    (mat, pos, nrm, uv, tri, tan), = read_glb(os.path.join(kit, "game", piece + ".glb"), tangents=True)
-    tex = piece.lower()
-    pair = (tex + ("__" + variant if variant else ""), tex + "_n")
-    assert len(pos) < MAX_V and len(tri) < MAX_V, "%s: game mesh over the BSTriShape limit" % piece
+    matfile = {m: f for m, f, _ in json.load(open(os.path.join(kit, "materials.json")))}
+    rows = read_glb(os.path.join(kit, "game", piece + ".glb"), tangents=True)
     nif = Nif()
     root = nif.reserve()
     bsx = nif.add("BSXFlags", struct.pack("<II", nif.s("BSX"), 130))
     nif.s(piece)
     co = collision(nif, root, hulls, PIECE_HAVOK_MAT.get(piece, MAT_STONE))
-    kids = [tri_shape(nif, piece, pos, nrm, uv, tri, tan, pair, tex_dir)]
-    prims = [(mat, pair, pos, nrm, uv, tri)]
+    kids, prims = [], []
+    for mat, pos, nrm, uv, tri, tan, col in rows:           # one shape per material: one draw call each
+        assert len(pos) < MAX_V and len(tri) < MAX_V, "%s: game mesh over the BSTriShape limit" % piece
+        pair = textures(mat, variant, matfile, texsrc)
+        kids.append(tri_shape(nif, f"{piece}:{mat}", pos, nrm, uv, tri, tan, col, pair, tex_dir))
+        prims.append((mat, pair, pos, nrm, uv, tri))
     o = bytearray(struct.pack("<I", nif.s(piece)) + refs([bsx]) + struct.pack("<I", NONE))
     o += struct.pack("<I", 14) + struct.pack("<3f", 0, 0, 0) + struct.pack("<9f", *IDENT) + struct.pack("<f", 1)
     o += struct.pack("<I", co) + refs(kids) + refs([])
@@ -321,16 +342,15 @@ def verify(data, piece, prims, hulls):
         t, b = bl[k]
         assert t == "BSTriShape"
         r = R(b)
-        assert f["strings"][r.u("I")] == piece
+        assert f["strings"][r.u("I")] == f"{piece}:{mat}"
         assert r.u("I") == 0; r.raw(4 + 4 + 12 + 36 + 4 + 4)
         cx, cy, cz, rad = r.u("4f")
         _skin, sh, _alpha = r.u("III")
         desc = r.u("Q")
         vsize = (desc & 0xF) * 4
         nt, nv, ds = r.u("HHI")
-        assert vsize == 28 and ds == nv * vsize + nt * 6 and (nv, nt) == (len(pos), len(tri))
-        v = np.frombuffer(r.raw(nv * vsize), dtype=[("p", "<f4", 3), ("bx", "<f4"), ("uv", "<f2", 2),
-                                                    ("n", "u1", 3), ("by", "u1"), ("t", "u1", 3), ("bz", "u1")])
+        assert vsize == 32 and desc >> 44 & 0x20 and ds == nv * vsize + nt * 6 and (nv, nt) == (len(pos), len(tri))
+        v = np.frombuffer(r.raw(nv * vsize), dtype=VDT)
         ix = np.frombuffer(r.raw(nt * 6), "<u2")
         assert r.u("I") == 0 and r.p == len(b)
         assert ix.max() < nv and np.allclose(v["p"], pos, atol=1e-3)
@@ -380,6 +400,7 @@ def main():
     ap.add_argument("--kit", default=os.path.join(here, "..", "assets", "kit"))
     ap.add_argument("--only", default="")
     ap.add_argument("--tex-dir", default="textures\\mki\\")
+    ap.add_argument("--tex", default=os.path.join(here, "..", "assets", "textures"), help="the material PNGs")
     a = ap.parse_args()
     col = json.load(open(os.path.join(a.kit, "collision.json")))
     names = [n for n in a.only.split(",") if n] or sorted(col)
@@ -387,10 +408,10 @@ def main():
     report = {}
     jobs = [(p, "") for p in names]
     stats = json.load(open(os.path.join(a.kit, "game", "game_stats.json")))
-    for p in names:                       # paint-fade variants: the bake made their albedos
+    for p in names:                       # paint-fade variants: the same mesh, the faded paint textures
         jobs += [(p, v) for v in stats[p].get("variants", [])]
     for piece, variant in jobs:
-        data, prims, hulls = build(piece, a.kit, a.tex_dir, variant)
+        data, prims, hulls = build(piece, a.kit, a.tex_dir, a.tex, variant)
         info = verify(data, piece, prims, hulls)
         fn = piece.lower() + (f"__{variant}" if variant else "") + ".nif"
         open(os.path.join(out, fn), "wb").write(data)

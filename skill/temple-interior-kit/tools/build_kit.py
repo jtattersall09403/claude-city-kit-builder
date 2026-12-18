@@ -3,11 +3,15 @@
   python3 build_kit.py --out <kitdir> --tex <texdir> [--pieces mod.py ...] [--only A,B] [--skip-existing]
 
 The interior pieces come from pieces_interior.py; extra pieces from modules given with --pieces.
+A piece whose inputs (kitlib.py, its pieces module, this script, the height maps and JSON in
+<texdir>) are unchanged since its last build is skipped; --force rebuilds it anyway. --stamp records
+the current inputs as built without building (after a change known to leave the sculpts as they are).
+--lod-only rebuilds just the block-outs (what make_game.py starts from), in seconds.
 Outputs per piece in <kitdir>: NAME.{glb,gltf.json,obj,fbx}, lod/NAME_LOD.*, col/NAME_COL.{obj,fbx},
 plus kit_stats.json and collision.json (merged with any existing entries, so building only the new
 pieces keeps the old ones) and kit.blend.
 """
-import argparse, importlib.util, json, math, os, sys
+import argparse, glob, hashlib, importlib.util, inspect, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import kitlib
@@ -20,6 +24,9 @@ ap.add_argument("--pieces", nargs="*", default=[], action="extend")
 ap.add_argument("--only", default="")
 ap.add_argument("--layout", default="", help="layout.json: also build the cull variants it references")
 ap.add_argument("--skip-existing", action="store_true")
+ap.add_argument("--force", action="store_true", help="rebuild pieces whose inputs are unchanged too")
+ap.add_argument("--stamp", action="store_true", help="record the current inputs as built, building nothing")
+ap.add_argument("--lod-only", action="store_true", help="rebuild only the block-outs (lod/), in seconds")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 for i, path in enumerate(a.pieces):
@@ -51,6 +58,21 @@ if a.layout:                                      # cull variants: <piece>_<expo
                 vis = set(u[len(n) + 1:])
                 JOBS.append((u, dict(sp, desc=f"{n} with buried sides culled (exposed: {''.join(sorted(vis))})"),
                              [sp["cull"][k] for k in sp["cull"] if k not in vis]))
+TEXH = hashlib.sha256()                           # the texture-side inputs of the sculpt: bonds, heights, atlases
+for f in sorted(glob.glob(os.path.join(os.path.abspath(a.tex), "*_h.png")) + glob.glob(os.path.join(os.path.abspath(a.tex), "*.json"))):
+    TEXH.update(open(f, "rb").read())
+
+
+def src_hash(spec, hidden, idx):
+    """A piece's inputs: kitlib, the module that defines it, this script, the textures it carves from."""
+    h = TEXH.copy()
+    for f in sorted({os.path.abspath(kitlib.__file__), os.path.abspath(inspect.getsourcefile(spec["fn"])), os.path.abspath(__file__)}):
+        h.update(open(f, "rb").read())
+    h.update(json.dumps([spec["weather"], hidden, idx], sort_keys=True, default=str).encode())
+    return h.hexdigest()[:16]
+
+
+built = []
 for idx, (name, spec, hidden) in enumerate(JOBS):
     kitlib.HIDDEN[:] = hidden
     kitlib.EXPOSED[:] = [p for p in (spec.get("cull") or {}).values() if p not in hidden] if hidden else []
@@ -58,6 +80,21 @@ for idx, (name, spec, hidden) in enumerate(JOBS):
         continue
     if a.skip_existing and os.path.exists(os.path.join(out, name + ".gltf.json")) and name in stats:
         continue
+    hs = src_hash(spec, hidden, idx)
+    if a.stamp:
+        stats.setdefault(name, {})["src"] = hs
+        continue
+    if not a.force and not a.lod_only and stats.get(name, {}).get("src") == hs and os.path.exists(os.path.join(out, name + ".glb")):
+        print(f"{name}: unchanged", flush=True)
+        continue
+    if a.lod_only:
+        b2 = kitlib.Builder(blockout=True); spec["fn"](b2)
+        lod = kitlib.finish(b2, name + "_LOD", mats, lod=True)
+        kitlib.export(lod, os.path.join(out, "lod", name + "_LOD"), gltf_json=False)
+        stats.setdefault(name, {})["tris_lod"] = kitlib.tri_count(lod)
+        print(f"{name}: LOD {kitlib.tri_count(lod)}", flush=True)
+        continue
+    built.append(name)
     # render mesh (bevel + weathering)
     b = kitlib.Builder(); spec["fn"](b)
     ob = kitlib.finish(b, name, mats, weather=spec["weather"], seed=idx, joints=JOINTS)
@@ -77,7 +114,7 @@ for idx, (name, spec, hidden) in enumerate(JOBS):
                    "collision_hulls": len(hulls), "desc": spec["desc"],
                    "materials": sorted({ob.data.materials[f.material_index].name for f in ob.data.polygons}),
                    "anchors": pieces_interior.ANCHORS.get(name, []),
-                   "seams": [list(x) for x in spec["weather"].get("seams", [])]}
+                   "seams": [list(x) for x in spec["weather"].get("seams", [])], "src": hs}
     if hidden:
         stats[name]["variant_of"] = name.rsplit("_", 1)[0]
     sockj[name] = {k: {"pos": list(v["pos"]), "rot": v.get("rot", 0), "piece": v.get("piece"),
@@ -92,6 +129,8 @@ for idx, (name, spec, hidden) in enumerate(JOBS):
     col.location.x = idx * 450; col.location.y = 1200
     print(f"{name}: {stats[name]['tris']} tris, LOD {stats[name]['tris_lod']}, {len(hulls)} hulls", flush=True)
 json.dump(stats, open(stats_p, "w"), indent=1)
+if a.lod_only or a.stamp or not built:
+    sys.exit(0)
 # viewer material table: [material, texture file, three.js options]; the texture variants of a
 # material (paint_faded, icarved_ghost, ...) are picked by the viewer's `variant` parameter
 json.dump([[m, t, {"roughness": .85}] for m, t in zip(kitlib.MATNAMES, kitlib.TEXFILES)],
@@ -101,7 +140,7 @@ json.dump(sockj, open(sock_p, "w"), indent=1)
 feat_p = os.path.join(out, "features.json")
 featj = json.load(open(feat_p)) if os.path.exists(feat_p) else {}
 for k in list(featj):
-    if not only or k in only:
+    if k in built:
         featj.pop(k)
 featj.update(kitlib.FEATURES)
 json.dump(featj, open(feat_p, "w"), separators=(",", ":"))

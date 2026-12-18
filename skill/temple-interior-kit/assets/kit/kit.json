@@ -22,8 +22,8 @@
  "rotation": "degrees about Z, counter-clockwise seen from above (CSV also gives Skyrim's clockwise value)",
  "anchor_facing": "degrees CCW from the piece's local +Y; null = no direction",
  "exterior_match": "a room of w x d cells is the inside of an exterior building of w x d cells: interior wall faces sit 32u inside the grid line, exactly where the exterior MK_Wall's back is, so the clear floor is (256w - 64) x (256d - 64)",
- "game_mesh": "each piece is one shape (one draw call) of a few thousand triangles with its own albedo and normal map (specular in the normal's alpha), baked from the detailed sculpt",
- "paint_variants": "pieces whose sculpt includes Paint or IntCarved also ship as <piece>__faded and <piece>__ghost NIFs: the same mesh on a faded albedo",
+ "game_mesh": "each piece is a few thousand triangles laid onto the detailed sculpt, one shape (one draw call) per kit material, textured with the kit's shared tiling materials (textures/mki/<material>.dds and <material>_n.dds, specular in the normal's alpha) and ambient occlusion in its vertex colours",
+ "paint_variants": "pieces with Paint or IntCarved faces also ship as <piece>__faded and <piece>__ghost NIFs: the same mesh naming the faded paint textures",
  "sculpt_materials": [
   {
    "slot": 0,
@@ -141,32 +141,42 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_wall.nif",
-    "tris": 4200,
-    "draw_calls": 1,
+    "tris": 4198,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Masonry": 3106,
+     "Paving": 278,
+     "IntCarved": 168,
+     "Monolith": 646
+    },
     "textures": [
-     "textures/mki/mki_wall.dds",
-     "textures/mki/mki_wall_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.4,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_wall__faded.nif",
-      "albedo": "textures/mki/mki_wall__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_wall__ghost.nif",
-      "albedo": "textures/mki/mki_wall__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_wall.nif",
     "game_mesh": "game/MKI_Wall.glb",
-    "game_textures": [
-     "game/tex/MKI_Wall.png",
-     "game/tex/MKI_Wall_n.png"
-    ],
     "sculpt": [
      "MKI_Wall.glb",
      "MKI_Wall.fbx",
@@ -220,32 +230,42 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_walldoor.nif",
-    "tris": 5596,
-    "draw_calls": 1,
+    "tris": 5598,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Paving": 168,
+     "Monolith": 1694,
+     "Masonry": 3652,
+     "IntCarved": 84
+    },
     "textures": [
-     "textures/mki/mki_walldoor.dds",
-     "textures/mki/mki_walldoor_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.33,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoor__faded.nif",
-      "albedo": "textures/mki/mki_walldoor__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoor__ghost.nif",
-      "albedo": "textures/mki/mki_walldoor__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoor.nif",
     "game_mesh": "game/MKI_WallDoor.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoor.png",
-     "game/tex/MKI_WallDoor_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoor.glb",
      "MKI_WallDoor.fbx",
@@ -326,31 +346,44 @@
    "game": {
     "nif": "meshes/mki/mki_walldoor_carved.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 5,
+    "tris_by_material": {
+     "Monolith": 1492,
+     "Masonry": 3544,
+     "Paving": 168,
+     "IntCarved": 72,
+     "Carved": 324
+    },
     "textures": [
-     "textures/mki/mki_walldoor_carved.dds",
-     "textures/mki/mki_walldoor_carved_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.34,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoor_carved__faded.nif",
-      "albedo": "textures/mki/mki_walldoor_carved__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoor_carved__ghost.nif",
-      "albedo": "textures/mki/mki_walldoor_carved__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoor_carved.nif",
     "game_mesh": "game/MKI_WallDoor_Carved.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoor_Carved.png",
-     "game/tex/MKI_WallDoor_Carved_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoor_Carved.glb",
      "MKI_WallDoor_Carved.fbx",
@@ -432,31 +465,44 @@
    "game": {
     "nif": "meshes/mki/mki_walldoor_corbel.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 5,
+    "tris_by_material": {
+     "Masonry": 3582,
+     "Monolith": 1670,
+     "Paving": 168,
+     "IntCarved": 64,
+     "Carved": 116
+    },
     "textures": [
-     "textures/mki/mki_walldoor_corbel.dds",
-     "textures/mki/mki_walldoor_corbel_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.31,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoor_corbel__faded.nif",
-      "albedo": "textures/mki/mki_walldoor_corbel__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoor_corbel__ghost.nif",
-      "albedo": "textures/mki/mki_walldoor_corbel__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoor_corbel.nif",
     "game_mesh": "game/MKI_WallDoor_Corbel.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoor_Corbel.png",
-     "game/tex/MKI_WallDoor_Corbel_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoor_Corbel.glb",
      "MKI_WallDoor_Corbel.fbx",
@@ -538,22 +584,22 @@
    "game": {
     "nif": "meshes/mki/mki_wallplain.nif",
     "tris": 4200,
-    "draw_calls": 1,
+    "draw_calls": 2,
+    "tris_by_material": {
+     "Masonry": 3824,
+     "Paving": 376
+    },
     "textures": [
-     "textures/mki/mki_wallplain.dds",
-     "textures/mki/mki_wallplain_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.41,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_wallplain.nif",
     "game_mesh": "game/MKI_WallPlain.glb",
-    "game_textures": [
-     "game/tex/MKI_WallPlain.png",
-     "game/tex/MKI_WallPlain_n.png"
-    ],
     "sculpt": [
      "MKI_WallPlain.glb",
      "MKI_WallPlain.fbx",
@@ -606,22 +652,25 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorplain.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 3,
+    "tris_by_material": {
+     "Masonry": 4084,
+     "Monolith": 1312,
+     "Paving": 204
+    },
     "textures": [
-     "textures/mki/mki_walldoorplain.dds",
-     "textures/mki/mki_walldoorplain_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.39,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_walldoorplain.nif",
     "game_mesh": "game/MKI_WallDoorPlain.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorPlain.png",
-     "game/tex/MKI_WallDoorPlain_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorPlain.glb",
      "MKI_WallDoorPlain.fbx",
@@ -701,22 +750,28 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorplain_carved.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Masonry": 3974,
+     "Paving": 172,
+     "Monolith": 1130,
+     "Carved": 324
+    },
     "textures": [
-     "textures/mki/mki_walldoorplain_carved.dds",
-     "textures/mki/mki_walldoorplain_carved_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.48,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_walldoorplain_carved.nif",
     "game_mesh": "game/MKI_WallDoorPlain_Carved.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorPlain_Carved.png",
-     "game/tex/MKI_WallDoorPlain_Carved_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorPlain_Carved.glb",
      "MKI_WallDoorPlain_Carved.fbx",
@@ -797,22 +852,28 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorplain_corbel.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Paving": 204,
+     "Monolith": 1344,
+     "Masonry": 3936,
+     "Carved": 116
+    },
     "textures": [
-     "textures/mki/mki_walldoorplain_corbel.dds",
-     "textures/mki/mki_walldoorplain_corbel_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.44,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_walldoorplain_corbel.nif",
     "game_mesh": "game/MKI_WallDoorPlain_Corbel.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorPlain_Corbel.png",
-     "game/tex/MKI_WallDoorPlain_Corbel_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorPlain_Corbel.glb",
      "MKI_WallDoorPlain_Corbel.fbx",
@@ -893,31 +954,47 @@
    "game": {
     "nif": "meshes/mki/mki_wallstucco.nif",
     "tris": 4200,
-    "draw_calls": 1,
+    "draw_calls": 6,
+    "tris_by_material": {
+     "Wood": 974,
+     "Masonry": 2547,
+     "Paint": 169,
+     "Plaster": 277,
+     "Paving": 207,
+     "WoodEnd": 26
+    },
     "textures": [
-     "textures/mki/mki_wallstucco.dds",
-     "textures/mki/mki_wallstucco_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/paint.dds",
+     "textures/mki/paint_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.91,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_wallstucco__faded.nif",
-      "albedo": "textures/mki/mki_wallstucco__faded.dds"
+      "albedo": [
+       "textures/mki/paint_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_wallstucco__ghost.nif",
-      "albedo": "textures/mki/mki_wallstucco__ghost.dds"
+      "albedo": [
+       "textures/mki/paint_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_wallstucco.nif",
     "game_mesh": "game/MKI_WallStucco.glb",
-    "game_textures": [
-     "game/tex/MKI_WallStucco.png",
-     "game/tex/MKI_WallStucco_n.png"
-    ],
     "sculpt": [
      "MKI_WallStucco.glb",
      "MKI_WallStucco.fbx",
@@ -974,31 +1051,50 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorstucco.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 7,
+    "tris_by_material": {
+     "Wood": 1596,
+     "Plaster": 320,
+     "Masonry": 2756,
+     "Monolith": 627,
+     "Paint": 98,
+     "WoodEnd": 26,
+     "Paving": 177
+    },
     "textures": [
-     "textures/mki/mki_walldoorstucco.dds",
-     "textures/mki/mki_walldoorstucco_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paint.dds",
+     "textures/mki/paint_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.34,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoorstucco__faded.nif",
-      "albedo": "textures/mki/mki_walldoorstucco__faded.dds"
+      "albedo": [
+       "textures/mki/paint_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoorstucco__ghost.nif",
-      "albedo": "textures/mki/mki_walldoorstucco__ghost.dds"
+      "albedo": [
+       "textures/mki/paint_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoorstucco.nif",
     "game_mesh": "game/MKI_WallDoorStucco.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorStucco.png",
-     "game/tex/MKI_WallDoorStucco_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorStucco.glb",
      "MKI_WallDoorStucco.fbx",
@@ -1082,31 +1178,53 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorstucco_carved.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 8,
+    "tris_by_material": {
+     "Carved": 164,
+     "Wood": 1557,
+     "Masonry": 2745,
+     "Plaster": 296,
+     "Monolith": 555,
+     "Paving": 177,
+     "WoodEnd": 26,
+     "Paint": 80
+    },
     "textures": [
-     "textures/mki/mki_walldoorstucco_carved.dds",
-     "textures/mki/mki_walldoorstucco_carved_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paint.dds",
+     "textures/mki/paint_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.44,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoorstucco_carved__faded.nif",
-      "albedo": "textures/mki/mki_walldoorstucco_carved__faded.dds"
+      "albedo": [
+       "textures/mki/paint_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoorstucco_carved__ghost.nif",
-      "albedo": "textures/mki/mki_walldoorstucco_carved__ghost.dds"
+      "albedo": [
+       "textures/mki/paint_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoorstucco_carved.nif",
     "game_mesh": "game/MKI_WallDoorStucco_Carved.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorStucco_Carved.png",
-     "game/tex/MKI_WallDoorStucco_Carved_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorStucco_Carved.glb",
      "MKI_WallDoorStucco_Carved.fbx",
@@ -1190,32 +1308,54 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_walldoorstucco_corbel.nif",
-    "tris": 5601,
-    "draw_calls": 1,
+    "tris": 5600,
+    "draw_calls": 8,
+    "tris_by_material": {
+     "Masonry": 2675,
+     "Paint": 72,
+     "Paving": 177,
+     "Monolith": 656,
+     "Carved": 112,
+     "Wood": 1605,
+     "Plaster": 277,
+     "WoodEnd": 26
+    },
     "textures": [
-     "textures/mki/mki_walldoorstucco_corbel.dds",
-     "textures/mki/mki_walldoorstucco_corbel_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paint.dds",
+     "textures/mki/paint_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.46,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoorstucco_corbel__faded.nif",
-      "albedo": "textures/mki/mki_walldoorstucco_corbel__faded.dds"
+      "albedo": [
+       "textures/mki/paint_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoorstucco_corbel__ghost.nif",
-      "albedo": "textures/mki/mki_walldoorstucco_corbel__ghost.dds"
+      "albedo": [
+       "textures/mki/paint_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoorstucco_corbel.nif",
     "game_mesh": "game/MKI_WallDoorStucco_Corbel.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorStucco_Corbel.png",
-     "game/tex/MKI_WallDoorStucco_Corbel_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorStucco_Corbel.glb",
      "MKI_WallDoorStucco_Corbel.fbx",
@@ -1299,23 +1439,32 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_walltimber.nif",
-    "tris": 4198,
-    "draw_calls": 1,
+    "tris": 4193,
+    "draw_calls": 5,
+    "tris_by_material": {
+     "Masonry": 1141,
+     "Wood": 2796,
+     "WoodEnd": 102,
+     "Plaster": 100,
+     "Paving": 54
+    },
     "textures": [
-     "textures/mki/mki_walltimber.dds",
-     "textures/mki/mki_walltimber_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.26,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_walltimber.nif",
     "game_mesh": "game/MKI_WallTimber.glb",
-    "game_textures": [
-     "game/tex/MKI_WallTimber.png",
-     "game/tex/MKI_WallTimber_n.png"
-    ],
     "sculpt": [
      "MKI_WallTimber.glb",
      "MKI_WallTimber.fbx",
@@ -1370,23 +1519,35 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_walldoortimber.nif",
-    "tris": 5601,
-    "draw_calls": 1,
+    "tris": 5600,
+    "draw_calls": 6,
+    "tris_by_material": {
+     "Wood": 2200,
+     "Masonry": 2472,
+     "Paving": 93,
+     "Plaster": 308,
+     "WoodEnd": 95,
+     "Monolith": 432
+    },
     "textures": [
-     "textures/mki/mki_walldoortimber.dds",
-     "textures/mki/mki_walldoortimber_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.12,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_walldoortimber.nif",
     "game_mesh": "game/MKI_WallDoorTimber.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorTimber.png",
-     "game/tex/MKI_WallDoorTimber_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorTimber.glb",
      "MKI_WallDoorTimber.fbx",
@@ -1469,22 +1630,37 @@
    "game": {
     "nif": "meshes/mki/mki_walldoortimber_carved.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 7,
+    "tris_by_material": {
+     "Masonry": 2393,
+     "Wood": 2093,
+     "Monolith": 488,
+     "WoodEnd": 93,
+     "Plaster": 304,
+     "Paving": 93,
+     "Carved": 136
+    },
     "textures": [
-     "textures/mki/mki_walldoortimber_carved.dds",
-     "textures/mki/mki_walldoortimber_carved_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.1,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_walldoortimber_carved.nif",
     "game_mesh": "game/MKI_WallDoorTimber_Carved.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorTimber_Carved.png",
-     "game/tex/MKI_WallDoorTimber_Carved_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorTimber_Carved.glb",
      "MKI_WallDoorTimber_Carved.fbx",
@@ -1567,23 +1743,38 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_walldoortimber_corbel.nif",
-    "tris": 5601,
-    "draw_calls": 1,
+    "tris": 5599,
+    "draw_calls": 7,
+    "tris_by_material": {
+     "Carved": 90,
+     "Monolith": 532,
+     "Masonry": 2344,
+     "Wood": 2188,
+     "Plaster": 255,
+     "WoodEnd": 97,
+     "Paving": 93
+    },
     "textures": [
-     "textures/mki/mki_walldoortimber_corbel.dds",
-     "textures/mki/mki_walldoortimber_corbel_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.22,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_walldoortimber_corbel.nif",
     "game_mesh": "game/MKI_WallDoorTimber_Corbel.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorTimber_Corbel.png",
-     "game/tex/MKI_WallDoorTimber_Corbel_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorTimber_Corbel.glb",
      "MKI_WallDoorTimber_Corbel.fbx",
@@ -1667,31 +1858,41 @@
    "game": {
     "nif": "meshes/mki/mki_wallniche.nif",
     "tris": 4200,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Masonry": 3614,
+     "Monolith": 232,
+     "Paving": 296,
+     "IntCarved": 58
+    },
     "textures": [
-     "textures/mki/mki_wallniche.dds",
-     "textures/mki/mki_wallniche_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.39,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_wallniche__faded.nif",
-      "albedo": "textures/mki/mki_wallniche__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_wallniche__ghost.nif",
-      "albedo": "textures/mki/mki_wallniche__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_wallniche.nif",
     "game_mesh": "game/MKI_WallNiche.glb",
-    "game_textures": [
-     "game/tex/MKI_WallNiche.png",
-     "game/tex/MKI_WallNiche_n.png"
-    ],
     "sculpt": [
      "MKI_WallNiche.glb",
      "MKI_WallNiche.fbx",
@@ -1764,31 +1965,41 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorniche.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Masonry": 3876,
+     "Monolith": 1488,
+     "Paving": 208,
+     "IntCarved": 28
+    },
     "textures": [
-     "textures/mki/mki_walldoorniche.dds",
-     "textures/mki/mki_walldoorniche_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.39,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoorniche__faded.nif",
-      "albedo": "textures/mki/mki_walldoorniche__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoorniche__ghost.nif",
-      "albedo": "textures/mki/mki_walldoorniche__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoorniche.nif",
     "game_mesh": "game/MKI_WallDoorNiche.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorNiche.png",
-     "game/tex/MKI_WallDoorNiche_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorNiche.glb",
      "MKI_WallDoorNiche.fbx",
@@ -1869,31 +2080,44 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorniche_carved.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 5,
+    "tris_by_material": {
+     "Masonry": 3800,
+     "Monolith": 1282,
+     "Paving": 176,
+     "IntCarved": 18,
+     "Carved": 324
+    },
     "textures": [
-     "textures/mki/mki_walldoorniche_carved.dds",
-     "textures/mki/mki_walldoorniche_carved_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.48,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoorniche_carved__faded.nif",
-      "albedo": "textures/mki/mki_walldoorniche_carved__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoorniche_carved__ghost.nif",
-      "albedo": "textures/mki/mki_walldoorniche_carved__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoorniche_carved.nif",
     "game_mesh": "game/MKI_WallDoorNiche_Carved.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorNiche_Carved.png",
-     "game/tex/MKI_WallDoorNiche_Carved_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorNiche_Carved.glb",
      "MKI_WallDoorNiche_Carved.fbx",
@@ -1975,31 +2199,44 @@
    "game": {
     "nif": "meshes/mki/mki_walldoorniche_corbel.nif",
     "tris": 5600,
-    "draw_calls": 1,
+    "draw_calls": 5,
+    "tris_by_material": {
+     "Masonry": 3847,
+     "Monolith": 1401,
+     "Paving": 208,
+     "Carved": 116,
+     "IntCarved": 28
+    },
     "textures": [
-     "textures/mki/mki_walldoorniche_corbel.dds",
-     "textures/mki/mki_walldoorniche_corbel_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.42,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_walldoorniche_corbel__faded.nif",
-      "albedo": "textures/mki/mki_walldoorniche_corbel__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_walldoorniche_corbel__ghost.nif",
-      "albedo": "textures/mki/mki_walldoorniche_corbel__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_walldoorniche_corbel.nif",
     "game_mesh": "game/MKI_WallDoorNiche_Corbel.glb",
-    "game_textures": [
-     "game/tex/MKI_WallDoorNiche_Corbel.png",
-     "game/tex/MKI_WallDoorNiche_Corbel_n.png"
-    ],
     "sculpt": [
      "MKI_WallDoorNiche_Corbel.glb",
      "MKI_WallDoorNiche_Corbel.fbx",
@@ -2081,22 +2318,22 @@
    "game": {
     "nif": "meshes/mki/mki_doorstone.nif",
     "tris": 2400,
-    "draw_calls": 1,
+    "draw_calls": 2,
+    "tris_by_material": {
+     "Monolith": 1632,
+     "Carved": 768
+    },
     "textures": [
-     "textures/mki/mki_doorstone.dds",
-     "textures/mki/mki_doorstone_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds"
     ],
-    "texture_px": 1024,
-    "texels_per_unit": 4.81,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_doorstone.nif",
     "game_mesh": "game/MKI_DoorStone.glb",
-    "game_textures": [
-     "game/tex/MKI_DoorStone.png",
-     "game/tex/MKI_DoorStone_n.png"
-    ],
     "sculpt": [
      "MKI_DoorStone.glb",
      "MKI_DoorStone.fbx",
@@ -2137,23 +2374,23 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_doorplank.nif",
-    "tris": 2600,
-    "draw_calls": 1,
+    "tris": 2601,
+    "draw_calls": 2,
+    "tris_by_material": {
+     "Wood": 2568,
+     "WoodEnd": 33
+    },
     "textures": [
-     "textures/mki/mki_doorplank.dds",
-     "textures/mki/mki_doorplank_n.dds"
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds",
+     "textures/mki/woodend.dds",
+     "textures/mki/woodend_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 7.86,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_doorplank.nif",
     "game_mesh": "game/MKI_DoorPlank.glb",
-    "game_textures": [
-     "game/tex/MKI_DoorPlank.png",
-     "game/tex/MKI_DoorPlank_n.png"
-    ],
     "sculpt": [
      "MKI_DoorPlank.glb",
      "MKI_DoorPlank.fbx",
@@ -2195,31 +2432,44 @@
    "game": {
     "nif": "meshes/mki/mki_wallhigh.nif",
     "tris": 5000,
-    "draw_calls": 1,
+    "draw_calls": 5,
+    "tris_by_material": {
+     "IntCarved": 536,
+     "Masonry": 2292,
+     "Plaster": 872,
+     "Monolith": 1006,
+     "Paving": 294
+    },
     "textures": [
-     "textures/mki/mki_wallhigh.dds",
-     "textures/mki/mki_wallhigh_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.25,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_wallhigh__faded.nif",
-      "albedo": "textures/mki/mki_wallhigh__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_wallhigh__ghost.nif",
-      "albedo": "textures/mki/mki_wallhigh__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_wallhigh.nif",
     "game_mesh": "game/MKI_WallHigh.glb",
-    "game_textures": [
-     "game/tex/MKI_WallHigh.png",
-     "game/tex/MKI_WallHigh_n.png"
-    ],
     "sculpt": [
      "MKI_WallHigh.glb",
      "MKI_WallHigh.fbx",
@@ -2284,31 +2534,41 @@
    "game": {
     "nif": "meshes/mki/mki_vault.nif",
     "tris": 4000,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Masonry": 2996,
+     "Monolith": 430,
+     "Paving": 406,
+     "IntCarved": 168
+    },
     "textures": [
-     "textures/mki/mki_vault.dds",
-     "textures/mki/mki_vault_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.36,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_vault__faded.nif",
-      "albedo": "textures/mki/mki_vault__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_vault__ghost.nif",
-      "albedo": "textures/mki/mki_vault__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_vault.nif",
     "game_mesh": "game/MKI_Vault.glb",
-    "game_textures": [
-     "game/tex/MKI_Vault.png",
-     "game/tex/MKI_Vault_n.png"
-    ],
     "sculpt": [
      "MKI_Vault.glb",
      "MKI_Vault.fbx",
@@ -2398,31 +2658,41 @@
    "game": {
     "nif": "meshes/mki/mki_rail.nif",
     "tris": 1800,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Masonry": 700,
+     "Monolith": 800,
+     "Paving": 108,
+     "IntCarved": 192
+    },
     "textures": [
-     "textures/mki/mki_rail.dds",
-     "textures/mki/mki_rail_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 7.12,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_rail__faded.nif",
-      "albedo": "textures/mki/mki_rail__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_rail__ghost.nif",
-      "albedo": "textures/mki/mki_rail__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_rail.nif",
     "game_mesh": "game/MKI_Rail.glb",
-    "game_textures": [
-     "game/tex/MKI_Rail.png",
-     "game/tex/MKI_Rail_n.png"
-    ],
     "sculpt": [
      "MKI_Rail.glb",
      "MKI_Rail.fbx",
@@ -2467,31 +2737,41 @@
    "game": {
     "nif": "meshes/mki/mki_poolkerb.nif",
     "tris": 1800,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Paving": 224,
+     "Masonry": 754,
+     "Monolith": 598,
+     "IntCarved": 224
+    },
     "textures": [
-     "textures/mki/mki_poolkerb.dds",
-     "textures/mki/mki_poolkerb_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 7.62,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_poolkerb__faded.nif",
-      "albedo": "textures/mki/mki_poolkerb__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_poolkerb__ghost.nif",
-      "albedo": "textures/mki/mki_poolkerb__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_poolkerb.nif",
     "game_mesh": "game/MKI_PoolKerb.glb",
-    "game_textures": [
-     "game/tex/MKI_PoolKerb.png",
-     "game/tex/MKI_PoolKerb_n.png"
-    ],
     "sculpt": [
      "MKI_PoolKerb.glb",
      "MKI_PoolKerb.fbx",
@@ -2536,31 +2816,41 @@
    "game": {
     "nif": "meshes/mki/mki_pier.nif",
     "tris": 3500,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Paving": 588,
+     "Masonry": 1944,
+     "Monolith": 718,
+     "IntCarved": 250
+    },
     "textures": [
-     "textures/mki/mki_pier.dds",
-     "textures/mki/mki_pier_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 4.63,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_pier__faded.nif",
-      "albedo": "textures/mki/mki_pier__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_pier__ghost.nif",
-      "albedo": "textures/mki/mki_pier__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_pier.nif",
     "game_mesh": "game/MKI_Pier.glb",
-    "game_textures": [
-     "game/tex/MKI_Pier.png",
-     "game/tex/MKI_Pier_n.png"
-    ],
     "sculpt": [
      "MKI_Pier.glb",
      "MKI_Pier.fbx",
@@ -2642,22 +2932,28 @@
    "game": {
     "nif": "meshes/mki/mki_pierwarden.nif",
     "tris": 6000,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Masonry": 2681,
+     "Monolith": 1690,
+     "Paving": 861,
+     "Carved": 768
+    },
     "textures": [
-     "textures/mki/mki_pierwarden.dds",
-     "textures/mki/mki_pierwarden_n.dds"
+     "textures/mki/carved.dds",
+     "textures/mki/carved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 4.69,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_pierwarden.nif",
     "game_mesh": "game/MKI_PierWarden.glb",
-    "game_textures": [
-     "game/tex/MKI_PierWarden.png",
-     "game/tex/MKI_PierWarden_n.png"
-    ],
     "sculpt": [
      "MKI_PierWarden.glb",
      "MKI_PierWarden.fbx",
@@ -2702,22 +2998,28 @@
    "game": {
     "nif": "meshes/mki/mki_serpentcolumn.nif",
     "tris": 12001,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Scales": 7611,
+     "Paving": 382,
+     "Masonry": 354,
+     "Monolith": 3654
+    },
     "textures": [
-     "textures/mki/mki_serpentcolumn.dds",
-     "textures/mki/mki_serpentcolumn_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/scales.dds",
+     "textures/mki/scales_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 4.57,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_serpentcolumn.nif",
     "game_mesh": "game/MKI_SerpentColumn.glb",
-    "game_textures": [
-     "game/tex/MKI_SerpentColumn.png",
-     "game/tex/MKI_SerpentColumn_n.png"
-    ],
     "sculpt": [
      "MKI_SerpentColumn.glb",
      "MKI_SerpentColumn.fbx",
@@ -2761,23 +3063,26 @@
    ],
    "game": {
     "nif": "meshes/mki/mki_serpentguardian.nif",
-    "tris": 10000,
-    "draw_calls": 1,
+    "tris": 9996,
+    "draw_calls": 3,
+    "tris_by_material": {
+     "Masonry": 74,
+     "Scales": 9882,
+     "Paving": 40
+    },
     "textures": [
-     "textures/mki/mki_serpentguardian.dds",
-     "textures/mki/mki_serpentguardian_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/scales.dds",
+     "textures/mki/scales_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 6.2,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_serpentguardian.nif",
     "game_mesh": "game/MKI_SerpentGuardian.glb",
-    "game_textures": [
-     "game/tex/MKI_SerpentGuardian.png",
-     "game/tex/MKI_SerpentGuardian_n.png"
-    ],
     "sculpt": [
      "MKI_SerpentGuardian.glb",
      "MKI_SerpentGuardian.fbx",
@@ -2834,31 +3139,41 @@
    "game": {
     "nif": "meshes/mki/mki_histstele.nif",
     "tris": 5000,
-    "draw_calls": 1,
+    "draw_calls": 4,
+    "tris_by_material": {
+     "Monolith": 2544,
+     "Masonry": 1152,
+     "Paving": 536,
+     "IntCarved": 768
+    },
     "textures": [
-     "textures/mki/mki_histstele.dds",
-     "textures/mki/mki_histstele_n.dds"
+     "textures/mki/icarved.dds",
+     "textures/mki/icarved_n.dds",
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 7.96,
     "variants": {
      "faded": {
       "nif": "meshes/mki/mki_histstele__faded.nif",
-      "albedo": "textures/mki/mki_histstele__faded.dds"
+      "albedo": [
+       "textures/mki/icarved_faded.dds"
+      ]
      },
      "ghost": {
       "nif": "meshes/mki/mki_histstele__ghost.nif",
-      "albedo": "textures/mki/mki_histstele__ghost.dds"
+      "albedo": [
+       "textures/mki/icarved_ghost.dds"
+      ]
      }
     }
    },
    "files": {
     "nif": "nif/mki_histstele.nif",
     "game_mesh": "game/MKI_HistStele.glb",
-    "game_textures": [
-     "game/tex/MKI_HistStele.png",
-     "game/tex/MKI_HistStele_n.png"
-    ],
     "sculpt": [
      "MKI_HistStele.glb",
      "MKI_HistStele.fbx",
@@ -2916,22 +3231,31 @@
    "game": {
     "nif": "meshes/mki/mki_slab.nif",
     "tris": 3200,
-    "draw_calls": 1,
+    "draw_calls": 5,
+    "tris_by_material": {
+     "Wood": 2112,
+     "Masonry": 96,
+     "Plaster": 336,
+     "Monolith": 624,
+     "Paving": 32
+    },
     "textures": [
-     "textures/mki/mki_slab.dds",
-     "textures/mki/mki_slab_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/monolith.dds",
+     "textures/mki/monolith_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds",
+     "textures/mki/plaster.dds",
+     "textures/mki/plaster_n.dds",
+     "textures/mki/wood.dds",
+     "textures/mki/wood_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 3.37,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_slab.nif",
     "game_mesh": "game/MKI_Slab.glb",
-    "game_textures": [
-     "game/tex/MKI_Slab.png",
-     "game/tex/MKI_Slab_n.png"
-    ],
     "sculpt": [
      "MKI_Slab.glb",
      "MKI_Slab.fbx",
@@ -2996,22 +3320,22 @@
    "game": {
     "nif": "meshes/mki/mki_stair.nif",
     "tris": 6500,
-    "draw_calls": 1,
+    "draw_calls": 2,
+    "tris_by_material": {
+     "Masonry": 5348,
+     "Paving": 1152
+    },
     "textures": [
-     "textures/mki/mki_stair.dds",
-     "textures/mki/mki_stair_n.dds"
+     "textures/mki/masonry.dds",
+     "textures/mki/masonry_n.dds",
+     "textures/mki/paving.dds",
+     "textures/mki/paving_n.dds"
     ],
-    "texture_px": 2048,
-    "texels_per_unit": 2.13,
     "variants": {}
    },
    "files": {
     "nif": "nif/mki_stair.nif",
     "game_mesh": "game/MKI_Stair.glb",
-    "game_textures": [
-     "game/tex/MKI_Stair.png",
-     "game/tex/MKI_Stair_n.png"
-    ],
     "sculpt": [
      "MKI_Stair.glb",
      "MKI_Stair.fbx",

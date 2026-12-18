@@ -6,6 +6,8 @@ for agents. Run it after make_game.py and make_nif.py: each piece's game entry c
   python3 make_manifest.py <kit dir>
 """
 import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_nif import VARIANTS
 
 kit = sys.argv[1]
 stats = json.load(open(os.path.join(kit, "kit_stats.json")))
@@ -54,15 +56,18 @@ for name, st in stats.items():
         boxes.append({"type": "box", "min": [min(xs), min(ys), min(zs)], "max": [max(xs), max(ys), max(zs)]} if box
                      else {"type": "convex", "points": h})
     g, low = game[name], name.lower()
+    matfile = {m: f for m, f, _ in json.load(open(os.path.join(kit, "materials.json")))}
+    tx = lambda m, v="": VARIANTS.get(v, {}).get(m, matfile[m])
     pieces[name] = {
         "desc": st["desc"], "dims_units": st["dims_units"],
-        "game": {"nif": f"meshes/mki/{low}.nif", "tris": g["tris"], "draw_calls": 1,
-                 "textures": [f"textures/mki/{low}.dds", f"textures/mki/{low}_n.dds"],
-                 "texture_px": g["tex"], "texels_per_unit": g["texels_per_u"],
-                 "variants": {v: {"nif": f"meshes/mki/{low}__{v}.nif", "albedo": f"textures/mki/{low}__{v}.dds"}
+        "game": {"nif": f"meshes/mki/{low}.nif", "tris": g["tris"], "draw_calls": g["shapes"],
+                 "tris_by_material": g["tris_by_material"],
+                 "textures": sorted({f"textures/mki/{tx(m)}{s_}.dds" for m in g["tris_by_material"] for s_ in ("", "_n")}),
+                 "variants": {v: {"nif": f"meshes/mki/{low}__{v}.nif",
+                                  "albedo": sorted({f"textures/mki/{tx(m, v)}.dds" for m in g["tris_by_material"]
+                                                    if m in VARIANTS[v]})}
                               for v in g.get("variants", [])}},
         "files": {"nif": f"nif/{low}.nif", "game_mesh": f"game/{name}.glb",
-                  "game_textures": [f"game/tex/{name}.png", f"game/tex/{name}_n.png"],
                   "sculpt": [f"{name}.glb", f"{name}.fbx", f"{name}.obj"], "sculpt_tris": st["tris"],
                   "blockout": f"lod/{name}_LOD.glb", "collision_mesh": f"col/{name}_COL.glb"},
         "snap": next((t for b, t in SNAP if name.startswith(b)), ""), "anchors": st.get("anchors", []),
@@ -78,8 +83,8 @@ out = {
  "rotation": "degrees about Z, counter-clockwise seen from above (CSV also gives Skyrim's clockwise value)",
  "anchor_facing": "degrees CCW from the piece's local +Y; null = no direction",
  "exterior_match": "a room of w x d cells is the inside of an exterior building of w x d cells: interior wall faces sit 32u inside the grid line, exactly where the exterior MK_Wall's back is, so the clear floor is (256w - 64) x (256d - 64)",
- "game_mesh": "each piece is one shape (one draw call) of a few thousand triangles with its own albedo and normal map (specular in the normal's alpha), baked from the detailed sculpt",
- "paint_variants": "pieces whose sculpt includes Paint or IntCarved also ship as <piece>__faded and <piece>__ghost NIFs: the same mesh on a faded albedo",
+ "game_mesh": "each piece is a few thousand triangles laid onto the detailed sculpt, one shape (one draw call) per kit material, textured with the kit's shared tiling materials (textures/mki/<material>.dds and <material>_n.dds, specular in the normal's alpha) and ambient occlusion in its vertex colours",
+ "paint_variants": "pieces with Paint or IntCarved faces also ship as <piece>__faded and <piece>__ghost NIFs: the same mesh naming the faded paint textures",
  "sculpt_materials": [{"slot": i, "name": n, "png": f"{f}.png", "png_normal": f"{f}_n.png", "use": u}
                       for i, (n, f, u) in enumerate(MATS)],
  "pieces": pieces,

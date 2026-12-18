@@ -123,7 +123,7 @@ for (let i=0;i<NL;i++){ const l = new THREE.PointLight(0xffb060, 0, 900, 1.6); s
 async function tex(name, srgb){
   const url = URL.createObjectURL(await (await fetch(`tex/${name}.webp`)).blob());
   const t = await new THREE.TextureLoader().loadAsync(url);
-  t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = false; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 const geoms = {}, mats = {}, loader = new GLTFLoader(), texs = {};
@@ -140,19 +140,27 @@ async function glbOf(url){
   const o = 20 + js2.length; dv.setUint32(o,bin.length+bp,true); dv.setUint32(o+4,0x004E4942,true); u8.set(bin,o+8);
   return ab;
 }
-// each piece is its game mesh: one geometry, one material with the piece's own baked albedo and
-// normal map (a paint-fade variant swaps the albedo); fetched the first time a cell uses the piece
+// each piece is its game mesh: one geometry group per kit material, drawn with that material's shared
+// tiling textures (kit/tex.json: material -> [albedo, normal]; a paint-fade variant names its own
+// paint textures) and the mesh's vertex colours (ambient occlusion); fetched the first time a cell uses it
 const T = (f, srgb)=>texs[f] ||= tex(f, srgb);
+let TEXSET = null;
 async function need(refs){
+  TEXSET ||= await (await fetch('kit/tex.json')).json();
   const want = new Set(refs.map(r=>r.p + '|' + (r.tex || '')));
   await Promise.all([...want].map(async key=>{
     const [p, t] = key.split('|');
-    geoms[p] ||= loader.parseAsync(await glbOf(`kit/${p}.json`), '').then(g=>{ let geo = null;
-      g.scene.traverse(o=>{ if (o.isMesh) { o.updateWorldMatrix(true,false); geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); }});
-      return geo; });
-    mats[key] ||= Promise.all([T(p + (t ? '__' + t : ''), true), T(p + '_n', false)])
-      .then(([map, normalMap])=>new THREE.MeshStandardMaterial({map, normalMap, roughness:.82}));
-    await Promise.all([geoms[p], mats[key]]);
+    geoms[p] ||= loader.parseAsync(await glbOf(`kit/${p}.json`), '').then(g=>{ const parts = [];
+      g.scene.traverse(o=>{ if (o.isMesh) { o.updateWorldMatrix(true,false); const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld);
+        parts.push({geo, mat:o.material.name.replace(/\.\d+$/, '')}); }});
+      return parts; });
+    const parts = await geoms[p];
+    mats[key] ||= Promise.all(parts.map(({mat})=>{
+      const mk = mat + (t && TEXSET[mat + '__' + t] ? '__' + t : '');
+      return mats[mk] ||= Promise.all([T(TEXSET[mk][0], true), T(TEXSET[mk][1], false)])
+        .then(([map, normalMap])=>new THREE.MeshStandardMaterial({map, normalMap, vertexColors:true, roughness:.82}));
+    }));
+    await mats[key];
   }));
 }
 
@@ -185,12 +193,12 @@ function build(){
   cellGroup.clear(); markGroup.clear(); glowGroup.clear();
   const zmax = cut === null ? 1e9 : cut*PITCH + 10, by = {};
   for (const r of cell.refs) if (r.z <= zmax) (by[r.p + '|' + (r.tex || '')] ||= []).push(r);
-  // per piece and paint: one instanced mesh, one draw call (as each placed piece is one in the game)
-  for (const [key, list] of Object.entries(by)) {
-    const im = new THREE.InstancedMesh(GEO[key.split('|')[0]], MAT[key], list.length);
+  // per piece, paint and material: one instanced mesh (in the game each placed piece draws once per material)
+  for (const [key, list] of Object.entries(by)) GEO[key.split('|')[0]].forEach(({geo}, j)=>{
+    const im = new THREE.InstancedMesh(geo, MAT[key][j], list.length);
     list.forEach((r, i)=>{ _q.setFromAxisAngle(_z, r.r*Math.PI/180); _v.set(r.x, r.y, r.z); _m.compose(_v, _q, _s); im.setMatrixAt(i, _m); });
     im.frustumCulled = false; cellGroup.add(im);
-  }
+  });
   lights = [];
   const glow = (k, col, size)=>{ const g = new THREE.Mesh(new THREE.SphereGeometry(size, 10, 8), new THREE.MeshBasicMaterial({color:col})); g.position.set(k.x,k.y,k.z); glowGroup.add(g); return g; };
   for (const k of cell.markers) {

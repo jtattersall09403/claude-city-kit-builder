@@ -1,15 +1,19 @@
 """Assemble the walkable viewer for a set of compiled cells: one static folder, no server code.
 
-    python3 make_viewer.py <compiled dir (holds cells/ and cells.json)> <out dir> [--kit <kit dir>] [--tex <px>]
+    python3 make_viewer.py <compiled dir (holds cells/ and cells.json)> <out dir> [--kit <kit dir>]
+                           [--textures <material PNG dir>] [--tex <px>]
 
 Copies the viewer page and its three.js files, each piece's game mesh (<kit>/game/<PIECE>.glb from
-make_game.py, the mesh the NIF carries) as a self-contained glTF, its baked albedo, paint-fade
-albedos and normal map (<kit>/game/tex) as WebP at most <px> wide (default 1024), the collision
-hulls, and every cell. Serve it with `python3 -m http.server -d <out dir>`, or publish the folder as
+make_game.py, the mesh the NIF carries) as a self-contained glTF, the kit's shared material
+textures (colour and normal map, paint-fade variants too) as WebP at most <px> wide (default
+1024), kit/tex.json (material -> its two textures, as the NIFs name them), the collision hulls,
+and every cell. Serve it with `python3 -m http.server -d <out dir>`, or publish the folder as
 it is: every file is a type a static host serves (.html .js .json .webp).
 """
-import argparse, base64, glob, json, os, shutil, struct
+import argparse, base64, glob, json, os, shutil, struct, sys
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_nif import VARIANTS, textures
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "assets")
@@ -27,6 +31,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src"); ap.add_argument("out")
     ap.add_argument("--kit", default=os.path.join(ASSETS, "kit"))
+    ap.add_argument("--textures", default=os.path.join(ASSETS, "textures"))
     ap.add_argument("--tex", type=int, default=1024)
     a = ap.parse_args()
     src, out, kit = a.src, a.out, a.kit
@@ -40,9 +45,12 @@ def main():
         p = os.path.basename(f)[:-4]
         json.dump(glb_json(f), open(os.path.join(out, "kit", p + ".json"), "w"), separators=(",", ":"))
     shutil.copy(os.path.join(kit, "collision.json"), out)
-    for f in sorted(glob.glob(os.path.join(game, "tex", "MKI_*.png"))):
-        n = os.path.basename(f)[:-4]
-        im = Image.open(f).convert("RGB")        # the normal map's alpha (specular) is the game's alone
+    matfile = {m: f for m, f, _ in json.load(open(os.path.join(kit, "materials.json")))}
+    texset = {m: textures(m, "", matfile, a.textures) for m in matfile}
+    texset.update({f"{m}__{v}": textures(m, v, matfile, a.textures) for v in VARIANTS for m in VARIANTS[v]})
+    json.dump(texset, open(os.path.join(out, "kit", "tex.json"), "w"))
+    for n in sorted({x for pair in texset.values() for x in pair}):
+        im = Image.open(os.path.join(a.textures, n + ".png")).convert("RGB")
         if im.width > a.tex:
             im = im.resize((a.tex, round(im.height * a.tex / im.width)), Image.LANCZOS)
         im.save(os.path.join(out, "tex", n + ".webp"), quality=90 if n.endswith("_n") else 84)
