@@ -582,7 +582,7 @@ def compile_spec(sp, buildings=None):
             if free or (ea in ("wall", "door", "load") and eb in ("wall", "door", "load")):
                 if any((t["level"],) + c in ((k,) + ca, (k,) + cb) for t in sp.stairs for c in (t["c1"], t["c2"])):
                     continue
-                M("sconce", vx * CELL + nx * 40, vy * CELL + ny * 40, k * PITCH + 150, FACE[f], level=k, room=ra,
+                M("sconce", vx * CELL + nx * 42, vy * CELL + ny * 42, k * PITCH + 150, FACE[f], level=k, room=ra,
                   note="wall light on the pier face")
     # hall shrine: the Sleeping Hist stele between two rearing serpents, 150 in from a wall: the wall
     # facing the hall's first door if it has clear floor, else the nearest clear place along any wall

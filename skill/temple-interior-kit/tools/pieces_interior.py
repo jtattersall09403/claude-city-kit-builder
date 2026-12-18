@@ -37,8 +37,8 @@ PITCH = 304
 FACE = 32                  # room face of a wall skin
 DW, DH, JW = 52, 172, 22   # doorway half-width, lintel soffit, jamb width (the exterior MK_WallDoor's)
 LOW_GAP, UP_GAP = 78, 96   # wall treatments stop clear of the door frame: below / above the lintel
-PIER_S = 37                # a pier stands on every wall end: its shaft (z 22..196) is 36 either side of the
-                           # node, only 4 proud of the face, so anything prouder stops at its side
+PIER_S = 41                # a pier stands on every wall end: its shaft (z 22..196) is 40 either side of the
+                           # node, 8 proud of the face (cover for the walls' displacement), so bands stop at its side
 ANCHORS = {}               # piece -> [{type, pos, facing(deg CCW from +Y) | None}]
 SEAM_W = [(0, -H), (0, H), (1, 0), (2, ZB), (2, ZT), (2, 256)]    # wall skins: ends, back, foot, head
 W_ = dict(top=WOOD, side=WOOD, bottom=WOOD)
@@ -50,11 +50,11 @@ def _cornice(b, x0, x1, y=FACE):
     b.prism_x(x0, x1, [(0, 236), (y + 4, 236), (y + 8, 242), (y + 11, 250), (y + 12, 256), (0, 256)], [MAS] * 6)
 
 
-def _ranges(full, gap, pier=False):
+def _ranges(full, gap):
+    """x runs of a style's bands: the whole skin, or either side of a doorway's frame (gap), and
+    always between the piers' sides (a band run into a pier's shaft pokes through it)."""
     r = [(-H, H)] if full else [(-H, -gap), (gap, H)]
-    if pier:                   # stop at the piers' sides (a member run into the shaft pokes through it)
-        r = [(max(a, -H + PIER_S), min(b, H - PIER_S)) for a, b in r]
-    return r
+    return [(max(a, -H + PIER_S), min(b, H - PIER_S)) for a, b in r]
 
 
 # ---------------------------------------------------------------- wall styles
@@ -77,17 +77,18 @@ FRAMES = {"": "plain (monolithic jambs, one dressed lintel stone)",
 
 def _treat(b, style, full):
     """Style treatment of a wall skin's face (the body is laid by the caller)."""
+    # every band stops at the piers' sides: one run behind a pier pokes through its shaft once the
+    # sculpt's noise moves both (only the plate beam and cornice, above the capitals, run full width)
     lo, up = _ranges(full, LOW_GAP), _ranges(full, UP_GAP)
-    lp = _ranges(full, LOW_GAP, pier=True)                     # members proud of the pier shaft
-    for x0, x1 in lp:                                          # plinth (every style)
+    for x0, x1 in lo:                                          # plinth (every style)
         b.box(x0, x1, 0, FACE + 5, ZB, 24 if style != "timber" else 20)
     if style == "plain":
-        for x0, x1 in lp:
+        for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 4, 118, 128)               # string course
     elif style == "carved":
         for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 2, 24, 100, **O_)          # dado course of monoliths
-        for x0, x1 in lp:
+        for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 5, 100, 110, **O_)         # dado rail
         b.relief("+y", FACE + 2, -H, H, 52, 72, "roots")
         for x0, x1 in up:
@@ -96,18 +97,18 @@ def _treat(b, style, full):
     elif style == "stucco":
         for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 2, 24, 92, sides={"+y": PAINT})      # painted dado
-        for x0, x1 in lp:
+        for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 4, 92, 100, sides={"+y": PLAS}, top=PLAS)
         for x0, x1 in up:
             b.box(x0, x1, 0, FACE + 2, 186, 222, sides={"+y": PAINT})    # painted frieze
     elif style == "timber":
-        for x0, x1 in lp:
+        for x0, x1 in lo:
             _wainscot(b, x0, x1)
         posts = (-64, 64) if full else ()
         for xc in posts:
             b.beam(xc - 8, xc + 8, 0, FACE + 7, 24, 226)                # hewn post, from the skirting into the plate
     elif style == "niche":
-        for x0, x1 in lp:
+        for x0, x1 in lo:
             b.box(x0, x1, 0, FACE + 8, 88, 98)                 # deep sill course
         if full:
             for xc in (-68, 0, 68):                             # clear of the piers at the ends
@@ -123,7 +124,7 @@ def _treat(b, style, full):
 def _wainscot(b, x0, x1):
     """Planed plank wainscot 20..124: boards 30-34 wide, each a little proud or back and with its own
     top, in a skirting and under a rail; 1.6u grooves between boards onto a dark backing board. The
-    run stops against the piers' sides (x0, x1 from _ranges(..., pier=True))."""
+    run stops against the piers' sides (x0, x1 from _ranges)."""
     b.box(x0, x1, 0, FACE + 2, 30, 118, **W_)                  # backing: the grooves show wood, not plaster
     x = x0; i = 0
     while x < x1 - .5:
@@ -160,8 +161,8 @@ def _frame(b, frame):
     if frame == "":
         b.box(-DW - JW - 14, DW + JW + 14, 0, FACE + 10, DH, 198, **O_)   # lintel: one dressed stone
     elif frame == "_Carved":
-        b.box(-92, 92, 0, FACE + 11, DH, 208, **O_)                   # deep lintel
-        b.relief("+y", FACE + 11, -92, 92, DH, 208, "lintel")
+        b.box(-H + PIER_S, H - PIER_S, 0, FACE + 11, DH, 208, **O_)   # deep lintel, pier side to pier side
+        b.relief("+y", FACE + 11, -H + PIER_S, H - PIER_S, DH, 208, "lintel")
         b.box(-22, 22, 0, FACE + 15, 208, 236, **O_)                  # mask boss
         b.relief("+y", FACE + 15, -22, 22, 208, 236, "boss")
     else:                                                          # stepped corbel head
@@ -350,7 +351,7 @@ ANCHORS["MKI_PoolKerb"] = []
 # ---------------------------------------------------------------- piers and columns
 def pier(b):
     b.box(-44, 44, -44, 44, ZB, 22)
-    b.box(-36, 36, -36, 36, 21, 197)                                # overlaps: stacked coplanar faces
+    b.box(-40, 40, -40, 40, 21, 197)                                # 8 proud of a wall face: overlaps, no stacked faces
     b.box(-44, 44, -44, 44, 196, 246, **O_)                         # capital: a glyph block each face
     for f, pl in (("+y", 44), ("-y", -44)):
         b.relief(f, pl, -24, 24, 199, 243, "eye" if f == "+y" else "glyph")
@@ -366,8 +367,8 @@ register("MKI_Pier", pier,
          "Pier 88 x 88: plinth, ashlar shaft, monolith capital with a glyph block (closed eye / Hist tree) "
          "on each face, abacus. On every grid vertex a wall touches; free-standing it is a hall column.",
          weather=dict(seed=33, seams=PIER_SEAMS))
-ANCHORS["MKI_Pier"] = [dict(type="sconce", pos=[0, 38, 150], facing=0), dict(type="sconce", pos=[-38, 0, 150], facing=90),
-                       dict(type="sconce", pos=[0, -38, 150], facing=180), dict(type="sconce", pos=[38, 0, 150], facing=270)]
+ANCHORS["MKI_Pier"] = [dict(type="sconce", pos=[0, 42, 150], facing=0), dict(type="sconce", pos=[-42, 0, 150], facing=90),
+                       dict(type="sconce", pos=[0, -42, 150], facing=180), dict(type="sconce", pos=[42, 0, 150], facing=270)]
 
 
 def pier_warden(b):

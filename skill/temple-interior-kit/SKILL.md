@@ -404,9 +404,9 @@ writes the failures for the review page to draw (`marks=marks.json`). Look at th
   viewer loads whatever the kit holds.
 - **A new wall style** is an entry in `STYLES` and `STYLE_DESC` in `tools/pieces_interior.py`,
   drawn in `_treat`, and in `STYLES` in `tools/interior.py`. It keeps the shared outline and
-  collision, so it backs every other style. Its low courses, rails and wainscot run between the
-  piers' sides (`_ranges(..., pier=True)`, `PIER_S`), never into a pier, and stop clear of a
-  doorway's frame; only the plate beam and cornice run the full width, above the capitals.
+  collision, so it backs every other style. Its bands (courses, rails, friezes, wainscot) take
+  their runs from `_ranges`: between the piers' sides (`PIER_S`), never behind a pier, and clear
+  of a doorway's frame. Only the plate beam and cornice run the full width, above the capitals.
   Add its row to the style table in step 2.
 - **A new material** is a slot in `MATNAMES` / `TEXFILES` in `tools/kitlib.py` (with its
   `SCULPT` entry), a generator in `tools/textures_interior.py`, its specular level and worn-edge
