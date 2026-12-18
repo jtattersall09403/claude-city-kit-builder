@@ -345,7 +345,10 @@ python3 tools/make_game.py assets/kit assets/textures [--only A,B] [--density 4.
   its alpha, brighter on worn edges. Paint-carrying pieces also get `__faded` and `__ghost`
   albedos.
 - **Out:** `<kit>/game/<P>.glb`, `<kit>/game/tex/<P>.png`, `<P>_n.png`, and
-  `<kit>/game/game_stats.json` (triangles, map size, texels per unit). `make_dds.py` and
+  `<kit>/game/game_stats.json` (triangles, map size, texels per unit). The raw bake passes
+  (normal, colour, edge/cavity/spec masks, AO) stay in `<kit>/game/pass/`, so
+  `make_game.py ... --recolour [--only A,B]` redoes the albedo and specular composite in seconds,
+  without baking again. `make_dds.py` and
   `make_nif.py` take it from there; the NIF writes the GLB's own tangents, the basis the map was
   baked against.
 
@@ -390,7 +393,8 @@ writes the failures for the review page to draw (`marks=marks.json`). Look at th
   with `b.tube(path, radius, ...)`; timber with `b.beam(x0, x1, y0, y1, z0, z1, finish="hewn" or
   "planed", sag=, seam_ends=)`, a member along its longest side with bow, twist, wane or crisp
   arrises, tool scallops, drying checks and end grain (bury its ends a few units in what carries
-  it); collision as `col_box` / `col_hull`; anchors; `seams` for the
+  it; the block-out draws the same member without checks or scallops, so the game mesh is laid
+  onto the timber's surface, not into its grooves); collision as `col_box` / `col_hull`; anchors; `seams` for the
   planes a neighbour covers. Wall heads stop at 278 and pier heads at 268, inside the slab above:
   keep a new piece below that line. Teach `interior.py` where to place it, and give it a line in
   `WHAT` (`tools/to_argonia.py`) and `SNAP` (`tools/make_manifest.py`), and a triangle target in
@@ -398,7 +402,9 @@ writes the failures for the review page to draw (`marks=marks.json`). Look at th
   viewer loads whatever the kit holds.
 - **A new wall style** is an entry in `STYLES` and `STYLE_DESC` in `tools/pieces_interior.py`,
   drawn in `_treat`, and in `STYLES` in `tools/interior.py`. It keeps the shared outline and
-  collision, so it backs every other style, and stops its treatment clear of a doorway's frame.
+  collision, so it backs every other style. Its low courses, rails and wainscot run between the
+  piers' sides (`_ranges(..., pier=True)`, `PIER_S`), never into a pier, and stop clear of a
+  doorway's frame; only the plate beam and cornice run the full width, above the capitals.
   Add its row to the style table in step 2.
 - **A new material** is a slot in `MATNAMES` / `TEXFILES` in `tools/kitlib.py` (with its
   `SCULPT` entry), a generator in `tools/textures_interior.py`, its specular level and worn-edge
